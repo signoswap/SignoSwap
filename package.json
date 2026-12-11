@@ -1,6 +1,10 @@
 {
-  
-  "dependencies": {
-    "firebase": "^12.0.0"
+  "name": "signoswap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DEX dos 12 signos na rede Polygon (fork Uniswap V2)",
+  "scripts": {
+    "serve": "npx http-server public -p 8080 -c-1",
+    "deploy": "firebase deploy --only hosting"
   }
 }

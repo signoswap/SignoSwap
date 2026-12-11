@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SignoSwap — DEX na Polygon</title>
+<meta name="description" content="SignoSwap: troque os 12 tokens dos signos na rede Polygon." />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body, html {
+    min-height: 100%;
+    background: radial-gradient(circle at top, #1a002b, #000);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #eee;
+  }
+  #backgroundCanvas {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none; background: transparent;
+  }
+  .page {
+    position: relative; z-index: 1;
+    max-width: 520px; margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 22px;
+  }
+  .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .brand .logo { color: #ff8edb; text-shadow: 0 0 12px #ff8edb; }
+  .badge {
+    font-size: 0.7rem; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid rgba(174,82,255,0.6); color: #d8b9e8; background: rgba(174,82,255,0.12);
+    white-space: nowrap;
+  }
+  .badge.warn { border-color: #ff5c5c; color: #ffb0b0; background: rgba(255,92,92,0.12); }
+  .wallet {
+    font-weight: 700; font-size: 0.9rem; padding: 10px 16px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff;
+    cursor: pointer; transition: all 0.25s ease;
+  }
+  .wallet:hover { background: rgba(255,255,255,0.16); }
+  .wallet.connected { border-color: rgba(120,255,180,0.5); color: #b8ffd9; }
+  .card {
+    background: rgba(255,255,255,0.07);
+    padding: 22px 20px 26px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 0 30px rgba(255,105,180,0.15);
+    backdrop-filter: blur(12px);
+  }
+  .setup-warn {
+    font-size: 0.85rem; line-height: 1.45; color: #ffe3a3;
+    background: rgba(255,190,60,0.1); border: 1px solid rgba(255,190,60,0.35);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 16px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab {
+    flex: 1; padding: 10px; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.06); color: #cfb6e2; font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s ease;
+  }
+  .tab.active {
+    background: linear-gradient(90deg, rgba(174,82,255,0.35), rgba(255,142,219,0.35));
+    color: #fff; border-color: rgba(255,142,219,0.5);
+  }
+  label { display: block; font-weight: 600; padding-bottom: 6px; font-size: 0.92rem; }
+  select, input {
+    width: 100%; font-size: 1rem; padding: 12px 14px; border: none; border-radius: 12px;
+    background: rgba(255,255,255,0.12); color: #fff;
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.15);
+    outline: none;
+  }
+  select option { color: #111; }
+  .field { margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; align-items: stretch; }
+  .row > input { flex: 1; }
+  .mini {
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+    color: #ffb3e6; font-weight: 700; border-radius: 12px; padding: 0 14px; cursor: pointer;
+  }
+  .meta { display: flex; justify-content: space-between; font-size: 0.82rem; color: #bfa4d6; padding-top: 6px; }
+  .quote {
+    font-size: 0.9rem; color: #d8b9e8; min-height: 40px; line-height: 1.4;
+    background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+  }
+  .quote.warn { color: #ffe3a3; }
+  .btn {
+    width: 100%; font-weight: 700; font-size: 1.15rem; padding: 15px;
+    background: linear-gradient(90deg, #ae52ff, #ff8edb);
+    border: none; border-radius: 18px; color: #14001f;
+    box-shadow: 0 0 20px rgba(255,100,255,0.4);
+    cursor: pointer; transition: all 0.35s ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: linear-gradient(90deg, #ff8edb, #ae52ff);
+    box-shadow: 0 0 35px rgba(255,100,255,0.7);
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .status { min-height: 22px; font-size: 0.88rem; color: #cfb6e2; margin-top: 12px; line-height: 1.4; }
+  .status.ok { color: #b8ffd9; }
+  .status.err { color: #ffb0b0; }
+  .status a { color: #ffb3e6; }
+  .desc {
+    margin-top: 18px; font-size: 0.95rem; font-style: italic; text-align: center;
+    color: #d8b9e8; min-height: 48px; line-height: 1.45;
+  }
+  .history {
+    margin-top: 18px; max-height: 170px; overflow-y: auto; padding: 14px;
+    font-size: 0.88rem; color: #ffb3e6;
+    background: rgba(255,255,255,0.06); border-radius: 15px;
+    box-shadow: inset 0 0 8px rgba(255,100,255,0.3);
+  }
+  .history p { margin-bottom: 8px; line-height: 1.4; }
+  .history a { color: #d8b9e8; }
+  .hint { font-size: 0.8rem; color: #bfa4d6; margin-top: 10px; line-height: 1.4; }
+  .liq-empty { font-size: 0.85rem; color: #ffe3a3; margin-bottom: 12px; }
+  footer {
+    margin-top: 20px; text-align: center; font-size: 0.75rem; color: #8f7aa3; line-height: 1.5;
+  }
+  @media (max-width: 600px) {
+    .brand { font-size: 1.1rem; }
+    .wallet { font-size: 0.8rem; padding: 8px 12px; }
+    .card { padding: 18px 15px 22px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="backgroundCanvas"></canvas>
+
+  <div class="page">
+    <header>
+      <div class="brand"><span class="logo">✦</span> SignoSwap <span class="badge" id="networkBadge">…</span></div>
+      <button class="wallet" id="connectBtn">Conectar carteira</button>
+    </header>
+
+    <div class="card">
+      <div class="setup-warn" id="setupWarn" hidden></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="swap">Trocar</button>
+        <button class="tab" data-tab="liq">Liquidez</button>
+      </div>
+
+      <section id="panel-swap">
+        <div class="field">
+          <label for="fromToken">De:</label>
+          <select id="fromToken"></select>
+          <div class="meta"><span id="balFrom">Saldo: —</span></div>
+        </div>
+
+        <div class="field">
+          <label for="toToken">Para:</label>
+          <select id="toToken"></select>
+          <div class="meta"><span id="balTo">Saldo: —</span></div>
+        </div>
+
+        <div class="field">
+          <label for="amount">Valor:</label>
+          <div class="row">
+            <input type="number" id="amount" placeholder="Digite a quantia..." min="0" step="any" />
+            <button class="mini" id="maxBtn" type="button">MAX</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="slippage">Slippage:</label>
+          <select id="slippage">
+            <option value="50">0,5%</option>
+            <option value="100" selected>1%</option>
+            <option value="200">2%</option>
+          </select>
+        </div>
+
+        <div class="quote" id="quoteBox">Conecte a carteira para ver a cotação.</div>
+
+        <button class="btn" id="swapBtn">Trocar</button>
+      </section>
+
+      <section id="panel-liq" hidden>
+        <p class="liq-empty" hidden>Nenhum token de signo configurado ainda — complete o deploy e o config.js.</p>
+
+        <div class="field">
+          <label for="liqToken">Signo:</label>
+          <select id="liqToken"></select>
+        </div>
+
+        <div class="field">
+          <label for="liqTokenAmount">Quantidade de tokens:</label>
+          <input type="number" id="liqTokenAmount" placeholder="ex.: 10000" min="0" step="any" />
+        </div>
+
+        <div class="field">
+          <label for="liqPolAmount">Quantidade de POL:</label>
+          <input type="number" id="liqPolAmount" placeholder="ex.: 10" min="0" step="any" />
+          <div class="meta"><span id="liqBal"></span></div>
+        </div>
+
+        <div class="hint" id="liqPriceHint">O primeiro depósito define o preço inicial do par.</div>
+
+        <button class="btn" id="addLiqBtn" style="margin-top: 14px;">Adicionar liquidez</button>
+        <div class="hint">Cria (ou reforça) o par SIGN0/POL. Sem liquidez, não há como trocar aquele signo.</div>
+      </section>
+
+      <div class="status" id="status"></div>
+
+      <div class="desc" id="descSigno">Escolha um signo para ver sua descrição mística.</div>
+
+      <div class="history" id="historyLog">
+        <p><em>Histórico de swaps aparecerá aqui...</em></p>
+      </div>
+    </div>
+
+    <footer>
+      SignoSwap é um experimento de DEX na rede Polygon. Contratos baseados no Uniswap V2.<br />
+      Use por sua conta e risco — comece sempre pela rede de teste (Amoy).
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
