@@ -4,7 +4,7 @@
 // 3) Troque "active" para a rede que você quer usar
 
 window.SIGNOSWAP_CONFIG = {
-  active: "amoy", // "amoy" (teste) ou "polygon" (mainnet)
+  active: "polygon", // "amoy" (teste) ou "polygon" (mainnet)
 
   networks: {
     amoy: {
@@ -38,11 +38,11 @@ window.SIGNOSWAP_CONFIG = {
       chainId: 137,
       chainIdHex: "0x89",
       name: "Polygon",
-      rpc: "https://polygon-rpc.com",
+      rpc: "https://polygon-bor-rpc.publicnode.com",
       explorer: "https://polygonscan.com",
       wmatic: "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
-      router: "",
-      factory: "",
+      router: "0xae47bb3bc94c0bd166b3a7e2e22d20c0ef3d9351",
+      factory: "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
       tokenFactory: "",
       tokens: {
         aries: "0x55129255949DCad1672A02DD3Ed47a3576f77AA4",
