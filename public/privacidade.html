@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Política de Privacidade & Termos — SignoSwap</title>
+<meta name="description" content="Política de Privacidade e Termos de Uso da SignoSwap (DEX descentralizada na Polygon)." />
+<meta name="theme-color" content="#1a002b" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1a002b, #000);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #eee;
+    padding: 28px 16px 56px;
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 760px; margin: 0 auto;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 22px; padding: 28px 24px;
+    box-shadow: 0 0 30px rgba(255,105,180,0.14);
+    backdrop-filter: blur(12px);
+  }
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+  }
+  .brand { font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: #ff8edb; text-shadow: 0 0 12px #ff8edb; }
+  .controls { display: flex; gap: 8px; }
+  .pill {
+    padding: 8px 13px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+    color: #fff; text-decoration: none; cursor: pointer;
+  }
+  .pill:hover { background: rgba(174,82,255,0.3); border-color: rgba(255,142,219,0.55); }
+  h1 { font-size: 1.55rem; color: #fff; margin-bottom: 6px; }
+  .updated { font-size: 0.82rem; color: #bfa4d6; margin-bottom: 20px; }
+  h2 { font-size: 1.08rem; color: #ff8edb; margin: 20px 0 8px; }
+  p, li { font-size: 0.92rem; color: #e2d4ef; margin-bottom: 10px; }
+  ul { padding-left: 20px; margin-bottom: 12px; }
+  a { color: #ffb3e6; }
+  .box {
+    background: rgba(174,82,255,0.12); border: 1px solid rgba(255,142,219,0.28);
+    border-radius: 14px; padding: 12px 14px; margin: 16px 0; font-size: 0.88rem;
+  }
+  footer { margin-top: 26px; font-size: 0.78rem; color: #9c88b0; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span>✦</span> SignoSwap</div>
+      <div class="controls">
+        <button class="pill" id="langToggle" type="button">English</button>
+        <a class="pill" href="/" id="backBtn">← Voltar à DEX</a>
+      </div>
+    </div>
+
+    <div id="content-pt">
+      <h1>Política de Privacidade e Termos de Uso</h1>
+      <div class="updated">Última atualização: 15 de dezembro de 2026 · App Android (com.signoswap.dex) e Web (signoswap-a7020.web.app)</div>
+
+      <div class="box">
+        <strong>Resumo direto:</strong> A SignoSwap é uma interface 100% não custodial e sem servidor próprio. Não coletamos nome, e-mail, CPF, telefone, localização, contatos nem chaves privadas.
+      </div>
+
+      <h2>1. Natureza da SignoSwap (Interface Não Custodial)</h2>
+      <p>A SignoSwap fornece uma interface web e aplicativo Android (Trusted Web Activity) para interagir diretamente com contratos inteligentes públicos baseados no padrão Uniswap V2 na blockchain Polygon PoS (Chain ID 137).</p>
+      <p>Você mantém controle exclusivo sobre sua carteira Web3 e suas chaves privadas. A SignoSwap nunca solicita, recebe ou armazena frase-semente (seed phrase) ou chaves privadas.</p>
+
+      <h2>2. Dados que NÃO Coletamos</h2>
+      <ul>
+        <li>Não exigimos cadastro, login, e-mail, senha ou verificação KYC.</li>
+        <li>Não coletamos dados pessoais identificáveis, localização GPS, câmera, microfone ou contatos.</li>
+        <li>Não vendemos nem compartilhamos dados de usuários com anunciantes ou corretoras de dados.</li>
+      </ul>
+
+      <h2>3. Armazenamento Local no Dispositivo</h2>
+      <p>Para melhorar sua experiência, o aplicativo salva localmente no próprio navegador/dispositivo (via <code>localStorage</code>):</p>
+      <ul>
+        <li>Preferência de idioma (PT/EN);</li>
+        <li>Identificador da última carteira escolhida para reconexão rápida;</li>
+        <li>Histórico local dos últimos swaps realizados naquele dispositivo.</li>
+      </ul>
+      <p>Esses dados nunca saem do seu dispositivo e podem ser apagados a qualquer momento limpando os dados do site/aplicativo.</p>
+
+      <h2>4. Blockchain Pública e Serviços de Terceiros</h2>
+      <p>Todas as transações confirmadas na blockchain Polygon são públicas e permanentes por natureza (incluindo endereços de carteira, valores e hashes de transação). Para ler cotações e reservas on-chain, o app realiza requisições somente-leitura para nós RPC públicos da Polygon e hospeda seus arquivos estáticos no Firebase Hosting (Google).</p>
+
+      <h2>5. Riscos e Isenção de Responsabilidade</h2>
+      <p>Operações em finanças descentralizadas (DeFi) envolvem riscos financeiros, incluindo volatilidade de preços, impacto no preço (slippage), perda impermanente em pools de liquidez e irreversibilidade das transações em blockchain. Ao usar a SignoSwap, você assume total responsabilidade pelas transações assinadas na sua carteira.</p>
+
+      <h2>6. Contato e Código Aberto</h2>
+      <p>O código-fonte e os contratos oficiais da SignoSwap são públicos e auditáveis em: <a href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">github.com/signoswap/SignoSwap</a>.</p>
+    </div>
+
+    <div id="content-en" hidden>
+      <h1>Privacy Policy & Terms of Use</h1>
+      <div class="updated">Last updated: December 15, 2026 · Android App (com.signoswap.dex) & Web (signoswap-a7020.web.app)</div>
+
+      <div class="box">
+        <strong>Summary:</strong> SignoSwap is a 100% non-custodial, serverless DeFi interface. We do not collect your name, email, phone number, location, contacts, or private keys.
+      </div>
+
+      <h2>1. Non-Custodial Interface</h2>
+      <p>SignoSwap provides a web interface and Android app (Trusted Web Activity) to interact directly with public Uniswap V2 smart contracts deployed on the Polygon PoS blockchain (Chain ID 137).</p>
+      <p>You retain full custody of your Web3 wallet and funds at all times. SignoSwap never asks for, accesses, or stores seed phrases or private keys.</p>
+
+      <h2>2. Data We Do NOT Collect</h2>
+      <ul>
+        <li>No account registration, email, password, or KYC is required.</li>
+        <li>We do not collect personally identifiable information, GPS location, camera, microphone, or contacts.</li>
+        <li>We do not sell or share user data with advertisers or data brokers.</li>
+      </ul>
+
+      <h2>3. Local Device Storage</h2>
+      <p>For convenience, the interface stores lightweight preferences strictly on your own device (via browser <code>localStorage</code>):</p>
+      <ul>
+        <li>Language preference (PT/EN);</li>
+        <li>Last selected wallet identifier for seamless reconnection;</li>
+        <li>Local history of recent swaps initiated from your device.</li>
+      </ul>
+      <p>This data never leaves your device and can be cleared at any time in your browser or Android app settings.</p>
+
+      <h2>4. Public Blockchain & Infrastructure Providers</h2>
+      <p>All transactions broadcast to the Polygon blockchain are public and permanent by design (wallet addresses, amounts, and transaction hashes). To display live quotes and pool reserves, the app sends read-only queries to public Polygon RPC nodes and serves static frontend files via Firebase Hosting (Google).</p>
+
+      <h2>5. Financial Risk Disclaimer</h2>
+      <p>Decentralized Finance (DeFi) carries financial risks including token price volatility, slippage, impermanent loss in liquidity pools, and irreversible blockchain transactions. By using SignoSwap, you accept sole responsibility for every transaction signed with your wallet.</p>
+
+      <h2>6. Contact & Open Source</h2>
+      <p>SignoSwap's source code and official smart contracts are publicly verifiable at: <a href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">github.com/signoswap/SignoSwap</a>.</p>
+    </div>
+
+    <footer>SignoSwap · Polygon Mainnet (Chain ID 137) · Open Source DeFi</footer>
+  </div>
+
+  <script>
+    (function () {
+      let lang = "pt";
+      try {
+        if (localStorage.getItem("signoswap_lang_v1") === "en") lang = "en";
+      } catch (_) {}
+      const pt = document.getElementById("content-pt");
+      const en = document.getElementById("content-en");
+      const btn = document.getElementById("langToggle");
+      const back = document.getElementById("backBtn");
+      function render() {
+        const isEn = lang === "en";
+        pt.hidden = isEn;
+        en.hidden = !isEn;
+        btn.textContent = isEn ? "Português" : "English";
+        back.textContent = isEn ? "← Back to DEX" : "← Voltar à DEX";
+        document.documentElement.lang = isEn ? "en" : "pt-br";
+      }
+      btn.addEventListener("click", () => {
+        lang = lang === "pt" ? "en" : "pt";
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

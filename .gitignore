@@ -68,6 +68,10 @@ node_modules/
 # dataconnect generated files
 .dataconnect
 
+# Archives / local backups
+*.rar
+*.zip
+
 # Android TWA secrets and build outputs (NEVER commit keystore or passwords!)
 android-app/*.jks
 android-app/*.keystore

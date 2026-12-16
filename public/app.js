@@ -166,6 +166,7 @@
       footer1: "SignoSwap é uma DEX na rede Polygon baseada no Uniswap V2.",
       footer2: "Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.",
       btnContracts: "🛡️ Contratos oficiais",
+      btnPrivacy: "📄 Privacidade",
       btnInstall: "📲 Instalar SignoSwap como App",
       walletModalTitle: "Escolha sua carteira",
       contractsModalTitle: "🛡️ Contratos Oficiais & Transparência",
@@ -302,6 +303,7 @@
       footer1: "SignoSwap is a Polygon DEX based on Uniswap V2.",
       footer2: "Use at your own risk — always verify amounts, slippage, and price impact.",
       btnContracts: "🛡️ Official contracts",
+      btnPrivacy: "📄 Privacy",
       btnInstall: "📲 Install SignoSwap App",
       walletModalTitle: "Choose your wallet",
       contractsModalTitle: "🛡️ Official Contracts & Transparency",
@@ -824,9 +826,51 @@
     }];
   }
 
+  async function connectWalletConnect() {
+    const projectId = String(CFG.walletConnectProjectId || "").trim();
+    if (!projectId) return;
+    try {
+      setStatus(state.lang === "en" ? "Loading WalletConnect…" : "Carregando WalletConnect…");
+      const mod = await import("https://esm.sh/@walletconnect/ethereum-provider@2.17.3");
+      const EthereumProvider = mod.EthereumProvider || (mod.default && mod.default.EthereumProvider) || mod.default;
+      const wcProvider = await EthereumProvider.init({
+        projectId,
+        chains: [NET.chainId],
+        optionalChains: [137, 80002],
+        showQrModal: true,
+        rpcMap: { [NET.chainId]: NET.rpc },
+        metadata: {
+          name: "SignoSwap",
+          description: "DEX dos Signos na Polygon",
+          url: window.location.origin,
+          icons: [`${window.location.origin}/icon-512.png`]
+        }
+      });
+      await wcProvider.connect();
+      await connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wcProvider }, false);
+    } catch (err) {
+      setStatus(friendlyError(err), "err");
+    }
+  }
+
+  function mobileWalletLinks() {
+    const host = window.location.host && !/^(localhost|127\.0\.0\.1)/i.test(window.location.host)
+      ? window.location.host
+      : "signoswap-a7020.web.app";
+    const fullUrl = `https://${host}/`;
+    const enc = encodeURIComponent(fullUrl);
+    return [
+      { emoji: "🦊", name: "MetaMask", href: `https://metamask.app.link/dapp/${host}` },
+      { emoji: "🛡️", name: "Trust Wallet", href: `https://link.trustwallet.com/open_url?coin_id=966&url=${enc}` },
+      { emoji: "🔵", name: "Coinbase Wallet", href: `https://go.cb-w.com/dapp?cb_url=${enc}` },
+      { emoji: "👻", name: "Phantom", href: `https://phantom.app/ul/browse/${enc}` }
+    ];
+  }
+
   function openWalletModal(wallets) {
     const list = $("walletList");
     list.textContent = "";
+
     for (const w of wallets) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -846,6 +890,40 @@
       });
       list.appendChild(btn);
     }
+
+    if (String(CFG.walletConnectProjectId || "").trim()) {
+      const wcBtn = document.createElement("button");
+      wcBtn.type = "button";
+      wcBtn.className = "wallet-opt";
+      wcBtn.textContent = "🔗 WalletConnect (MetaMask, Trust, 300+)";
+      wcBtn.addEventListener("click", () => {
+        closeWalletModal();
+        connectWalletConnect();
+      });
+      list.appendChild(wcBtn);
+    }
+
+    if (!wallets.length) {
+      const note = document.createElement("div");
+      note.className = "contracts-note";
+      note.textContent = state.lang === "en"
+        ? "No browser extension detected. Tap your mobile wallet below to open SignoSwap directly inside it on Polygon:"
+        : "Nenhuma extensão detectada neste navegador. Toque na sua carteira do celular abaixo para abrir e conectar na Polygon:";
+      list.appendChild(note);
+
+      for (const m of mobileWalletLinks()) {
+        const a = document.createElement("a");
+        a.className = "wallet-opt";
+        a.style.textDecoration = "none";
+        a.href = m.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `${m.emoji} ${state.lang === "en" ? "Open in" : "Abrir no"} ${m.name}`;
+        a.addEventListener("click", closeWalletModal);
+        list.appendChild(a);
+      }
+    }
+
     $("walletModal").hidden = false;
   }
 
@@ -908,6 +986,13 @@
   }
 
   function disconnectWallet(showMsg = true) {
+    if (state.rawProvider && typeof state.rawProvider.disconnect === "function") {
+      try {
+        state.rawProvider.disconnect();
+      } catch (_) {
+        // ignore
+      }
+    }
     unbindProviderListeners(state.rawProvider);
     state.rawProvider = null;
     state.walletName = null;
@@ -983,18 +1068,9 @@
     }
 
     const wallets = getAvailableWallets();
-    if (!wallets.length) {
-      const dappHost = window.location.host || "signoswap-a7020.web.app";
-      setStatus(
-        t("noWalletMsg"),
-        "err",
-        `https://metamask.app.link/dapp/${dappHost}`,
-        t("openInMm")
-      );
-      return;
-    }
+    const hasWc = Boolean(String(CFG.walletConnectProjectId || "").trim());
 
-    if (wallets.length === 1) {
+    if (wallets.length === 1 && !hasWc) {
       await connectWithProvider(wallets[0], false);
     } else {
       openWalletModal(wallets);
@@ -3213,6 +3289,7 @@
     $("footerLine1").textContent = t("footer1");
     $("footerLine2").textContent = t("footer2");
     $("openContractsBtn").textContent = t("btnContracts");
+    $("privacyLink").textContent = t("btnPrivacy");
     $("installAppBtn").textContent = t("btnInstall");
     $("walletModalTitle").textContent = t("walletModalTitle");
 
