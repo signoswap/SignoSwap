@@ -21,12 +21,12 @@
   }
   .page {
     position: relative; z-index: 1;
-    max-width: 520px; width: 100%; margin: 0 auto;
+    max-width: 560px; width: 100%; margin: 0 auto;
     padding: 24px 16px 48px;
   }
   header {
     display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 10px; margin-bottom: 22px;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
   }
   .brand {
     font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px;
@@ -43,6 +43,226 @@
     cursor: pointer;
   }
   .badge.warn:hover { background: rgba(255,92,92,0.28); }
+  .wallet {
+    font-weight: 700; font-size: 0.9rem; padding: 10px 16px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff;
+    cursor: pointer; transition: all 0.25s ease; white-space: nowrap;
+  }
+  .wallet:hover { background: rgba(255,255,255,0.16); }
+  .wallet.connected { border-color: rgba(120,255,180,0.5); color: #b8ffd9; }
+  .card {
+    background: rgba(255,255,255,0.07);
+    padding: 22px 20px 26px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 0 30px rgba(255,105,180,0.15);
+    backdrop-filter: blur(12px);
+  }
+  .setup-warn {
+    font-size: 0.85rem; line-height: 1.45; color: #ffe3a3;
+    background: rgba(255,190,60,0.1); border: 1px solid rgba(255,190,60,0.35);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 16px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab {
+    flex: 1; padding: 10px 8px; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.06); color: #cfb6e2; font-weight: 700; font-size: 0.92rem;
+    border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s ease;
+  }
+  .tab.active {
+    background: linear-gradient(90deg, rgba(174,82,255,0.35), rgba(255,142,219,0.35));
+    color: #fff; border-color: rgba(255,142,219,0.5);
+  }
+  .subtabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .subtab {
+    flex: 1; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,0.05); color: #bfa4d6; font-weight: 600; font-size: 0.85rem;
+    border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s ease;
+  }
+  .subtab.active {
+    background: rgba(174,82,255,0.28); color: #fff; border-color: rgba(255,142,219,0.45);
+  }
+  label { display: block; font-weight: 600; padding-bottom: 6px; font-size: 0.9rem; }
+  .label-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    padding-bottom: 6px;
+  }
+  .label-row label { padding-bottom: 0; }
+  .mode-tag { font-size: 0.74rem; color: #ff8edb; font-weight: 600; }
+  select, input[type="number"], input[type="text"] {
+    width: 100%; font-size: 1rem; padding: 11px 13px; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+    background: rgba(255,255,255,0.12); color: #fff;
+    box-shadow: inset 0 0 8px rgba(255,255,255,0.08);
+    outline: none;
+  }
+  select:focus, input[type="number"]:focus, input[type="text"]:focus {
+    border-color: rgba(255,142,219,0.6);
+  }
+  input::placeholder { color: rgba(235, 220, 250, 0.58); }
+  select option { color: #111; }
+  .field { margin-bottom: 13px; }
+  .swap-box {
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 15px; padding: 12px; margin-bottom: 8px;
+  }
+  .row { display: flex; gap: 8px; align-items: stretch; }
+  .row > input { flex: 1; min-width: 0; }
+  .mini {
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.09);
+    color: #ffb3e6; font-weight: 700; border-radius: 12px; padding: 0 13px; cursor: pointer;
+    white-space: nowrap; transition: background 0.2s ease;
+  }
+  .mini:hover { background: rgba(255,255,255,0.18); }
+  .invert-wrap {
+    display: flex; justify-content: center; margin: -16px 0 -8px; position: relative; z-index: 2;
+  }
+  .invert-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(255,142,219,0.55);
+    background: #270c40; color: #fff;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .invert-btn:hover { background: rgba(255,142,219,0.38); transform: rotate(180deg); }
+  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: #bfa4d6; padding-top: 6px; }
+  .usd-tag { color: #b8ffd9; font-weight: 600; }
+  .slip-row {
+    display: flex; gap: 6px; align-items: stretch; flex-wrap: wrap;
+  }
+  .slip-btn {
+    flex: 1; min-width: 52px; padding: 9px 6px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,0.08); color: #cfb6e2; font-weight: 700; font-size: 0.85rem;
+    border: 1px solid rgba(255,255,255,0.14); transition: all 0.2s ease;
+  }
+  .slip-btn.active, .slip-btn:hover {
+    background: rgba(174,82,255,0.32); color: #fff; border-color: rgba(255,142,219,0.55);
+  }
+  .slip-custom {
+    flex: 1.35; min-width: 88px; font-size: 0.88rem !important; padding: 8px 10px !important;
+  }
+  .check-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; color: #cfb6e2; margin-bottom: 13px; cursor: pointer; user-select: none;
+  }
+  .check-row input { width: auto; accent-color: #ff8edb; cursor: pointer; }
+  .quote, .pool-box {
+    font-size: 0.87rem; color: #d8b9e8; min-height: 40px; line-height: 1.5;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+    white-space: pre-line;
+  }
+  .quote.warn, .pool-box.warn { color: #ffe3a3; border-color: rgba(255,190,60,0.35); }
+  .quote.danger { color: #ffb0b0; border-color: rgba(255,92,92,0.5); background: rgba(255,92,92,0.1); }
+  .pct-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .pct-btn {
+    flex: 1; padding: 8px 6px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,0.08); color: #ffb3e6; font-weight: 700; font-size: 0.85rem;
+    border: 1px solid rgba(255,255,255,0.16); transition: all 0.2s ease;
+  }
+  .pct-btn.active, .pct-btn:hover {
+    background: rgba(255,142,219,0.28); color: #fff; border-color: rgba(255,142,219,0.55);
+  }
+  .range-input {
+    width: 100%; accent-color: #ff8edb; cursor: pointer; margin-bottom: 6px;
+  }
+  .btn {
+    width: 100%; font-weight: 700; font-size: 1.08rem; padding: 14px;
+    background: linear-gradient(90deg, #ae52ff, #ff8edb);
+    border: none; border-radius: 18px; color: #14001f;
+    box-shadow: 0 0 20px rgba(255,100,255,0.4);
+    cursor: pointer; transition: all 0.35s ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: linear-gradient(90deg, #ff8edb, #ae52ff);
+    box-shadow: 0 0 35px rgba(255,100,255,0.7);
+  }
+  .btn.secondary {
+    background: linear-gradient(90deg, #ff6b9d, #ff9966);
+    color: #1a0014;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+  .status { min-height: 22px; font-size: 0.88rem; color: #cfb6e2; margin-top: 12px; line-height: 1.45; word-break: break-word; }
+  .status.ok { color: #b8ffd9; }
+  .status.err { color: #ffb0b0; }
+  .status a { color: #ffb3e6; }
+  .desc {
+    margin-top: 18px; font-size: 0.92rem; font-style: italic; text-align: center;
+    color: #d8b9e8; min-height: 40px; line-height: 1.45;
+  }
+  .history {
+    margin-top: 16px; max-height: 165px; overflow-y: auto; padding: 14px;
+    font-size: 0.85rem; color: #ffb3e6;
+    background: rgba(255,255,255,0.06); border-radius: 15px;
+    box-shadow: inset 0 0 8px rgba(255,100,255,0.3);
+  }
+  .history p { margin-bottom: 8px; line-height: 1.4; }
+  .history a { color: #d8b9e8; }
+  .hint { font-size: 0.8rem; color: #bfa4d6; margin-top: 10px; line-height: 1.4; }
+  .liq-empty { font-size: 0.85rem; color: #ffe3a3; margin-bottom: 12px; }
+
+  /* Pools / Mercado */
+  .pools-summary {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(174,82,255,0.14); border: 1px solid rgba(255,142,219,0.3);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .summary-metrics { display: flex; flex-direction: column; gap: 3px; font-size: 0.84rem; color: #e9d9f7; }
+  .summary-tvl { font-size: 1rem; font-weight: 800; color: #fff; }
+  .summary-sub { font-size: 0.78rem; color: #cfb6e2; }
+  .pools-toolbar {
+    display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .pools-toolbar input[type="text"] { flex: 1; min-width: 160px; font-size: 0.9rem; padding: 9px 12px; }
+  .pools-list {
+    display: flex; flex-direction: column; gap: 10px;
+    max-height: 460px; overflow-y: auto; padding-right: 4px;
+    scrollbar-width: thin; scrollbar-color: rgba(255,142,219,0.45) transparent;
+  }
+  .pools-list::-webkit-scrollbar, .history::-webkit-scrollbar { width: 6px; }
+  .pools-list::-webkit-scrollbar-track, .history::-webkit-scrollbar-track { background: transparent; }
+  .pools-list::-webkit-scrollbar-thumb, .history::-webkit-scrollbar-thumb {
+    background: rgba(255,142,219,0.38); border-radius: 999px;
+  }
+  .pools-list::-webkit-scrollbar-thumb:hover, .history::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,142,219,0.65);
+  }
+  .pool-item {
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 12px 13px; transition: border-color 0.2s ease;
+  }
+  .pool-item:hover { border-color: rgba(255,142,219,0.45); }
+  .pool-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;
+  }
+  .pool-title { font-weight: 800; font-size: 0.98rem; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .pool-sym { font-size: 0.78rem; color: #ffb3e6; font-weight: 700; }
+  .pool-tvl { text-align: right; font-size: 0.82rem; color: #b8ffd9; font-weight: 700; }
+  .pool-tvl small { display: block; color: #bfa4d6; font-weight: 500; font-size: 0.74rem; }
+  .pool-stats {
+    font-size: 0.8rem; color: #d8b9e8; line-height: 1.5; margin-bottom: 9px;
+  }
+  .pool-my {
+    font-size: 0.78rem; color: #b8ffd9; background: rgba(120,255,180,0.09);
+    border: 1px solid rgba(120,255,180,0.22); border-radius: 8px;
+    padding: 5px 8px; margin-bottom: 9px; line-height: 1.4;
+  }
+  .pool-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill-btn {
+    flex: 1; min-width: 78px; padding: 7px 9px; border-radius: 9px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+    color: #fff; font-size: 0.78rem; font-weight: 700; transition: all 0.2s ease;
+    text-align: center; text-decoration: none;
+  }
+  .pill-btn:hover { background: rgba(174,82,255,0.32); border-color: rgba(255,142,219,0.55); }
+  .pill-btn.primary {
+    background: linear-gradient(90deg, rgba(174,82,255,0.45), rgba(255,142,219,0.45));
+    border-color: rgba(255,142,219,0.5);
+  }
+  .pill-btn.icon-only { flex: 0 0 auto; min-width: 34px; padding: 7px 8px; }
+
+  /* Modal carteiras */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 50;
     background: rgba(8, 0, 18, 0.78); backdrop-filter: blur(6px);
@@ -73,140 +293,7 @@
   }
   .wallet-opt:hover { background: rgba(174,82,255,0.25); border-color: rgba(255,142,219,0.55); }
   .wallet-opt img { width: 28px; height: 28px; border-radius: 8px; object-fit: contain; }
-  .wallet {
-    font-weight: 700; font-size: 0.9rem; padding: 10px 16px; border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff;
-    cursor: pointer; transition: all 0.25s ease; white-space: nowrap;
-  }
-  .wallet:hover { background: rgba(255,255,255,0.16); }
-  .wallet.connected { border-color: rgba(120,255,180,0.5); color: #b8ffd9; }
-  .card {
-    background: rgba(255,255,255,0.07);
-    padding: 22px 20px 26px;
-    border-radius: 22px;
-    border: 1px solid rgba(255,255,255,0.15);
-    box-shadow: 0 0 30px rgba(255,105,180,0.15);
-    backdrop-filter: blur(12px);
-  }
-  .setup-warn {
-    font-size: 0.85rem; line-height: 1.45; color: #ffe3a3;
-    background: rgba(255,190,60,0.1); border: 1px solid rgba(255,190,60,0.35);
-    border-radius: 12px; padding: 10px 12px; margin-bottom: 16px;
-  }
-  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-  .tab {
-    flex: 1; padding: 10px; border-radius: 12px; cursor: pointer;
-    background: rgba(255,255,255,0.06); color: #cfb6e2; font-weight: 700;
-    border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s ease;
-  }
-  .tab.active {
-    background: linear-gradient(90deg, rgba(174,82,255,0.35), rgba(255,142,219,0.35));
-    color: #fff; border-color: rgba(255,142,219,0.5);
-  }
-  .subtabs { display: flex; gap: 6px; margin-bottom: 14px; }
-  .subtab {
-    flex: 1; padding: 8px 10px; border-radius: 10px; cursor: pointer;
-    background: rgba(255,255,255,0.05); color: #bfa4d6; font-weight: 600; font-size: 0.85rem;
-    border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s ease;
-  }
-  .subtab.active {
-    background: rgba(174,82,255,0.28); color: #fff; border-color: rgba(255,142,219,0.45);
-  }
-  label { display: block; font-weight: 600; padding-bottom: 6px; font-size: 0.92rem; }
-  select, input[type="number"] {
-    width: 100%; font-size: 1rem; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
-    background: rgba(255,255,255,0.12); color: #fff;
-    box-shadow: inset 0 0 8px rgba(255,255,255,0.1);
-    outline: none;
-  }
-  select:focus, input[type="number"]:focus {
-    border-color: rgba(255,142,219,0.6);
-  }
-  input::placeholder {
-    color: rgba(235, 220, 250, 0.58);
-  }
-  select option { color: #111; }
-  .field { margin-bottom: 14px; }
-  .row { display: flex; gap: 8px; align-items: stretch; }
-  .row > input { flex: 1; min-width: 0; }
-  .mini {
-    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.09);
-    color: #ffb3e6; font-weight: 700; border-radius: 12px; padding: 0 14px; cursor: pointer;
-    white-space: nowrap; transition: background 0.2s ease;
-  }
-  .mini:hover { background: rgba(255,255,255,0.18); }
-  .invert-wrap {
-    display: flex; justify-content: center; margin: -6px 0 8px;
-  }
-  .invert-btn {
-    width: 36px; height: 36px; border-radius: 50%;
-    border: 1px solid rgba(255,142,219,0.45);
-    background: rgba(174,82,255,0.24); color: #fff;
-    font-size: 1rem; font-weight: 700; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: transform 0.2s ease, background 0.2s ease;
-  }
-  .invert-btn:hover { background: rgba(255,142,219,0.35); transform: rotate(180deg); }
-  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: #bfa4d6; padding-top: 6px; }
-  .check-row {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 0.82rem; color: #cfb6e2; margin-bottom: 14px; cursor: pointer; user-select: none;
-  }
-  .check-row input { width: auto; accent-color: #ff8edb; cursor: pointer; }
-  .quote, .pool-box {
-    font-size: 0.88rem; color: #d8b9e8; min-height: 40px; line-height: 1.5;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
-    white-space: pre-line;
-  }
-  .quote.warn, .pool-box.warn { color: #ffe3a3; border-color: rgba(255,190,60,0.35); }
-  .quote.danger { color: #ffb0b0; border-color: rgba(255,92,92,0.5); background: rgba(255,92,92,0.1); }
-  .pct-row { display: flex; gap: 6px; margin-bottom: 10px; }
-  .pct-btn {
-    flex: 1; padding: 8px 6px; border-radius: 10px; cursor: pointer;
-    background: rgba(255,255,255,0.08); color: #ffb3e6; font-weight: 700; font-size: 0.85rem;
-    border: 1px solid rgba(255,255,255,0.16); transition: all 0.2s ease;
-  }
-  .pct-btn.active, .pct-btn:hover {
-    background: rgba(255,142,219,0.28); color: #fff; border-color: rgba(255,142,219,0.55);
-  }
-  .range-input {
-    width: 100%; accent-color: #ff8edb; cursor: pointer; margin-bottom: 6px;
-  }
-  .btn {
-    width: 100%; font-weight: 700; font-size: 1.1rem; padding: 14px;
-    background: linear-gradient(90deg, #ae52ff, #ff8edb);
-    border: none; border-radius: 18px; color: #14001f;
-    box-shadow: 0 0 20px rgba(255,100,255,0.4);
-    cursor: pointer; transition: all 0.35s ease;
-  }
-  .btn:hover:not(:disabled) {
-    background: linear-gradient(90deg, #ff8edb, #ae52ff);
-    box-shadow: 0 0 35px rgba(255,100,255,0.7);
-  }
-  .btn.secondary {
-    background: linear-gradient(90deg, #ff6b9d, #ff9966);
-    color: #1a0014;
-  }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .status { min-height: 22px; font-size: 0.88rem; color: #cfb6e2; margin-top: 12px; line-height: 1.45; word-break: break-word; }
-  .status.ok { color: #b8ffd9; }
-  .status.err { color: #ffb0b0; }
-  .status a { color: #ffb3e6; }
-  .desc {
-    margin-top: 18px; font-size: 0.94rem; font-style: italic; text-align: center;
-    color: #d8b9e8; min-height: 44px; line-height: 1.45;
-  }
-  .history {
-    margin-top: 18px; max-height: 170px; overflow-y: auto; padding: 14px;
-    font-size: 0.86rem; color: #ffb3e6;
-    background: rgba(255,255,255,0.06); border-radius: 15px;
-    box-shadow: inset 0 0 8px rgba(255,100,255,0.3);
-  }
-  .history p { margin-bottom: 8px; line-height: 1.4; }
-  .history a { color: #d8b9e8; }
-  .hint { font-size: 0.8rem; color: #bfa4d6; margin-top: 10px; line-height: 1.4; }
-  .liq-empty { font-size: 0.85rem; color: #ffe3a3; margin-bottom: 12px; }
+
   footer {
     margin-top: 20px; text-align: center; font-size: 0.76rem; color: #9c88b0; line-height: 1.6;
   }
@@ -240,41 +327,59 @@
       <div class="tabs">
         <button class="tab active" data-tab="swap" type="button">Trocar</button>
         <button class="tab" data-tab="liq" type="button">Liquidez</button>
+        <button class="tab" data-tab="pools" type="button">Pools</button>
       </div>
 
       <section id="panel-swap">
-        <div class="field">
-          <label for="fromToken">De:</label>
-          <select id="fromToken"></select>
-          <div class="meta"><span id="balFrom">Saldo: —</span></div>
+        <div class="swap-box">
+          <div class="label-row">
+            <label for="fromToken">De:</label>
+            <span class="mode-tag" id="inModeTag"></span>
+          </div>
+          <div class="field" style="margin-bottom: 10px;">
+            <select id="fromToken"></select>
+          </div>
+          <div class="row">
+            <input type="number" id="amount" placeholder="Valor a enviar..." min="0" step="any" />
+            <button class="mini" id="maxBtn" type="button">MAX</button>
+          </div>
+          <div class="meta">
+            <span id="balFrom">Saldo: —</span>
+            <span class="usd-tag" id="inUsd"></span>
+          </div>
         </div>
 
         <div class="invert-wrap">
           <button class="invert-btn" id="invertBtn" type="button" title="Inverter moedas" aria-label="Inverter moedas">⇅</button>
         </div>
 
-        <div class="field">
-          <label for="toToken">Para:</label>
-          <select id="toToken"></select>
-          <div class="meta"><span id="balTo">Saldo: —</span></div>
-        </div>
-
-        <div class="field">
-          <label for="amount">Valor:</label>
+        <div class="swap-box" style="margin-bottom: 14px;">
+          <div class="label-row">
+            <label for="toToken">Para:</label>
+            <span class="mode-tag" id="outModeTag"></span>
+          </div>
+          <div class="field" style="margin-bottom: 10px;">
+            <select id="toToken"></select>
+          </div>
           <div class="row">
-            <input type="number" id="amount" placeholder="Digite a quantia..." min="0" step="any" />
-            <button class="mini" id="maxBtn" type="button">MAX</button>
+            <input type="number" id="amountOut" placeholder="Valor a receber (opcional)..." min="0" step="any" />
+          </div>
+          <div class="meta">
+            <span id="balTo">Saldo: —</span>
+            <span class="usd-tag" id="outUsd"></span>
           </div>
         </div>
 
         <div class="field">
-          <label for="slippage">Slippage:</label>
-          <select id="slippage">
-            <option value="50">0,5%</option>
-            <option value="100" selected>1%</option>
-            <option value="200">2%</option>
-            <option value="500">5%</option>
-          </select>
+          <label for="slippageCustom">Slippage:</label>
+          <div class="slip-row">
+            <button class="slip-btn" data-bps="50" type="button">0,5%</button>
+            <button class="slip-btn active" data-bps="100" type="button">1%</button>
+            <button class="slip-btn" data-bps="200" type="button">2%</button>
+            <button class="slip-btn" data-bps="500" type="button">5%</button>
+            <input type="number" id="slippageCustom" class="slip-custom" placeholder="Outro %" min="0.1" max="49" step="0.1" />
+          </div>
+          <div class="hint" id="slipWarn" hidden style="color:#ffe3a3; margin-top:6px;"></div>
         </div>
 
         <label class="check-row">
@@ -282,7 +387,7 @@
           <span>Aprovar apenas o valor exato da operação (mais seguro)</span>
         </label>
 
-        <div class="quote" id="quoteBox">Informe um valor para ver a cotação ao vivo.</div>
+        <div class="quote" id="quoteBox">Informe um valor acima ou abaixo para ver a cotação ao vivo.</div>
 
         <button class="btn" id="swapBtn" type="button">Trocar</button>
       </section>
@@ -346,6 +451,28 @@
         </div>
       </section>
 
+      <section id="panel-pools" hidden>
+        <div class="pools-summary">
+          <div class="summary-metrics">
+            <span class="summary-tvl" id="totalTvlText">Carregando mercado…</span>
+            <span class="summary-sub" id="polOracleText">Oráculo Chainlink POL/USD: …</span>
+          </div>
+          <button class="mini" id="refreshPoolsBtn" type="button" style="padding: 8px 12px;">↻ Atualizar</button>
+        </div>
+
+        <div class="pools-toolbar">
+          <input type="text" id="poolSearch" placeholder="Filtrar signo (ex.: Áries, SING)..." />
+          <label class="check-row" style="margin-bottom:0; white-space:nowrap;">
+            <input type="checkbox" id="onlyMyPools" />
+            <span>Só minhas</span>
+          </label>
+        </div>
+
+        <div class="pools-list" id="poolsList">
+          <div class="pool-box">Carregando pools na Polygon…</div>
+        </div>
+      </section>
+
       <div class="status" id="status"></div>
 
       <div class="desc" id="descSigno">Escolha um signo para ver sua descrição mística.</div>
@@ -376,7 +503,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

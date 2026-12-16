@@ -29,11 +29,24 @@
 
   const ROUTER_ABI = [
     "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)",
+    "function getAmountsIn(uint256 amountOut, address[] path) view returns (uint256[] amounts)",
     "function swapExactETHForTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable returns (uint256[] amounts)",
+    "function swapETHForExactTokens(uint256 amountOut, address[] path, address to, uint256 deadline) payable returns (uint256[] amounts)",
     "function swapExactTokensForETH(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
+    "function swapTokensForExactETH(uint256 amountOut, uint256 amountInMax, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
     "function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
+    "function swapTokensForExactTokens(uint256 amountOut, uint256 amountInMax, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
     "function addLiquidityETH(address token, uint256 amountTokenDesired, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) payable returns (uint256 amountToken, uint256 amountETH, uint256 liquidity)",
     "function removeLiquidityETH(address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) returns (uint256 amountToken, uint256 amountETH)"
+  ];
+
+  const AGGREGATOR_ABI = [
+    "function latestRoundData() view returns (uint80,int256,uint256,uint256,uint80)",
+    "function decimals() view returns (uint8)"
+  ];
+
+  const MULTICALL3_ABI = [
+    "function aggregate3(tuple(address target, bool allowFailure, bytes callData)[] calls) view returns (tuple(bool success, bytes returnData)[])"
   ];
 
   const NATIVE = { key: "pol", nome: "POL", symbol: "POL", emoji: "◈", native: true };
@@ -43,6 +56,11 @@
   const readProvider = NET.rpc
     ? new ethers.JsonRpcProvider(NET.rpc, NET.chainId, { staticNetwork: true })
     : null;
+
+  const erc20Iface = new ethers.Interface(ERC20_ABI);
+  const factoryIface = new ethers.Interface(FACTORY_ABI);
+  const pairIface = new ethers.Interface(PAIR_ABI);
+  const aggIface = new ethers.Interface(AGGREGATOR_ABI);
 
   const decimalsCache = new Map([["pol", 18]]);
   const pairAddrCache = new Map();
@@ -60,10 +78,19 @@
     activeLiqTab: "add",
     prevFrom: "pol",
     prevTo: CFG.signos[0].key,
+    swapMode: "exactIn", // "exactIn" | "exactOut"
+    slippageBps: 100n,
+    fromBalance: null,
+    toBalance: null,
+    polUsd: null,
+    polUsdTs: 0,
     pool: null,
+    poolsData: [],
+    poolsMap: new Map(),
     lastQuote: null,
     quoteSeq: 0,
-    poolSeq: 0
+    poolSeq: 0,
+    poolsSeq: 0
   };
 
   const $ = (id) => document.getElementById(id);
@@ -89,6 +116,20 @@
     } catch (_) {
       return "0";
     }
+  }
+
+  function fmtNum(n, maxFrac = 4) {
+    if (!Number.isFinite(n)) return "0";
+    return n.toLocaleString("pt-BR", { maximumFractionDigits: maxFrac });
+  }
+
+  function fmtUsd(usd) {
+    if (usd === null || usd === undefined || !Number.isFinite(usd)) return "";
+    if (usd === 0) return "US$ 0,00";
+    if (usd < 0.01) {
+      return "US$ " + usd.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+    }
+    return "US$ " + usd.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function formatInputAmount(value, decimals = 18, maxDec = 6) {
@@ -126,6 +167,7 @@
           nome: s.nome,
           symbol: s.symbol,
           emoji: s.emoji,
+          desc: s.desc,
           address: NET.tokens[s.key]
         });
       }
@@ -164,16 +206,19 @@
 
   function friendlyError(err) {
     if (!err) return "Erro desconhecido.";
-    if (err.code === 4001 || err.code === "ACTION_REJECTED") return "Transação cancelada na MetaMask.";
+    if (err.code === 4001 || err.code === "ACTION_REJECTED") return "Transação cancelada na carteira.";
     const msg = String(err.shortMessage || err.message || err);
     if (/INSUFFICIENT_OUTPUT_AMOUNT/i.test(msg)) {
       return "Preço mudou além do slippage. Tente de novo ou aumente o slippage.";
+    }
+    if (/EXCESSIVE_INPUT_AMOUNT/i.test(msg)) {
+      return "Custo subiu além do slippage máximo. Tente de novo ou aumente o slippage.";
     }
     if (/INSUFFICIENT_A_AMOUNT|INSUFFICIENT_B_AMOUNT/i.test(msg)) {
       return "Proporção da liquidez mudou além do slippage. Atualize os valores e tente novamente.";
     }
     if (/INSUFFICIENT_LIQUIDITY/i.test(msg)) {
-      return "Sem liquidez suficiente para este par.";
+      return "Sem liquidez suficiente para este par ou quantia.";
     }
     if (/insufficient funds/i.test(msg)) {
       return "Saldo de POL insuficiente para o valor + taxa de gas.";
@@ -201,6 +246,43 @@
       // fallback 18
     }
     return 18;
+  }
+
+  // ---------- Oráculo Chainlink POL/USD ----------
+
+  async function fetchPolUsd(force = false) {
+    if (!NET.polUsdFeed) return null;
+    if (!force && state.polUsd !== null && Date.now() - state.polUsdTs < 60000) {
+      return state.polUsd;
+    }
+    const prov = getReadProvider();
+    if (!prov) return state.polUsd;
+    try {
+      const feed = new ethers.Contract(NET.polUsdFeed, AGGREGATOR_ABI, prov);
+      const round = await feed.latestRoundData();
+      const answer = Number(round[1]);
+      if (Number.isFinite(answer) && answer > 0) {
+        state.polUsd = answer / 1e8;
+        state.polUsdTs = Date.now();
+      }
+    } catch (_) {
+      // keep previous value
+    }
+    return state.polUsd;
+  }
+
+  function estimateTokenUsd(tok, amountBigInt, decimals = 18) {
+    if (!tok || state.polUsd === null || !amountBigInt || amountBigInt <= 0n) return null;
+    const qty = Number(ethers.formatUnits(amountBigInt, decimals));
+    if (!Number.isFinite(qty) || qty <= 0) return null;
+    if (tok.native) return qty * state.polUsd;
+    const p = state.poolsMap.get(tok.key);
+    if (!p || p.reserveToken <= 0n || p.reservePol <= 0n) return null;
+    const tokRes = Number(ethers.formatUnits(p.reserveToken, p.decimals));
+    const polRes = Number(ethers.formatUnits(p.reservePol, 18));
+    if (tokRes <= 0 || polRes <= 0) return null;
+    const priceInPol = polRes / tokRes;
+    return qty * priceInPol * state.polUsd;
   }
 
   // ---------- Carteira (EIP-6963 + Fallback) ----------
@@ -340,6 +422,8 @@
     state.signer = null;
     state.account = null;
     state.chainOk = false;
+    state.fromBalance = null;
+    state.toBalance = null;
     try {
       localStorage.removeItem(WALLET_PREF_KEY);
     } catch (_) {
@@ -491,6 +575,33 @@
     }
   }
 
+  async function watchTokenInWallet(tok) {
+    const raw = state.rawProvider || (getAvailableWallets()[0] && getAvailableWallets()[0].provider);
+    if (!raw) {
+      setStatus("Abra no navegador com MetaMask/Rabby para adicionar o token à carteira.", "err");
+      return;
+    }
+    try {
+      const decimals = await getDecimals(tok);
+      const added = await raw.request({
+        method: "wallet_watchAsset",
+        params: {
+          type: "ERC20",
+          options: {
+            address: tok.address,
+            symbol: tok.symbol.slice(0, 11),
+            decimals
+          }
+        }
+      });
+      if (added) {
+        setStatus(`${tok.symbol} adicionado à sua carteira!`, "ok");
+      }
+    } catch (err) {
+      setStatus(friendlyError(err), "err");
+    }
+  }
+
   // ---------- Leituras On-Chain ----------
 
   async function balanceOf(tok) {
@@ -577,7 +688,7 @@
     return { path: [fromTok.address, w, toTok.address], direct: false };
   }
 
-  async function getQuoteDetails(fromTok, toTok, amountIn) {
+  async function getQuoteDetails(fromTok, toTok, amount, mode = "exactIn") {
     const prov = getReadProvider();
     if (!swapReady() || !prov) return null;
     try {
@@ -587,11 +698,12 @@
       for (let i = 0; i < path.length - 1; i++) {
         hopPromises.push(getPairReserves(path[i], path[i + 1], false));
       }
-      const [amounts, ...hops] = await Promise.all([
-        router.getAmountsOut(amountIn, path),
-        ...hopPromises
-      ]);
-      const out = amounts[amounts.length - 1];
+      const quotePromise = mode === "exactOut"
+        ? router.getAmountsIn(amount, path)
+        : router.getAmountsOut(amount, path);
+      const [amounts, ...hops] = await Promise.all([quotePromise, ...hopPromises]);
+      const amountIn = amounts[0];
+      const amountOut = amounts[amounts.length - 1];
 
       let priceImpactPct = null;
       if (hops.every((h) => h && h.reserveA > 0n && h.reserveB > 0n)) {
@@ -600,10 +712,10 @@
           expectedAfterFee = expectedAfterFee * 0.997 * (Number(h.reserveB) / Number(h.reserveA));
         }
         if (expectedAfterFee > 0) {
-          priceImpactPct = Math.max(0, (1 - Number(out) / expectedAfterFee) * 100);
+          priceImpactPct = Math.max(0, (1 - Number(amountOut) / expectedAfterFee) * 100);
         }
       }
-      return { out, path, direct, priceImpactPct };
+      return { amountIn, amountOut, path, direct, priceImpactPct, mode };
     } catch (_) {
       return null;
     }
@@ -614,10 +726,13 @@
     const toTok = tokenByKey($("toToken").value);
 
     if (!state.account || !state.chainOk) {
+      state.fromBalance = null;
+      state.toBalance = null;
       $("balFrom").textContent = "Saldo: —";
       $("balTo").textContent = "Saldo: —";
       $("liqTokBal").textContent = "Saldo: —";
       $("liqBal").textContent = "Saldo: —";
+      updateSwapButtonState();
       return;
     }
 
@@ -632,65 +747,166 @@
       liqTok ? balanceOf(liqTok) : null
     ]);
 
+    state.fromBalance = fromBal;
+    state.toBalance = toBal;
+
     $("balFrom").textContent = fromBal !== null ? "Saldo: " + fmt(fromBal, 4, fromDec) : "Saldo: —";
     $("balTo").textContent = toBal !== null ? "Saldo: " + fmt(toBal, 4, toDec) : "Saldo: —";
     $("liqBal").textContent = polBal !== null ? "Saldo: " + fmt(polBal, 4, 18) + " POL" : "Saldo: —";
     $("liqTokBal").textContent =
       liqTok && liqTokBal !== null ? "Saldo: " + fmt(liqTokBal, 4, liqDec) + " " + liqTok.symbol : "Saldo: —";
+
+    updateSwapButtonState();
   }
 
-  async function refreshQuote() {
+  function updateSwapModeTags() {
+    const hasIn = Boolean(String($("amount").value || "").trim());
+    const hasOut = Boolean(String($("amountOut").value || "").trim());
+    if (!hasIn && !hasOut) {
+      $("inModeTag").textContent = "";
+      $("outModeTag").textContent = "";
+      return;
+    }
+    if (state.swapMode === "exactOut") {
+      $("inModeTag").textContent = "≈ estimado";
+      $("outModeTag").textContent = "saída exata";
+    } else {
+      $("inModeTag").textContent = "envio exato";
+      $("outModeTag").textContent = "≈ estimado";
+    }
+  }
+
+  function updateSwapButtonState() {
+    const btn = $("swapBtn");
+    if (state.busy) return;
+
+    const fromTok = tokenByKey($("fromToken").value);
+    const q = state.lastQuote;
+    const rawIn = String($("amount").value || "").trim();
+    const rawOut = String($("amountOut").value || "").trim();
+
+    if (!swapReady()) {
+      btn.disabled = true;
+      btn.textContent = "Contratos não configurados";
+      return;
+    }
+
+    if ((rawIn || rawOut) && !q && $("quoteBox").classList.contains("warn") && /Sem liquidez|maior do que/i.test($("quoteBox").textContent)) {
+      btn.disabled = true;
+      btn.textContent = "Sem liquidez suficiente";
+      return;
+    }
+
+    if (state.account && state.chainOk && q && fromTok && state.fromBalance !== null) {
+      const bps = state.slippageBps;
+      const requiredIn = q.mode === "exactOut"
+        ? (q.amountIn * (10000n + bps)) / 10000n
+        : q.amountIn;
+      if (requiredIn > state.fromBalance) {
+        btn.disabled = true;
+        btn.textContent = `Saldo insuficiente de ${fromTok.symbol}`;
+        return;
+      }
+    }
+
+    btn.disabled = false;
+    btn.textContent = state.swapMode === "exactOut" && q ? "Trocar (saída exata)" : "Trocar";
+  }
+
+  async function refreshQuote(silent = false) {
     const seq = ++state.quoteSeq;
     const box = $("quoteBox");
     const fromTok = tokenByKey($("fromToken").value);
     const toTok = tokenByKey($("toToken").value);
-    const raw = $("amount").value;
+    const mode = state.swapMode;
+    const raw = mode === "exactOut" ? $("amountOut").value : $("amount").value;
 
-    state.lastQuote = null;
-    box.classList.remove("warn", "danger");
+    updateSwapModeTags();
+
+    if (!silent) {
+      state.lastQuote = null;
+      box.classList.remove("warn", "danger");
+      $("inUsd").textContent = "";
+      $("outUsd").textContent = "";
+    }
 
     if (!swapReady()) {
       box.textContent = "Contratos ainda não configurados no config.js.";
       box.classList.add("warn");
+      updateSwapButtonState();
       return;
     }
     if (!fromTok || !toTok || fromTok.key === toTok.key || !String(raw).trim()) {
-      box.textContent = "Informe um valor para ver a cotação ao vivo.";
+      if (mode === "exactIn") $("amountOut").value = "";
+      else $("amount").value = "";
+      state.lastQuote = null;
+      box.textContent = "Informe um valor acima ou abaixo para ver a cotação ao vivo.";
+      box.classList.remove("warn", "danger");
+      $("inUsd").textContent = "";
+      $("outUsd").textContent = "";
+      updateSwapModeTags();
+      updateSwapButtonState();
       return;
     }
 
-    const [fromDec, toDec] = await Promise.all([getDecimals(fromTok), getDecimals(toTok)]);
+    const [fromDec, toDec] = await Promise.all([getDecimals(fromTok), getDecimals(toTok), fetchPolUsd(false)]);
     if (seq !== state.quoteSeq) return;
 
-    let amountIn;
+    let parsedAmt;
     try {
-      amountIn = parseAmount(raw, fromDec);
+      parsedAmt = parseAmount(raw, mode === "exactOut" ? toDec : fromDec);
     } catch (_) {
       box.textContent = "Valor inválido.";
       box.classList.add("warn");
+      state.lastQuote = null;
+      updateSwapButtonState();
       return;
     }
-    if (amountIn <= 0n) {
+    if (parsedAmt <= 0n) {
       box.textContent = "Informe um valor maior que zero.";
+      state.lastQuote = null;
+      updateSwapButtonState();
       return;
     }
 
-    box.textContent = "Buscando cotação na Polygon…";
-    const quote = await getQuoteDetails(fromTok, toTok, amountIn);
+    if (!silent) {
+      box.textContent = "Buscando cotação na Polygon…";
+    }
+
+    const quote = await getQuoteDetails(fromTok, toTok, parsedAmt, mode);
     if (seq !== state.quoteSeq) return;
 
-    if (!quote || quote.out === 0n) {
-      box.textContent = "Sem liquidez para este par. Adicione liquidez primeiro.";
+    if (!quote || quote.amountIn === 0n || quote.amountOut === 0n) {
+      if (mode === "exactIn") $("amountOut").value = "";
+      else $("amount").value = "";
+      state.lastQuote = null;
+      box.textContent = mode === "exactOut"
+        ? "Valor maior do que a liquidez disponível na pool."
+        : "Sem liquidez para este par. Adicione liquidez primeiro.";
       box.classList.add("warn");
+      box.classList.remove("danger");
+      updateSwapButtonState();
       return;
     }
 
-    state.lastQuote = { ...quote, fromTok, toTok, amountIn, fromDec, toDec };
+    state.lastQuote = { ...quote, fromTok, toTok, fromDec, toDec };
 
-    const bps = BigInt($("slippage").value);
-    const minOut = (quote.out * (10000n - bps)) / 10000n;
-    const inNum = Number(ethers.formatUnits(amountIn, fromDec));
-    const outNum = Number(ethers.formatUnits(quote.out, toDec));
+    if (mode === "exactIn") {
+      $("amountOut").value = formatInputAmount(quote.amountOut, toDec, 6);
+    } else {
+      $("amount").value = formatInputAmount(quote.amountIn, fromDec, 6);
+    }
+    updateSwapModeTags();
+
+    const inUsd = estimateTokenUsd(fromTok, quote.amountIn, fromDec);
+    const outUsd = estimateTokenUsd(toTok, quote.amountOut, toDec);
+    $("inUsd").textContent = inUsd !== null ? `≈ ${fmtUsd(inUsd)}` : "";
+    $("outUsd").textContent = outUsd !== null ? `≈ ${fmtUsd(outUsd)}` : "";
+
+    const bps = state.slippageBps;
+    const slipPctStr = (Number(bps) / 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+    const inNum = Number(ethers.formatUnits(quote.amountIn, fromDec));
+    const outNum = Number(ethers.formatUnits(quote.amountOut, toDec));
     const rate = inNum > 0 ? outNum / inNum : 0;
 
     const via = fromTok.native || toTok.native
@@ -699,15 +915,26 @@
         ? " (par direto)"
         : " (rota via POL)";
 
-    const lines = [
-      `≈ ${fmt(quote.out, 6, toDec)} ${toTok.symbol}${via}`,
-      `1 ${fromTok.symbol} = ${rate.toLocaleString("pt-BR", { maximumFractionDigits: 6 })} ${toTok.symbol} · mínimo ${fmt(minOut, 4, toDec)} (${Number(bps) / 100}% slippage)`
-    ];
+    let line1, line2;
+    if (mode === "exactOut") {
+      const maxIn = (quote.amountIn * (10000n + bps)) / 10000n;
+      const usdPart = inUsd !== null ? ` (${fmtUsd(inUsd)})` : "";
+      line1 = `Custo ≈ ${fmt(quote.amountIn, 6, fromDec)} ${fromTok.symbol}${usdPart}${via}`;
+      line2 = `1 ${fromTok.symbol} = ${fmtNum(rate, 6)} ${toTok.symbol} · máx. enviado ${fmt(maxIn, 4, fromDec)} (${slipPctStr}% slippage)`;
+    } else {
+      const minOut = (quote.amountOut * (10000n - bps)) / 10000n;
+      const usdPart = outUsd !== null ? ` (${fmtUsd(outUsd)})` : "";
+      line1 = `≈ ${fmt(quote.amountOut, 6, toDec)} ${toTok.symbol}${usdPart}${via}`;
+      line2 = `1 ${fromTok.symbol} = ${fmtNum(rate, 6)} ${toTok.symbol} · mínimo ${fmt(minOut, 4, toDec)} (${slipPctStr}% slippage)`;
+    }
+
+    const lines = [line1, line2];
+    box.classList.remove("warn", "danger");
 
     if (quote.priceImpactPct !== null) {
       const piStr = quote.priceImpactPct < 0.01
         ? "<0,01%"
-        : quote.priceImpactPct.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+        : fmtNum(quote.priceImpactPct, 2) + "%";
       if (quote.priceImpactPct >= 15) {
         lines.push(`⚠ Impacto no preço muito alto: ${piStr}`);
         box.classList.add("danger");
@@ -720,13 +947,14 @@
     }
 
     box.textContent = lines.join("\n");
+    updateSwapButtonState();
   }
 
-  const debouncedRefreshQuote = debounce(refreshQuote, 250);
+  const debouncedRefreshQuote = debounce(() => refreshQuote(false), 250);
 
   async function refreshAll() {
-    await Promise.all([refreshBalances(), refreshPoolInfo()]);
-    await refreshQuote();
+    await Promise.all([refreshBalances(), refreshPoolInfo(), loadAllPools()]);
+    await refreshQuote(true);
   }
 
   // ---------- Troca ----------
@@ -762,35 +990,45 @@
       return;
     }
 
+    const mode = state.swapMode;
     const [fromDec, toDec] = await Promise.all([getDecimals(fromTok), getDecimals(toTok)]);
-    let amountIn;
+    let parsedAmt;
     try {
-      amountIn = parseAmount($("amount").value, fromDec);
+      parsedAmt = parseAmount(mode === "exactOut" ? $("amountOut").value : $("amount").value, mode === "exactOut" ? toDec : fromDec);
     } catch (_) {
       setStatus("Informe um valor válido.", "err");
       return;
     }
-    if (amountIn <= 0n) {
+    if (parsedAmt <= 0n) {
       setStatus("Informe um valor maior que zero.", "err");
       return;
     }
 
-    const quote = await getQuoteDetails(fromTok, toTok, amountIn);
-    if (!quote || quote.out === 0n) {
-      setStatus("Sem liquidez para este par. Adicione liquidez primeiro.", "err");
+    const quote = await getQuoteDetails(fromTok, toTok, parsedAmt, mode);
+    if (!quote || quote.amountIn === 0n || quote.amountOut === 0n) {
+      setStatus("Sem liquidez suficiente para este par.", "err");
+      return;
+    }
+
+    const bps = state.slippageBps;
+    const requiredIn = mode === "exactOut"
+      ? (quote.amountIn * (10000n + bps)) / 10000n
+      : quote.amountIn;
+
+    const currentBal = await balanceOf(fromTok);
+    if (currentBal !== null && requiredIn > currentBal) {
+      setStatus(`Saldo insuficiente de ${fromTok.symbol}.`, "err");
       return;
     }
 
     if (quote.priceImpactPct !== null && quote.priceImpactPct >= 15) {
-      const pi = quote.priceImpactPct.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      const pi = fmtNum(quote.priceImpactPct, 2);
       const ok = window.confirm(
         `Atenção: esta troca tem impacto no preço de ${pi}%. Você receberá bem menos do que o preço de mercado. Deseja continuar mesmo assim?`
       );
       if (!ok) return;
     }
 
-    const bps = BigInt($("slippage").value);
-    const minOut = (quote.out * (10000n - bps)) / 10000n;
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
 
     state.busy = true;
@@ -801,32 +1039,51 @@
       const router = new ethers.Contract(NET.router, ROUTER_ABI, state.signer);
       let tx;
 
-      if (fromTok.native) {
-        setStatus("Confirme a troca na carteira…");
-        tx = await router.swapExactETHForTokens(minOut, quote.path, state.account, deadline, { value: amountIn });
+      if (mode === "exactOut") {
+        const amountOut = quote.amountOut;
+        const amountInMax = requiredIn;
+        if (fromTok.native) {
+          setStatus("Confirme a troca (saída exata) na carteira…");
+          tx = await router.swapETHForExactTokens(amountOut, quote.path, state.account, deadline, { value: amountInMax });
+        } else {
+          await approveIfNeeded(fromTok.address, fromTok.symbol, amountInMax);
+          setStatus("Confirme a troca (saída exata) na carteira…");
+          tx = toTok.native
+            ? await router.swapTokensForExactETH(amountOut, amountInMax, quote.path, state.account, deadline)
+            : await router.swapTokensForExactTokens(amountOut, amountInMax, quote.path, state.account, deadline);
+        }
       } else {
-        await approveIfNeeded(fromTok.address, fromTok.symbol, amountIn);
-        setStatus("Confirme a troca na carteira…");
-        tx = toTok.native
-          ? await router.swapExactTokensForETH(amountIn, minOut, quote.path, state.account, deadline)
-          : await router.swapExactTokensForTokens(amountIn, minOut, quote.path, state.account, deadline);
+        const amountIn = quote.amountIn;
+        const minOut = (quote.amountOut * (10000n - bps)) / 10000n;
+        if (fromTok.native) {
+          setStatus("Confirme a troca na carteira…");
+          tx = await router.swapExactETHForTokens(minOut, quote.path, state.account, deadline, { value: amountIn });
+        } else {
+          await approveIfNeeded(fromTok.address, fromTok.symbol, amountIn);
+          setStatus("Confirme a troca na carteira…");
+          tx = toTok.native
+            ? await router.swapExactTokensForETH(amountIn, minOut, quote.path, state.account, deadline)
+            : await router.swapExactTokensForTokens(amountIn, minOut, quote.path, state.account, deadline);
+        }
       }
 
       setStatus("Transação enviada, aguardando confirmação…");
       const receipt = await tx.wait();
 
       addHistory(
-        `${fromTok.emoji} ${fmt(amountIn, 6, fromDec)} ${fromTok.symbol} → ${toTok.emoji} ≈ ${fmt(quote.out, 6, toDec)} ${toTok.symbol}`,
+        `${fromTok.emoji} ${fmt(quote.amountIn, 6, fromDec)} ${fromTok.symbol} → ${toTok.emoji} ${fmt(quote.amountOut, 6, toDec)} ${toTok.symbol}`,
         receipt.hash
       );
       setStatus("Troca concluída!", "ok", NET.explorer + "/tx/" + receipt.hash);
       $("amount").value = "";
+      $("amountOut").value = "";
+      state.lastQuote = null;
       await refreshAll();
     } catch (err) {
       setStatus(friendlyError(err), "err");
     } finally {
       state.busy = false;
-      btn.disabled = false;
+      updateSwapButtonState();
     }
   }
 
@@ -853,7 +1110,8 @@
 
     const [decimals, info] = await Promise.all([
       getDecimals({ address: addr }),
-      getPairReserves(addr, NET.wmatic, true)
+      getPairReserves(addr, NET.wmatic, true),
+      fetchPolUsd(false)
     ]);
     if (seq !== state.poolSeq) return;
 
@@ -880,10 +1138,11 @@
       const tokNum = Number(ethers.formatUnits(info.reserveA, decimals));
       const polNum = Number(ethers.formatUnits(info.reserveB, 18));
       const price = polNum > 0 ? tokNum / polNum : 0;
+      const tvlUsd = state.polUsd !== null ? ` (${fmtUsd(polNum * 2 * state.polUsd)})` : "";
 
       const lines = [
-        `Pool ${signo.symbol}/POL: ${fmt(info.reserveA, 2, decimals)} ${signo.symbol} + ${fmt(info.reserveB, 4, 18)} POL`,
-        `Preço atual: 1 POL = ${price.toLocaleString("pt-BR", { maximumFractionDigits: 4 })} ${signo.symbol}`
+        `Pool ${signo.symbol}/POL: ${fmt(info.reserveA, 2, decimals)} ${signo.symbol} + ${fmt(info.reserveB, 4, 18)} POL · TVL ${fmtNum(polNum * 2, 2)} POL${tvlUsd}`,
+        `Preço atual: 1 POL = ${fmtNum(price, 4)} ${signo.symbol}`
       ];
 
       if (state.account && state.chainOk) {
@@ -892,7 +1151,7 @@
           const myTok = (info.lpBalance * info.reserveA) / info.totalSupply;
           const myPol = (info.lpBalance * info.reserveB) / info.totalSupply;
           lines.push(
-            `Sua posição: ${sharePct.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}% (≈ ${fmt(myTok, 2, decimals)} ${signo.symbol} + ${fmt(myPol, 4, 18)} POL)`
+            `Sua posição: ${fmtNum(sharePct, 2)}% (≈ ${fmt(myTok, 2, decimals)} ${signo.symbol} + ${fmt(myPol, 4, 18)} POL)`
           );
         } else {
           lines.push("Sua posição: 0 LP neste par.");
@@ -968,7 +1227,7 @@
     const tokAmount = Number($("liqTokenAmount").value);
     const polAmount = Number($("liqPolAmount").value);
     if (tokAmount > 0 && polAmount > 0) {
-      hint.textContent = `Preço inicial: 1 POL = ${(tokAmount / polAmount).toLocaleString("pt-BR", { maximumFractionDigits: 4 })} ${signo.symbol}`;
+      hint.textContent = `Preço inicial: 1 POL = ${fmtNum(tokAmount / polAmount, 4)} ${signo.symbol}`;
     } else {
       hint.textContent = "O primeiro depósito define o preço inicial do par.";
     }
@@ -1004,7 +1263,7 @@
       return;
     }
 
-    const bps = BigInt($("slippage").value);
+    const bps = state.slippageBps;
     const tokenMin = (tokenAmount * (10000n - bps)) / 10000n;
     const polMin = (polAmount * (10000n - bps)) / 10000n;
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
@@ -1070,13 +1329,16 @@
     const lpToBurn = pct === 100 ? p.lpBalance : (p.lpBalance * BigInt(pct)) / 100n;
     const estTok = (lpToBurn * p.reserveToken) / p.totalSupply;
     const estPol = (lpToBurn * p.reservePol) / p.totalSupply;
-    const bps = BigInt($("slippage").value);
+    const bps = state.slippageBps;
     const minTok = (estTok * (10000n - bps)) / 10000n;
     const minPol = (estPol * (10000n - bps)) / 10000n;
+    const estUsd = state.polUsd !== null
+      ? ` (${fmtUsd(Number(ethers.formatUnits(estPol, 18)) * 2 * state.polUsd)})`
+      : "";
 
     preview.textContent = [
-      `Você receberá ≈ ${fmt(estTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(estPol, 4, 18)} POL`,
-      `Mínimo (${Number(bps) / 100}% slippage): ${fmt(minTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(minPol, 4, 18)} POL`
+      `Você receberá ≈ ${fmt(estTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(estPol, 4, 18)} POL${estUsd}`,
+      `Mínimo (${fmtNum(Number(bps) / 100, 2)}% slippage): ${fmt(minTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(minPol, 4, 18)} POL`
     ].join("\n");
     btn.disabled = lpToBurn <= 0n;
   }
@@ -1105,7 +1367,7 @@
 
     const estTok = (lpToBurn * p.reserveToken) / p.totalSupply;
     const estPol = (lpToBurn * p.reservePol) / p.totalSupply;
-    const bps = BigInt($("slippage").value);
+    const bps = state.slippageBps;
     const minTok = (estTok * (10000n - bps)) / 10000n;
     const minPol = (estPol * (10000n - bps)) / 10000n;
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
@@ -1135,6 +1397,410 @@
       state.busy = false;
       updateRemovePreview();
     }
+  }
+
+  // ---------- Painel Pools / Mercado (Multicall3 + Chainlink) ----------
+
+  async function loadAllPools(forceOracle = false) {
+    const seq = ++state.poolsSeq;
+    const prov = getReadProvider();
+    const tokens = configuredSignoTokens();
+
+    if (!prov || !NET.factory || !tokens.length) {
+      state.poolsData = [];
+      state.poolsMap.clear();
+      renderPools();
+      return;
+    }
+
+    const withUser = Boolean(state.account && state.chainOk);
+
+    try {
+      let rows = [];
+
+      if (NET.multicall3) {
+        const mc = new ethers.Contract(NET.multicall3, MULTICALL3_ABI, prov);
+
+        // Batch 1: Chainlink POL/USD + Factory.getPair + (optional) user token balanceOf
+        const calls1 = [];
+        let oracleIdx = -1;
+        if (NET.polUsdFeed) {
+          oracleIdx = calls1.length;
+          calls1.push({
+            target: NET.polUsdFeed,
+            allowFailure: true,
+            callData: aggIface.encodeFunctionData("latestRoundData")
+          });
+        }
+        const pairIdxStart = calls1.length;
+        for (const t of tokens) {
+          calls1.push({
+            target: NET.factory,
+            allowFailure: true,
+            callData: factoryIface.encodeFunctionData("getPair", [t.address, NET.wmatic])
+          });
+        }
+        const balIdxStart = calls1.length;
+        if (withUser) {
+          for (const t of tokens) {
+            calls1.push({
+              target: t.address,
+              allowFailure: true,
+              callData: erc20Iface.encodeFunctionData("balanceOf", [state.account])
+            });
+          }
+        }
+
+        const res1 = await mc.aggregate3(calls1);
+        if (seq !== state.poolsSeq) return;
+
+        if (oracleIdx >= 0 && res1[oracleIdx].success) {
+          try {
+            const decoded = aggIface.decodeFunctionResult("latestRoundData", res1[oracleIdx].returnData);
+            const answer = Number(decoded[1]);
+            if (Number.isFinite(answer) && answer > 0) {
+              state.polUsd = answer / 1e8;
+              state.polUsdTs = Date.now();
+            }
+          } catch (_) {
+            // ignore
+          }
+        }
+
+        const pairAddrs = tokens.map((t, i) => {
+          const item = res1[pairIdxStart + i];
+          if (!item || !item.success) return ethers.ZeroAddress;
+          try {
+            const [addr] = factoryIface.decodeFunctionResult("getPair", item.returnData);
+            if (addr && addr !== ethers.ZeroAddress) {
+              pairAddrCache.set(pairKey(t.address, NET.wmatic), addr);
+            }
+            return addr || ethers.ZeroAddress;
+          } catch (_) {
+            return ethers.ZeroAddress;
+          }
+        });
+
+        const tokenBalances = tokens.map((_, i) => {
+          if (!withUser) return 0n;
+          const item = res1[balIdxStart + i];
+          if (!item || !item.success) return 0n;
+          try {
+            return erc20Iface.decodeFunctionResult("balanceOf", item.returnData)[0];
+          } catch (_) {
+            return 0n;
+          }
+        });
+
+        // Batch 2: Pair token0, getReserves, totalSupply, (+ user LP balanceOf)
+        const calls2 = [];
+        const callMap = [];
+        pairAddrs.forEach((pAddr, i) => {
+          if (!pAddr || pAddr === ethers.ZeroAddress) return;
+          const base = calls2.length;
+          calls2.push({ target: pAddr, allowFailure: true, callData: pairIface.encodeFunctionData("token0") });
+          calls2.push({ target: pAddr, allowFailure: true, callData: pairIface.encodeFunctionData("getReserves") });
+          calls2.push({ target: pAddr, allowFailure: true, callData: pairIface.encodeFunctionData("totalSupply") });
+          if (withUser) {
+            calls2.push({ target: pAddr, allowFailure: true, callData: pairIface.encodeFunctionData("balanceOf", [state.account]) });
+          }
+          callMap.push({ idx: i, base });
+        });
+
+        const res2 = calls2.length ? await mc.aggregate3(calls2) : [];
+        if (seq !== state.poolsSeq) return;
+
+        const detailsByIdx = new Map();
+        for (const entry of callMap) {
+          const rTok0 = res2[entry.base];
+          const rRes = res2[entry.base + 1];
+          const rSup = res2[entry.base + 2];
+          const rLp = withUser ? res2[entry.base + 3] : null;
+          let reserveToken = 0n;
+          let reservePol = 0n;
+          let totalSupply = 0n;
+          let lpBalance = 0n;
+          try {
+            if (rTok0.success && rRes.success) {
+              const [t0] = pairIface.decodeFunctionResult("token0", rTok0.returnData);
+              const [r0, r1] = pairIface.decodeFunctionResult("getReserves", rRes.returnData);
+              const isTok0 = t0.toLowerCase() === tokens[entry.idx].address.toLowerCase();
+              reserveToken = isTok0 ? r0 : r1;
+              reservePol = isTok0 ? r1 : r0;
+            }
+            if (rSup.success) {
+              totalSupply = pairIface.decodeFunctionResult("totalSupply", rSup.returnData)[0];
+            }
+            if (rLp && rLp.success) {
+              lpBalance = pairIface.decodeFunctionResult("balanceOf", rLp.returnData)[0];
+            }
+          } catch (_) {
+            // keep zeros
+          }
+          detailsByIdx.set(entry.idx, { reserveToken, reservePol, totalSupply, lpBalance });
+        }
+
+        rows = tokens.map((tok, i) => {
+          const d = detailsByIdx.get(i) || { reserveToken: 0n, reservePol: 0n, totalSupply: 0n, lpBalance: 0n };
+          const dec = decimalsCache.get(tok.address.toLowerCase()) || 18;
+          return {
+            tok,
+            decimals: dec,
+            pairAddr: pairAddrs[i],
+            reserveToken: d.reserveToken,
+            reservePol: d.reservePol,
+            totalSupply: d.totalSupply,
+            lpBalance: d.lpBalance,
+            tokenBalance: tokenBalances[i]
+          };
+        });
+      } else {
+        await fetchPolUsd(forceOracle);
+        rows = await Promise.all(tokens.map(async (tok) => {
+          const [dec, info, bal] = await Promise.all([
+            getDecimals(tok),
+            getPairReserves(tok.address, NET.wmatic, true),
+            withUser ? balanceOf(tok) : Promise.resolve(0n)
+          ]);
+          return {
+            tok,
+            decimals: dec,
+            pairAddr: info ? info.pairAddr : ethers.ZeroAddress,
+            reserveToken: info ? info.reserveA : 0n,
+            reservePol: info ? info.reserveB : 0n,
+            totalSupply: info ? info.totalSupply : 0n,
+            lpBalance: info ? info.lpBalance : 0n,
+            tokenBalance: bal || 0n
+          };
+        }));
+        if (seq !== state.poolsSeq) return;
+      }
+
+      rows.sort((a, b) => (b.reservePol > a.reservePol ? 1 : b.reservePol < a.reservePol ? -1 : 0));
+      state.poolsData = rows;
+      state.poolsMap = new Map(rows.map((r) => [r.tok.key, r]));
+      renderPools();
+    } catch (_) {
+      if (seq !== state.poolsSeq) return;
+      $("totalTvlText").textContent = "Não foi possível carregar as pools agora.";
+    }
+  }
+
+  function switchTab(tabName) {
+    state.activeTab = tabName;
+    document.querySelectorAll(".tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabName);
+    });
+    $("panel-swap").hidden = tabName !== "swap";
+    $("panel-liq").hidden = tabName !== "liq";
+    $("panel-pools").hidden = tabName !== "pools";
+    updateDesc();
+    if (tabName === "liq") {
+      refreshPoolInfo();
+      refreshBalances();
+    } else if (tabName === "pools") {
+      loadAllPools(false);
+    }
+  }
+
+  function renderPools() {
+    const listEl = $("poolsList");
+    const rows = state.poolsData;
+
+    const totalPol = rows.reduce((acc, r) => acc + Number(ethers.formatUnits(r.reservePol, 18)) * 2, 0);
+    const activeCount = rows.filter((r) => r.reservePol > 0n && r.reserveToken > 0n).length;
+    const tvlUsdStr = state.polUsd !== null ? ` (≈ ${fmtUsd(totalPol * state.polUsd)})` : "";
+
+    $("totalTvlText").textContent = rows.length
+      ? `TVL Total: ${fmtNum(totalPol, 2)} POL${tvlUsdStr}`
+      : "Nenhuma pool configurada";
+
+    $("polOracleText").textContent = state.polUsd !== null
+      ? `POL: US$ ${state.polUsd.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} (Chainlink) · ${activeCount}/${rows.length} pools ativas`
+      : `${activeCount}/${rows.length} pools ativas na ${NET.name}`;
+
+    const q = String($("poolSearch").value || "").trim().toLowerCase();
+    const onlyMine = $("onlyMyPools").checked;
+
+    const filtered = rows.filter((r) => {
+      if (onlyMine && r.lpBalance <= 0n && r.tokenBalance <= 0n) return false;
+      if (!q) return true;
+      return (
+        r.tok.nome.toLowerCase().includes(q) ||
+        r.tok.symbol.toLowerCase().includes(q) ||
+        r.tok.key.toLowerCase().includes(q) ||
+        r.tok.address.toLowerCase().includes(q)
+      );
+    });
+
+    listEl.textContent = "";
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "pool-box";
+      empty.textContent = onlyMine && !state.account
+        ? "Conecte sua carteira para filtrar suas pools e saldos."
+        : "Nenhuma pool encontrada com esse filtro.";
+      listEl.appendChild(empty);
+      return;
+    }
+
+    for (const r of filtered) {
+      const card = document.createElement("div");
+      card.className = "pool-item";
+
+      const hasLiq = r.reservePol > 0n && r.reserveToken > 0n;
+      const polResNum = Number(ethers.formatUnits(r.reservePol, 18));
+      const tokResNum = Number(ethers.formatUnits(r.reserveToken, r.decimals));
+      const tvlPol = polResNum * 2;
+      const tvlUsd = state.polUsd !== null ? fmtUsd(tvlPol * state.polUsd) : "";
+
+      const top = document.createElement("div");
+      top.className = "pool-top";
+
+      const title = document.createElement("div");
+      title.className = "pool-title";
+      title.textContent = `${r.tok.emoji} ${r.tok.nome} `;
+      const sym = document.createElement("span");
+      sym.className = "pool-sym";
+      sym.textContent = `(${r.tok.symbol})`;
+      title.appendChild(sym);
+
+      const tvl = document.createElement("div");
+      tvl.className = "pool-tvl";
+      tvl.textContent = hasLiq ? `TVL ${fmtNum(tvlPol, 2)} POL` : "Sem liquidez";
+      if (hasLiq && tvlUsd) {
+        const sm = document.createElement("small");
+        sm.textContent = `≈ ${tvlUsd}`;
+        tvl.appendChild(sm);
+      }
+
+      top.appendChild(title);
+      top.appendChild(tvl);
+      card.appendChild(top);
+
+      const stats = document.createElement("div");
+      stats.className = "pool-stats";
+      if (hasLiq) {
+        const tokPerPol = tokResNum / polResNum;
+        const polPerTok = polResNum / tokResNum;
+        const tokUsd = state.polUsd !== null ? ` · ≈ ${fmtUsd(polPerTok * state.polUsd)}` : "";
+        stats.textContent =
+          `1 ${r.tok.symbol} = ${fmtNum(polPerTok, 6)} POL${tokUsd}\n` +
+          `1 POL = ${fmtNum(tokPerPol, 2)} ${r.tok.symbol} · Reservas: ${fmt(r.reserveToken, 2, r.decimals)} ${r.tok.symbol} + ${fmt(r.reservePol, 2, 18)} POL`;
+        stats.style.whiteSpace = "pre-line";
+      } else {
+        stats.textContent = "Par ainda sem reservas. Adicione liquidez para ativar trocas.";
+      }
+      card.appendChild(stats);
+
+      if (state.account && state.chainOk && (r.lpBalance > 0n || r.tokenBalance > 0n)) {
+        const my = document.createElement("div");
+        my.className = "pool-my";
+        const myLines = [];
+        if (r.tokenBalance > 0n) {
+          const balUsd = estimateTokenUsd(r.tok, r.tokenBalance, r.decimals);
+          const balUsdStr = balUsd !== null ? ` (≈ ${fmtUsd(balUsd)})` : "";
+          myLines.push(`Na carteira: ${fmt(r.tokenBalance, 4, r.decimals)} ${r.tok.symbol}${balUsdStr}`);
+        }
+        if (r.lpBalance > 0n && r.totalSupply > 0n && hasLiq) {
+          const share = (Number(r.lpBalance) / Number(r.totalSupply)) * 100;
+          const myPol = (r.lpBalance * r.reservePol) / r.totalSupply;
+          const myTok = (r.lpBalance * r.reserveToken) / r.totalSupply;
+          myLines.push(`Sua LP: ${fmtNum(share, 2)}% (≈ ${fmt(myTok, 2, r.decimals)} ${r.tok.symbol} + ${fmt(myPol, 3, 18)} POL)`);
+        }
+        my.textContent = myLines.join("\n");
+        my.style.whiteSpace = "pre-line";
+        card.appendChild(my);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "pool-actions";
+
+      const swapBtn = document.createElement("button");
+      swapBtn.type = "button";
+      swapBtn.className = "pill-btn primary";
+      swapBtn.textContent = "Trocar";
+      swapBtn.addEventListener("click", () => {
+        $("fromToken").value = "pol";
+        $("toToken").value = r.tok.key;
+        state.prevFrom = "pol";
+        state.prevTo = r.tok.key;
+        state.swapMode = "exactIn";
+        $("amount").value = "";
+        $("amountOut").value = "";
+        switchTab("swap");
+        refreshBalances();
+        refreshQuote(false);
+      });
+
+      const liqBtn = document.createElement("button");
+      liqBtn.type = "button";
+      liqBtn.className = "pill-btn";
+      liqBtn.textContent = "Liquidez";
+      liqBtn.addEventListener("click", () => {
+        $("liqToken").value = r.tok.key;
+        $("liqTokenAmount").value = "";
+        $("liqPolAmount").value = "";
+        switchTab("liq");
+      });
+
+      const mmBtn = document.createElement("button");
+      mmBtn.type = "button";
+      mmBtn.className = "pill-btn";
+      mmBtn.textContent = "+ MetaMask";
+      mmBtn.title = `Importar ${r.tok.symbol} na carteira`;
+      mmBtn.addEventListener("click", () => watchTokenInWallet(r.tok));
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "pill-btn icon-only";
+      copyBtn.textContent = "📋";
+      copyBtn.title = `Copiar contrato: ${r.tok.address}`;
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(r.tok.address);
+          setStatus(`Endereço de ${r.tok.symbol} copiado: ${shortAddr(r.tok.address)}`, "ok");
+        } catch (_) {
+          setStatus(`Contrato ${r.tok.symbol}: ${r.tok.address}`);
+        }
+      });
+
+      const expLink = document.createElement("a");
+      expLink.className = "pill-btn icon-only";
+      expLink.href = `${NET.explorer}/token/${r.tok.address}`;
+      expLink.target = "_blank";
+      expLink.rel = "noopener noreferrer";
+      expLink.textContent = "↗";
+      expLink.title = "Ver token no Polygonscan";
+
+      actions.appendChild(swapBtn);
+      actions.appendChild(liqBtn);
+      actions.appendChild(mmBtn);
+      actions.appendChild(copyBtn);
+      actions.appendChild(expLink);
+      card.appendChild(actions);
+
+      listEl.appendChild(card);
+    }
+  }
+
+  // ---------- Slippage ----------
+
+  function setSlippageBps(bps, fromCustom = false) {
+    state.slippageBps = bps;
+    document.querySelectorAll(".slip-btn").forEach((b) => {
+      b.classList.toggle("active", !fromCustom && BigInt(b.dataset.bps) === bps);
+    });
+    const warn = $("slipWarn");
+    if (bps > 500n) {
+      warn.hidden = false;
+      warn.textContent = `⚠ Slippage alto (${fmtNum(Number(bps) / 100, 2)}%): sua troca pode sofrer front-running.`;
+    } else {
+      warn.hidden = true;
+    }
+    refreshQuote(true);
+    updateRemovePreview();
+    updateSwapButtonState();
   }
 
   // ---------- Histórico ----------
@@ -1202,6 +1868,10 @@
   function updateDesc() {
     const key = state.activeTab === "liq" ? $("liqToken").value : $("fromToken").value;
     const signo = signoByKey(key);
+    if (state.activeTab === "pools") {
+      $("descSigno").textContent = "Acompanhe preços em POL/USD, liquidez total e importe os tokens dos signos na sua carteira em 1 clique.";
+      return;
+    }
     $("descSigno").textContent = signo
       ? signo.desc
       : "POL é o combustível da rede Polygon — usado aqui como moeda de troca.";
@@ -1257,6 +1927,8 @@
     updateDesc();
     updateLiqPrice();
     updateRemovePreview();
+    updateSwapButtonState();
+    loadAllPools(true);
     refreshPoolInfo();
   }
 
@@ -1276,7 +1948,7 @@
       state.prevTo = $("toToken").value;
       updateDesc();
       refreshBalances();
-      refreshQuote();
+      refreshQuote(false);
     });
 
     $("toToken").addEventListener("change", () => {
@@ -1289,7 +1961,7 @@
       state.prevTo = $("toToken").value;
       updateDesc();
       refreshBalances();
-      refreshQuote();
+      refreshQuote(false);
     });
 
     $("invertBtn").addEventListener("click", () => {
@@ -1299,15 +1971,45 @@
       $("toToken").value = a;
       state.prevFrom = b;
       state.prevTo = a;
+      const oldIn = $("amount").value;
+      const oldOut = $("amountOut").value;
+      if (state.swapMode === "exactIn") {
+        state.swapMode = "exactOut";
+        $("amountOut").value = oldIn;
+        $("amount").value = "";
+      } else {
+        state.swapMode = "exactIn";
+        $("amount").value = oldOut;
+        $("amountOut").value = "";
+      }
       updateDesc();
       refreshBalances();
-      refreshQuote();
+      refreshQuote(false);
     });
 
-    $("amount").addEventListener("input", debouncedRefreshQuote);
-    $("slippage").addEventListener("change", () => {
-      refreshQuote();
-      updateRemovePreview();
+    $("amount").addEventListener("input", () => {
+      state.swapMode = "exactIn";
+      debouncedRefreshQuote();
+    });
+
+    $("amountOut").addEventListener("input", () => {
+      state.swapMode = "exactOut";
+      debouncedRefreshQuote();
+    });
+
+    document.querySelectorAll(".slip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("slippageCustom").value = "";
+        setSlippageBps(BigInt(btn.dataset.bps), false);
+      });
+    });
+
+    $("slippageCustom").addEventListener("input", () => {
+      const val = Number(String($("slippageCustom").value || "").replace(",", "."));
+      if (Number.isFinite(val) && val >= 0.1 && val <= 49) {
+        const bps = BigInt(Math.round(val * 100));
+        setSlippageBps(bps, true);
+      }
     });
 
     $("maxBtn").addEventListener("click", async () => {
@@ -1321,8 +2023,9 @@
         const keep = bal > reserveGas ? bal - reserveGas : 0n;
         raw = formatInputAmount(keep, 18, 6);
       }
+      state.swapMode = "exactIn";
       $("amount").value = raw;
-      refreshQuote();
+      refreshQuote(false);
     });
 
     $("liqToken").addEventListener("change", () => {
@@ -1364,18 +2067,7 @@
     });
 
     document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
-        const isSwap = btn.dataset.tab === "swap";
-        state.activeTab = isSwap ? "swap" : "liq";
-        $("panel-swap").hidden = !isSwap;
-        $("panel-liq").hidden = isSwap;
-        updateDesc();
-        if (!isSwap) {
-          refreshPoolInfo();
-          refreshBalances();
-        }
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     document.querySelectorAll(".subtab").forEach((btn) => {
@@ -1389,6 +2081,10 @@
       });
     });
 
+    $("refreshPoolsBtn").addEventListener("click", () => loadAllPools(true));
+    $("poolSearch").addEventListener("input", renderPools);
+    $("onlyMyPools").addEventListener("change", renderPools);
+
     $("networkBadge").addEventListener("click", async () => {
       if (state.account && !state.chainOk) {
         if (await ensureNetwork()) {
@@ -1401,6 +2097,17 @@
     $("walletModal").addEventListener("click", (e) => {
       if (e.target === $("walletModal")) closeWalletModal();
     });
+
+    // Atualização automática de cotação a cada 15s
+    setInterval(() => {
+      if (document.hidden || state.busy) return;
+      if (state.activeTab === "swap") {
+        const hasVal = state.swapMode === "exactOut"
+          ? String($("amountOut").value || "").trim()
+          : String($("amount").value || "").trim();
+        if (hasVal) refreshQuote(true);
+      }
+    }, 15000);
   }
 
   // ---------- Fundo estelar ----------

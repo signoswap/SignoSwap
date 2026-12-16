@@ -14,6 +14,8 @@ window.SIGNOSWAP_CONFIG = {
       rpc: "https://rpc-amoy.polygon.technology",
       explorer: "https://amoy.polygonscan.com",
       wmatic: "0x360ad4f9a9A8EFe9A8DCB5f461c4Cc1047E1Dcf9",
+      polUsdFeed: "",
+      multicall3: "",
       router: "", // ex.: 0x...
       factory: "", // ex.: 0x...
       tokenFactory: "", // ex.: 0x...
@@ -41,6 +43,8 @@ window.SIGNOSWAP_CONFIG = {
       rpc: "https://polygon-bor-rpc.publicnode.com",
       explorer: "https://polygonscan.com",
       wmatic: "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
+      polUsdFeed: "0xAB594600376Ec9fD91F8e885dADF0CE036862dE0",
+      multicall3: "0xcA11bde05977b3631167028862bE2a173976CA11",
       router: "0xae47BB3bc94c0Bd166B3a7E2e22d20C0EF3D9351",
       factory: "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
       tokenFactory: "",
