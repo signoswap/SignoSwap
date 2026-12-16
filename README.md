@@ -14,8 +14,8 @@ DEX dos 12 signos na rede Polygon — fork do Uniswap V2 + frontend próprio com
 |---|---|---|
 | `UniswapV2Factory` | Cria e registra pares de liquidez | `contracts/v2-core/` |
 | `UniswapV2Router02` | Executa swaps e gestão de liquidez | `contracts/v2-periphery/` |
-| `SignoTokenFactory` | Cria os 12 tokens dos signos (1 milhão de cada) | `contracts/SignoTokenFactory.sol` |
-| Frontend | Troca e liquidez com MetaMask | `public/` |
+| `SignoTokenFactory` | Cria os 12 tokens dos signos (1 bilhão de cada) | `contracts/SignoTokenFactory.sol` |
+| Frontend | Troca, cotação ao vivo, preço/impacto e adicionar/remover liquidez | `public/` |
 
 Rede de teste (Amoy): chainId `80002`, explorer `https://amoy.polygonscan.com`, WMATIC `0x360ad4f9a9A8EFe9A8DCB5f461c4Cc1047E1Dcf9`.
 
@@ -122,11 +122,11 @@ Aba **Trocar** → De: POL / Para: Áries → valor pequeno (ex.: 0,1) → **Tro
 npm i -g firebase-tools
 firebase login
 cd C:\Users\Armeiro\Documents\signoswap
-firebase use signoswap-37f67
+firebase use signoswap-a7020
 firebase deploy --only hosting
 ```
 
-> O `.firebaserc` aponta para o projeto `signoswap-37f67`, mas um config antigo citava `signoswap-d299c`. Rode `firebase projects:list` e use o projeto onde o hosting já está ativo (`firebase use <projeto>`).
+> O `.firebaserc` aponta para o projeto `signoswap-a7020` (`https://signoswap-a7020.web.app/`). Rode `firebase projects:list` se precisar trocar de projeto (`firebase use <projeto>`).
 
 ---
 

@@ -4,15 +4,21 @@ pragma solidity ^0.8.24;
 import "./SignoToken.sol";
 
 /// @title SignoTokenFactory - cria os 12 tokens dos signos em uma única transação
-/// @notice A oferta inicial de cada token vai para quem chamar deployAll() (sua carteira)
+/// @notice A oferta inicial de cada token vai para o owner que deployou a factory
 contract SignoTokenFactory {
     uint256 public constant INITIAL_SUPPLY = 1_000_000_000 * 1e18;
 
+    address public immutable owner;
     address[] public createdTokens;
 
     event TokenCreated(string name, string symbol, address token);
 
+    constructor() {
+        owner = msg.sender;
+    }
+
     function deployAll() external returns (address[] memory) {
+        require(msg.sender == owner, "SignoTokenFactory: forbidden");
         require(createdTokens.length == 0, "SignoTokenFactory: already deployed");
 
         _create(unicode"AriesSwap", "ARIES");

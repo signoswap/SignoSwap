@@ -41,7 +41,7 @@ window.SIGNOSWAP_CONFIG = {
       rpc: "https://polygon-bor-rpc.publicnode.com",
       explorer: "https://polygonscan.com",
       wmatic: "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
-      router: "0xae47bb3bc94c0bd166b3a7e2e22d20c0ef3d9351",
+      router: "0xae47BB3bc94c0Bd166B3a7E2e22d20C0EF3D9351",
       factory: "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
       tokenFactory: "",
       tokens: {
