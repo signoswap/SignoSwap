@@ -1,39 +1,44 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-  <meta charset="UTF-8" />
-  <title>404 - Página não encontrada</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #121212;
-      color: #ff4c4c;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      text-align: center;
-    }
-    h1 {
-      font-size: 4rem;
-      margin-bottom: 0.5rem;
-    }
-    p {
-      font-size: 1.25rem;
-    }
-    a {
-      margin-top: 1.5rem;
-      color: #00e5ff;
-      text-decoration: none;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>404 — SignoSwap</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<meta name="theme-color" content="#1a002b" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(circle at top, #1a002b, #000);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #eee;
+  }
+  .card {
+    max-width: 420px; width: 100%; text-align: center;
+    background: rgba(255,255,255,0.07); padding: 34px 24px;
+    border-radius: 22px; border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 0 30px rgba(255,105,180,0.18); backdrop-filter: blur(12px);
+  }
+  .star { font-size: 2.5rem; color: #ff8edb; text-shadow: 0 0 18px #ff8edb; margin-bottom: 10px; }
+  h1 { font-size: 2rem; margin-bottom: 8px; }
+  p { font-size: 0.94rem; color: #d8b9e8; line-height: 1.5; margin-bottom: 22px; }
+  a {
+    display: inline-block; width: 100%; font-weight: 700; font-size: 1rem; padding: 13px;
+    background: linear-gradient(90deg, #ae52ff, #ff8edb);
+    border-radius: 16px; color: #14001f; text-decoration: none;
+    box-shadow: 0 0 20px rgba(255,100,255,0.4);
+  }
+  a:hover { background: linear-gradient(90deg, #ff8edb, #ae52ff); }
+</style>
 </head>
 <body>
-  <h1>404</h1>
-  <p>Ops! Página não encontrada.</p>
-  <a href="/">Voltar para a página inicial</a>
+  <div class="card">
+    <div class="star">✦</div>
+    <h1>404</h1>
+    <p>Essa constelação não foi encontrada. Volte para a SignoSwap para trocar tokens e gerenciar suas pools na Polygon.</p>
+    <a href="/">Voltar para a SignoSwap</a>
+  </div>
 </body>
 </html>

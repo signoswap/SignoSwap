@@ -82,12 +82,16 @@
     slippageBps: 100n,
     fromBalance: null,
     toBalance: null,
+    nativeBalance: null,
     polUsd: null,
     polUsdTs: 0,
+    gasPriceWei: null,
+    gasPriceTs: 0,
     pool: null,
     poolsData: [],
     poolsMap: new Map(),
     lastQuote: null,
+    deferredInstallPrompt: null,
     quoteSeq: 0,
     poolSeq: 0,
     poolsSeq: 0
@@ -271,18 +275,91 @@
     return state.polUsd;
   }
 
-  function estimateTokenUsd(tok, amountBigInt, decimals = 18) {
-    if (!tok || state.polUsd === null || !amountBigInt || amountBigInt <= 0n) return null;
+  function estimateTokenPolValue(tok, amountBigInt, decimals = 18) {
+    if (!tok || !amountBigInt || amountBigInt <= 0n) return null;
     const qty = Number(ethers.formatUnits(amountBigInt, decimals));
     if (!Number.isFinite(qty) || qty <= 0) return null;
-    if (tok.native) return qty * state.polUsd;
+    if (tok.native) return qty;
     const p = state.poolsMap.get(tok.key);
     if (!p || p.reserveToken <= 0n || p.reservePol <= 0n) return null;
     const tokRes = Number(ethers.formatUnits(p.reserveToken, p.decimals));
     const polRes = Number(ethers.formatUnits(p.reservePol, 18));
     if (tokRes <= 0 || polRes <= 0) return null;
-    const priceInPol = polRes / tokRes;
-    return qty * priceInPol * state.polUsd;
+    return qty * (polRes / tokRes);
+  }
+
+  function estimateTokenUsd(tok, amountBigInt, decimals = 18) {
+    if (state.polUsd === null) return null;
+    const polVal = estimateTokenPolValue(tok, amountBigInt, decimals);
+    return polVal !== null ? polVal * state.polUsd : null;
+  }
+
+  async function fetchGasPriceWei() {
+    if (state.gasPriceWei !== null && Date.now() - state.gasPriceTs < 20000) {
+      return state.gasPriceWei;
+    }
+    const prov = getReadProvider();
+    if (!prov) return state.gasPriceWei;
+    try {
+      const feeData = await prov.getFeeData();
+      const gp = feeData.gasPrice || feeData.maxFeePerGas;
+      if (gp && gp > 0n) {
+        state.gasPriceWei = gp;
+        state.gasPriceTs = Date.now();
+      }
+    } catch (_) {
+      // keep previous gas price
+    }
+    return state.gasPriceWei;
+  }
+
+  function tokenMetaByAddress(addr) {
+    if (!addr) return { emoji: "•", symbol: "TOKEN" };
+    const lower = addr.toLowerCase();
+    if (NET.wmatic && lower === NET.wmatic.toLowerCase()) {
+      return { emoji: NATIVE.emoji, symbol: NATIVE.symbol };
+    }
+    const found = configuredSignoTokens().find((t) => t.address.toLowerCase() === lower);
+    return found ? { emoji: found.emoji, symbol: found.symbol } : { emoji: "•", symbol: shortAddr(addr) };
+  }
+
+  async function renderRouteAndGas(quote) {
+    const card = $("routeCard");
+    if (!quote || !quote.path || quote.path.length < 2) {
+      card.hidden = true;
+      return;
+    }
+
+    const pathEl = $("routePath");
+    pathEl.textContent = "";
+    quote.path.forEach((addr, idx) => {
+      if (idx > 0) {
+        const arrow = document.createElement("span");
+        arrow.className = "route-arrow";
+        arrow.textContent = "→";
+        pathEl.appendChild(arrow);
+      }
+      const meta = tokenMetaByAddress(addr);
+      const pill = document.createElement("span");
+      pill.className = "route-node";
+      pill.textContent = `${meta.emoji} ${meta.symbol}`;
+      pathEl.appendChild(pill);
+    });
+
+    const hops = quote.path.length - 1;
+    $("lpFeeText").textContent = hops === 1 ? "0,30%" : `${fmtNum(hops * 0.3, 2)}% (${hops} saltos)`;
+    card.hidden = false;
+
+    const gasPrice = await fetchGasPriceWei();
+    if (gasPrice && gasPrice > 0n) {
+      const estUnits = hops === 1 ? 135000n : 205000n;
+      const costWei = gasPrice * estUnits;
+      const costPol = Number(ethers.formatUnits(costWei, 18));
+      const usdPart = state.polUsd !== null ? ` (${fmtUsd(costPol * state.polUsd)})` : "";
+      $("gasEstText").textContent = `≈ ${fmtNum(costPol, 5)} POL${usdPart}`;
+    } else {
+      $("gasEstText").textContent = "≈ 0,005 POL";
+    }
   }
 
   // ---------- Carteira (EIP-6963 + Fallback) ----------
@@ -424,6 +501,7 @@
     state.chainOk = false;
     state.fromBalance = null;
     state.toBalance = null;
+    state.nativeBalance = null;
     try {
       localStorage.removeItem(WALLET_PREF_KEY);
     } catch (_) {
@@ -728,11 +806,13 @@
     if (!state.account || !state.chainOk) {
       state.fromBalance = null;
       state.toBalance = null;
+      state.nativeBalance = null;
       $("balFrom").textContent = "Saldo: —";
       $("balTo").textContent = "Saldo: —";
       $("liqTokBal").textContent = "Saldo: —";
       $("liqBal").textContent = "Saldo: —";
       updateSwapButtonState();
+      renderPortfolio();
       return;
     }
 
@@ -749,6 +829,7 @@
 
     state.fromBalance = fromBal;
     state.toBalance = toBal;
+    state.nativeBalance = polBal;
 
     $("balFrom").textContent = fromBal !== null ? "Saldo: " + fmt(fromBal, 4, fromDec) : "Saldo: —";
     $("balTo").textContent = toBal !== null ? "Saldo: " + fmt(toBal, 4, toDec) : "Saldo: —";
@@ -757,6 +838,7 @@
       liqTok && liqTokBal !== null ? "Saldo: " + fmt(liqTokBal, 4, liqDec) + " " + liqTok.symbol : "Saldo: —";
 
     updateSwapButtonState();
+    renderPortfolio();
   }
 
   function updateSwapModeTags() {
@@ -833,6 +915,7 @@
     if (!swapReady()) {
       box.textContent = "Contratos ainda não configurados no config.js.";
       box.classList.add("warn");
+      renderRouteAndGas(null);
       updateSwapButtonState();
       return;
     }
@@ -844,6 +927,7 @@
       box.classList.remove("warn", "danger");
       $("inUsd").textContent = "";
       $("outUsd").textContent = "";
+      renderRouteAndGas(null);
       updateSwapModeTags();
       updateSwapButtonState();
       return;
@@ -885,6 +969,7 @@
         : "Sem liquidez para este par. Adicione liquidez primeiro.";
       box.classList.add("warn");
       box.classList.remove("danger");
+      renderRouteAndGas(null);
       updateSwapButtonState();
       return;
     }
@@ -947,6 +1032,7 @@
     }
 
     box.textContent = lines.join("\n");
+    renderRouteAndGas(quote);
     updateSwapButtonState();
   }
 
@@ -1580,10 +1666,22 @@
       state.poolsData = rows;
       state.poolsMap = new Map(rows.map((r) => [r.tok.key, r]));
       renderPools();
+      renderPortfolio();
     } catch (_) {
       if (seq !== state.poolsSeq) return;
       $("totalTvlText").textContent = "Não foi possível carregar as pools agora.";
     }
+  }
+
+  function switchLiqSubtab(subtab) {
+    document.querySelectorAll(".subtab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.liqtab === subtab);
+    });
+    const isAdd = subtab === "add";
+    state.activeLiqTab = isAdd ? "add" : "remove";
+    $("liq-add").hidden = !isAdd;
+    $("liq-remove").hidden = isAdd;
+    if (!isAdd) updateRemovePreview();
   }
 
   function switchTab(tabName) {
@@ -1594,12 +1692,287 @@
     $("panel-swap").hidden = tabName !== "swap";
     $("panel-liq").hidden = tabName !== "liq";
     $("panel-pools").hidden = tabName !== "pools";
+    $("panel-portfolio").hidden = tabName !== "portfolio";
     updateDesc();
     if (tabName === "liq") {
       refreshPoolInfo();
       refreshBalances();
     } else if (tabName === "pools") {
       loadAllPools(false);
+    } else if (tabName === "portfolio") {
+      renderPortfolio();
+      if (state.account && state.chainOk) {
+        refreshBalances();
+        loadAllPools(false);
+      }
+    }
+  }
+
+  function renderPortfolio() {
+    const body = $("portfolioBody");
+    if (!body) return;
+    body.textContent = "";
+
+    if (!state.account) {
+      $("portTotalText").textContent = "Patrimônio na SignoSwap";
+      $("portSubText").textContent = "Conecte sua carteira para ver todos os seus signos e posições LP.";
+      const box = document.createElement("div");
+      box.className = "pool-box";
+      box.textContent = "Nenhuma carteira conectada no momento.";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = "Conectar carteira";
+      btn.addEventListener("click", connectWallet);
+      body.appendChild(box);
+      body.appendChild(btn);
+      return;
+    }
+
+    if (!state.chainOk) {
+      $("portTotalText").textContent = "Rede incorreta";
+      $("portSubText").textContent = `Troque para a rede ${NET.name} para consultar seus saldos.`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = `Trocar para ${NET.name}`;
+      btn.addEventListener("click", async () => {
+        if (await ensureNetwork()) await refreshAll();
+      });
+      body.appendChild(btn);
+      return;
+    }
+
+    const walletItems = [];
+    let walletPolTotal = 0;
+
+    if (state.nativeBalance !== null && state.nativeBalance > 0n) {
+      const polQty = Number(ethers.formatUnits(state.nativeBalance, 18));
+      walletPolTotal += polQty;
+      walletItems.push({
+        tok: NATIVE,
+        balance: state.nativeBalance,
+        decimals: 18,
+        polVal: polQty
+      });
+    }
+
+    const lpItems = [];
+    let lpPolTotal = 0;
+
+    for (const r of state.poolsData) {
+      if (r.tokenBalance > 0n) {
+        const polVal = estimateTokenPolValue(r.tok, r.tokenBalance, r.decimals) || 0;
+        walletPolTotal += polVal;
+        walletItems.push({
+          tok: r.tok,
+          balance: r.tokenBalance,
+          decimals: r.decimals,
+          polVal
+        });
+      }
+      if (r.lpBalance > 0n && r.totalSupply > 0n && r.reservePol > 0n && r.reserveToken > 0n) {
+        const sharePct = (Number(r.lpBalance) / Number(r.totalSupply)) * 100;
+        const myPol = (r.lpBalance * r.reservePol) / r.totalSupply;
+        const myTok = (r.lpBalance * r.reserveToken) / r.totalSupply;
+        const posPolVal = Number(ethers.formatUnits(myPol, 18)) * 2;
+        lpPolTotal += posPolVal;
+        lpItems.push({
+          row: r,
+          sharePct,
+          myPol,
+          myTok,
+          posPolVal
+        });
+      }
+    }
+
+    walletItems.sort((a, b) => (a.tok.native ? -1 : b.tok.native ? 1 : b.polVal - a.polVal));
+    lpItems.sort((a, b) => b.posPolVal - a.posPolVal);
+
+    const grandPol = walletPolTotal + lpPolTotal;
+    const grandUsd = state.polUsd !== null ? ` (≈ ${fmtUsd(grandPol * state.polUsd)})` : "";
+    $("portTotalText").textContent = `Total: ${fmtNum(grandPol, 3)} POL${grandUsd}`;
+    $("portSubText").textContent = `Carteira: ${fmtNum(walletPolTotal, 3)} POL · Liquidez LP: ${fmtNum(lpPolTotal, 3)} POL`;
+
+    if (!walletItems.length && !lpItems.length) {
+      const empty = document.createElement("div");
+      empty.className = "pool-box";
+      empty.textContent = "Você ainda não possui saldos de POL, signos ou posições de liquidez nesta carteira.";
+      body.appendChild(empty);
+      return;
+    }
+
+    if (walletItems.length) {
+      const h = document.createElement("div");
+      h.className = "section-head";
+      h.textContent = `Saldos na carteira (${walletItems.length})`;
+      body.appendChild(h);
+
+      const list = document.createElement("div");
+      list.className = "pools-list";
+      list.style.maxHeight = "240px";
+
+      for (const item of walletItems) {
+        const card = document.createElement("div");
+        card.className = "pool-item";
+
+        const top = document.createElement("div");
+        top.className = "pool-top";
+        const title = document.createElement("div");
+        title.className = "pool-title";
+        title.textContent = `${item.tok.emoji} ${item.tok.nome} `;
+        const sym = document.createElement("span");
+        sym.className = "pool-sym";
+        sym.textContent = `(${item.tok.symbol})`;
+        title.appendChild(sym);
+
+        const right = document.createElement("div");
+        right.className = "pool-tvl";
+        right.textContent = `${fmt(item.balance, 4, item.decimals)} ${item.tok.symbol}`;
+        const sub = document.createElement("small");
+        const usdStr = state.polUsd !== null && item.polVal > 0 ? ` · ≈ ${fmtUsd(item.polVal * state.polUsd)}` : "";
+        sub.textContent = item.tok.native
+          ? (state.polUsd !== null ? `≈ ${fmtUsd(item.polVal * state.polUsd)}` : "Moeda nativa")
+          : `≈ ${fmtNum(item.polVal, 4)} POL${usdStr}`;
+        right.appendChild(sub);
+
+        top.appendChild(title);
+        top.appendChild(right);
+        card.appendChild(top);
+
+        const actions = document.createElement("div");
+        actions.className = "pool-actions";
+
+        if (item.tok.native) {
+          const buyBtn = document.createElement("button");
+          buyBtn.type = "button";
+          buyBtn.className = "pill-btn primary";
+          buyBtn.textContent = "Trocar POL";
+          buyBtn.addEventListener("click", () => {
+            $("fromToken").value = "pol";
+            state.prevFrom = "pol";
+            state.swapMode = "exactIn";
+            switchTab("swap");
+            refreshBalances();
+          });
+          actions.appendChild(buyBtn);
+        } else {
+          const sellBtn = document.createElement("button");
+          sellBtn.type = "button";
+          sellBtn.className = "pill-btn primary";
+          sellBtn.textContent = "Vender p/ POL";
+          sellBtn.addEventListener("click", () => {
+            $("fromToken").value = item.tok.key;
+            $("toToken").value = "pol";
+            state.prevFrom = item.tok.key;
+            state.prevTo = "pol";
+            state.swapMode = "exactIn";
+            $("amount").value = "";
+            $("amountOut").value = "";
+            switchTab("swap");
+            refreshBalances();
+            refreshQuote(false);
+          });
+
+          const liqBtn = document.createElement("button");
+          liqBtn.type = "button";
+          liqBtn.className = "pill-btn";
+          liqBtn.textContent = "Add Liquidez";
+          liqBtn.addEventListener("click", () => {
+            $("liqToken").value = item.tok.key;
+            switchLiqSubtab("add");
+            switchTab("liq");
+          });
+
+          const mmBtn = document.createElement("button");
+          mmBtn.type = "button";
+          mmBtn.className = "pill-btn";
+          mmBtn.textContent = "+ MetaMask";
+          mmBtn.addEventListener("click", () => watchTokenInWallet(item.tok));
+
+          actions.appendChild(sellBtn);
+          actions.appendChild(liqBtn);
+          actions.appendChild(mmBtn);
+        }
+
+        card.appendChild(actions);
+        list.appendChild(card);
+      }
+      body.appendChild(list);
+    }
+
+    if (lpItems.length) {
+      const h = document.createElement("div");
+      h.className = "section-head";
+      h.textContent = `Minhas posições LP (${lpItems.length})`;
+      body.appendChild(h);
+
+      const list = document.createElement("div");
+      list.className = "pools-list";
+      list.style.maxHeight = "240px";
+
+      for (const lp of lpItems) {
+        const r = lp.row;
+        const card = document.createElement("div");
+        card.className = "pool-item";
+
+        const top = document.createElement("div");
+        top.className = "pool-top";
+        const title = document.createElement("div");
+        title.className = "pool-title";
+        title.textContent = `💧 ${r.tok.symbol}/POL `;
+        const sym = document.createElement("span");
+        sym.className = "pool-sym";
+        sym.textContent = `(${fmtNum(lp.sharePct, 2)}%)`;
+        title.appendChild(sym);
+
+        const right = document.createElement("div");
+        right.className = "pool-tvl";
+        right.textContent = `≈ ${fmtNum(lp.posPolVal, 3)} POL`;
+        if (state.polUsd !== null) {
+          const sm = document.createElement("small");
+          sm.textContent = `≈ ${fmtUsd(lp.posPolVal * state.polUsd)}`;
+          right.appendChild(sm);
+        }
+        top.appendChild(title);
+        top.appendChild(right);
+        card.appendChild(top);
+
+        const stats = document.createElement("div");
+        stats.className = "pool-stats";
+        stats.textContent = `Subjacente: ${fmt(lp.myTok, 2, r.decimals)} ${r.tok.symbol} + ${fmt(lp.myPol, 4, 18)} POL`;
+        card.appendChild(stats);
+
+        const actions = document.createElement("div");
+        actions.className = "pool-actions";
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "pill-btn primary";
+        addBtn.textContent = "+ Adicionar";
+        addBtn.addEventListener("click", () => {
+          $("liqToken").value = r.tok.key;
+          switchLiqSubtab("add");
+          switchTab("liq");
+        });
+
+        const remBtn = document.createElement("button");
+        remBtn.type = "button";
+        remBtn.className = "pill-btn";
+        remBtn.textContent = "Remover";
+        remBtn.addEventListener("click", () => {
+          $("liqToken").value = r.tok.key;
+          switchLiqSubtab("remove");
+          switchTab("liq");
+        });
+
+        actions.appendChild(addBtn);
+        actions.appendChild(remBtn);
+        card.appendChild(actions);
+        list.appendChild(card);
+      }
+      body.appendChild(list);
     }
   }
 
@@ -1872,6 +2245,10 @@
       $("descSigno").textContent = "Acompanhe preços em POL/USD, liquidez total e importe os tokens dos signos na sua carteira em 1 clique.";
       return;
     }
+    if (state.activeTab === "portfolio") {
+      $("descSigno").textContent = "Veja seu patrimônio consolidado em POL, tokens dos signos e posições de liquidez LP.";
+      return;
+    }
     $("descSigno").textContent = signo
       ? signo.desc
       : "POL é o combustível da rede Polygon — usado aqui como moeda de troca.";
@@ -2071,19 +2448,34 @@
     });
 
     document.querySelectorAll(".subtab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b === btn));
-        const isAdd = btn.dataset.liqtab === "add";
-        state.activeLiqTab = isAdd ? "add" : "remove";
-        $("liq-add").hidden = !isAdd;
-        $("liq-remove").hidden = isAdd;
-        if (!isAdd) updateRemovePreview();
-      });
+      btn.addEventListener("click", () => switchLiqSubtab(btn.dataset.liqtab));
     });
 
     $("refreshPoolsBtn").addEventListener("click", () => loadAllPools(true));
+    $("refreshPortBtn").addEventListener("click", async () => {
+      await Promise.all([refreshBalances(), loadAllPools(true)]);
+      renderPortfolio();
+    });
     $("poolSearch").addEventListener("input", renderPools);
     $("onlyMyPools").addEventListener("change", renderPools);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      $("installAppBtn").hidden = false;
+    });
+
+    $("installAppBtn").addEventListener("click", async () => {
+      if (!state.deferredInstallPrompt) return;
+      state.deferredInstallPrompt.prompt();
+      try {
+        await state.deferredInstallPrompt.userChoice;
+      } catch (_) {
+        // ignore
+      }
+      state.deferredInstallPrompt = null;
+      $("installAppBtn").hidden = true;
+    });
 
     $("networkBadge").addEventListener("click", async () => {
       if (state.account && !state.chainOk) {

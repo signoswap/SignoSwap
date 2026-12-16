@@ -4,7 +4,23 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>SignoSwap — DEX na Polygon</title>
-<meta name="description" content="SignoSwap: troque os 12 tokens dos signos e SING na rede Polygon." />
+<meta name="description" content="SignoSwap: troque os 12 tokens dos signos e SING, gerencie liquidez e acompanhe pools ao vivo na rede Polygon." />
+<meta name="theme-color" content="#1a002b" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SignoSwap" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<link rel="manifest" href="/manifest.json" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://signoswap-a7020.web.app/" />
+<meta property="og:title" content="SignoSwap — DEX dos Signos na Polygon" />
+<meta property="og:description" content="Troque os 12 tokens dos signos + SING, veja preços em POL e US$ via Chainlink e gerencie suas pools de liquidez na Polygon." />
+<meta property="og:image" content="https://signoswap-a7020.web.app/og-image.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="SignoSwap — DEX dos Signos na Polygon" />
+<meta name="twitter:description" content="Troque os 12 tokens dos signos + SING e gerencie liquidez na Polygon." />
+<meta name="twitter:image" content="https://signoswap-a7020.web.app/og-image.jpg" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body, html {
@@ -63,11 +79,11 @@
     background: rgba(255,190,60,0.1); border: 1px solid rgba(255,190,60,0.35);
     border-radius: 12px; padding: 10px 12px; margin-bottom: 16px;
   }
-  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; }
   .tab {
-    flex: 1; padding: 10px 8px; border-radius: 12px; cursor: pointer;
-    background: rgba(255,255,255,0.06); color: #cfb6e2; font-weight: 700; font-size: 0.92rem;
-    border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s ease;
+    flex: 1; padding: 10px 6px; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.06); color: #cfb6e2; font-weight: 700; font-size: 0.86rem;
+    border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s ease; white-space: nowrap;
   }
   .tab.active {
     background: linear-gradient(90deg, rgba(174,82,255,0.35), rgba(255,142,219,0.35));
@@ -150,11 +166,28 @@
   .quote, .pool-box {
     font-size: 0.87rem; color: #d8b9e8; min-height: 40px; line-height: 1.5;
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
     white-space: pre-line;
   }
   .quote.warn, .pool-box.warn { color: #ffe3a3; border-color: rgba(255,190,60,0.35); }
   .quote.danger { color: #ffb0b0; border-color: rgba(255,92,92,0.5); background: rgba(255,92,92,0.1); }
+  .route-card {
+    background: rgba(174,82,255,0.09); border: 1px solid rgba(255,142,219,0.22);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 0.8rem;
+  }
+  .route-path {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
+  }
+  .route-node {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; padding: 3px 9px; font-weight: 700; color: #fff; font-size: 0.78rem;
+  }
+  .route-arrow { color: #ff8edb; font-weight: 800; }
+  .route-grid {
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    color: #cfb6e2; font-size: 0.78rem;
+  }
+  .route-grid strong { color: #e9d9f7; }
   .pct-row { display: flex; gap: 6px; margin-bottom: 10px; }
   .pct-btn {
     flex: 1; padding: 8px 6px; border-radius: 10px; cursor: pointer;
@@ -196,13 +229,14 @@
     font-size: 0.85rem; color: #ffb3e6;
     background: rgba(255,255,255,0.06); border-radius: 15px;
     box-shadow: inset 0 0 8px rgba(255,100,255,0.3);
+    scrollbar-width: thin; scrollbar-color: rgba(255,142,219,0.45) transparent;
   }
   .history p { margin-bottom: 8px; line-height: 1.4; }
   .history a { color: #d8b9e8; }
   .hint { font-size: 0.8rem; color: #bfa4d6; margin-top: 10px; line-height: 1.4; }
   .liq-empty { font-size: 0.85rem; color: #ffe3a3; margin-bottom: 12px; }
 
-  /* Pools / Mercado */
+  /* Pools & Portfólio */
   .pools-summary {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     background: rgba(174,82,255,0.14); border: 1px solid rgba(255,142,219,0.3);
@@ -250,7 +284,7 @@
   }
   .pool-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .pill-btn {
-    flex: 1; min-width: 78px; padding: 7px 9px; border-radius: 9px; cursor: pointer;
+    flex: 1; min-width: 74px; padding: 7px 9px; border-radius: 9px; cursor: pointer;
     border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
     color: #fff; font-size: 0.78rem; font-weight: 700; transition: all 0.2s ease;
     text-align: center; text-decoration: none;
@@ -261,6 +295,16 @@
     border-color: rgba(255,142,219,0.5);
   }
   .pill-btn.icon-only { flex: 0 0 auto; min-width: 34px; padding: 7px 8px; }
+  .section-head {
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: #ffb3e6; margin: 10px 0 8px;
+  }
+  .install-btn {
+    margin-top: 8px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,142,219,0.45); background: rgba(174,82,255,0.18);
+    color: #fff; font-size: 0.76rem; font-weight: 700;
+  }
+  .install-btn:hover { background: rgba(255,142,219,0.32); }
 
   /* Modal carteiras */
   .modal-backdrop {
@@ -304,6 +348,7 @@
     .brand { font-size: 1.1rem; }
     .wallet { font-size: 0.8rem; padding: 8px 12px; }
     .card { padding: 18px 14px 22px; }
+    .tab { font-size: 0.8rem; padding: 9px 4px; }
   }
   @media (max-width: 380px) {
     header { flex-direction: column; align-items: stretch; }
@@ -328,6 +373,7 @@
         <button class="tab active" data-tab="swap" type="button">Trocar</button>
         <button class="tab" data-tab="liq" type="button">Liquidez</button>
         <button class="tab" data-tab="pools" type="button">Pools</button>
+        <button class="tab" data-tab="portfolio" type="button">Portfólio</button>
       </div>
 
       <section id="panel-swap">
@@ -388,6 +434,14 @@
         </label>
 
         <div class="quote" id="quoteBox">Informe um valor acima ou abaixo para ver a cotação ao vivo.</div>
+
+        <div class="route-card" id="routeCard" hidden>
+          <div class="route-path" id="routePath"></div>
+          <div class="route-grid">
+            <span>Taxa LP: <strong id="lpFeeText">0,30%</strong></span>
+            <span>Gas est.: <strong id="gasEstText">—</strong></span>
+          </div>
+        </div>
 
         <button class="btn" id="swapBtn" type="button">Trocar</button>
       </section>
@@ -473,6 +527,18 @@
         </div>
       </section>
 
+      <section id="panel-portfolio" hidden>
+        <div class="pools-summary">
+          <div class="summary-metrics">
+            <span class="summary-tvl" id="portTotalText">Patrimônio na SignoSwap</span>
+            <span class="summary-sub" id="portSubText">Conecte sua carteira para ver seus signos e posições LP.</span>
+          </div>
+          <button class="mini" id="refreshPortBtn" type="button" style="padding: 8px 12px;">↻ Atualizar</button>
+        </div>
+
+        <div id="portfolioBody"></div>
+      </section>
+
       <div class="status" id="status"></div>
 
       <div class="desc" id="descSigno">Escolha um signo para ver sua descrição mística.</div>
@@ -485,7 +551,8 @@
     <footer id="footerInfo">
       SignoSwap é uma DEX na rede Polygon baseada no Uniswap V2.<br />
       <span id="contractLinks"></span><br />
-      Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.
+      Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.<br />
+      <button class="install-btn" id="installAppBtn" type="button" hidden>📲 Instalar SignoSwap como App</button>
     </footer>
   </div>
 
@@ -503,7 +570,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
