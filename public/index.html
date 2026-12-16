@@ -38,7 +38,41 @@
     border: 1px solid rgba(174,82,255,0.6); color: #d8b9e8; background: rgba(174,82,255,0.12);
     white-space: nowrap;
   }
-  .badge.warn { border-color: #ff5c5c; color: #ffb0b0; background: rgba(255,92,92,0.12); }
+  .badge.warn {
+    border-color: #ff5c5c; color: #ffb0b0; background: rgba(255,92,92,0.16);
+    cursor: pointer;
+  }
+  .badge.warn:hover { background: rgba(255,92,92,0.28); }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(8, 0, 18, 0.78); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal {
+    width: 100%; max-width: 380px;
+    background: #1b092b; border: 1px solid rgba(255,142,219,0.35);
+    border-radius: 20px; padding: 20px; box-shadow: 0 0 36px rgba(174,82,255,0.35);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+  }
+  .modal-head h2 { font-size: 1.05rem; color: #fff; }
+  .modal-close {
+    background: transparent; border: none; color: #cfb6e2; font-size: 1.35rem;
+    cursor: pointer; line-height: 1; padding: 2px 6px;
+  }
+  .modal-close:hover { color: #fff; }
+  .wallet-list { display: flex; flex-direction: column; gap: 10px; }
+  .wallet-opt {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 12px 14px; border-radius: 14px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07);
+    color: #fff; font-size: 0.95rem; font-weight: 700; text-align: left;
+    transition: all 0.2s ease;
+  }
+  .wallet-opt:hover { background: rgba(174,82,255,0.25); border-color: rgba(255,142,219,0.55); }
+  .wallet-opt img { width: 28px; height: 28px; border-radius: 8px; object-fit: contain; }
   .wallet {
     font-weight: 700; font-size: 0.9rem; padding: 10px 16px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff;
@@ -328,11 +362,21 @@
     </footer>
   </div>
 
+  <div class="modal-backdrop" id="walletModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+      <div class="modal-head">
+        <h2 id="walletModalTitle">Escolha sua carteira</h2>
+        <button class="modal-close" id="walletModalClose" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="wallet-list" id="walletList"></div>
+    </div>
+  </div>
+
   <script
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="config.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

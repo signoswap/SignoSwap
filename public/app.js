@@ -38,6 +38,7 @@
 
   const NATIVE = { key: "pol", nome: "POL", symbol: "POL", emoji: "◈", native: true };
   const HISTORY_KEY = "signoswap_history_v1";
+  const WALLET_PREF_KEY = "signoswap_wallet_rdns_v1";
 
   const readProvider = NET.rpc
     ? new ethers.JsonRpcProvider(NET.rpc, NET.chainId, { staticNetwork: true })
@@ -45,8 +46,11 @@
 
   const decimalsCache = new Map([["pol", 18]]);
   const pairAddrCache = new Map();
+  const discoveredWallets = [];
 
   const state = {
+    rawProvider: null,
+    walletName: null,
     provider: null,
     signer: null,
     account: null,
@@ -141,7 +145,7 @@
     return Boolean(NET.router) && configuredSignoTokens().length > 0;
   }
 
-  function setStatus(msg, kind, link) {
+  function setStatus(msg, kind, link, linkText) {
     const el = $("status");
     el.className = "status" + (kind ? " " + kind : "");
     el.textContent = "";
@@ -153,7 +157,7 @@
       a.href = link;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.textContent = "ver na explorer";
+      a.textContent = linkText || "ver na explorer";
       el.appendChild(a);
     }
   }
@@ -199,28 +203,237 @@
     return 18;
   }
 
-  // ---------- Carteira ----------
+  // ---------- Carteira (EIP-6963 + Fallback) ----------
 
-  async function connectWallet() {
-    if (!window.ethereum) {
-      setStatus("MetaMask não encontrada. Instale em metamask.io e recarregue a página.", "err");
+  function initWalletDiscovery() {
+    window.addEventListener("eip6963:announceProvider", (event) => {
+      const detail = event && event.detail;
+      if (!detail || !detail.provider || !detail.info) return;
+      const id = detail.info.rdns || detail.info.uuid || detail.info.name;
+      if (discoveredWallets.some((w) => w.id === id)) return;
+      discoveredWallets.push({
+        id,
+        name: detail.info.name || "Carteira Web3",
+        icon: detail.info.icon || "",
+        provider: detail.provider
+      });
+    });
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+  }
+
+  function legacyProviderName(p, idx) {
+    if (p.isRabby) return "Rabby Wallet";
+    if (p.isCoinbaseWallet) return "Coinbase Wallet";
+    if (p.isTrust || p.isTrustWallet) return "Trust Wallet";
+    if (p.isBraveWallet) return "Brave Wallet";
+    if (p.isPhantom) return "Phantom";
+    if (p.isOKExWallet || p.isOkxWallet) return "OKX Wallet";
+    if (p.isMetaMask) return "MetaMask";
+    return idx === 0 ? "Carteira Web3" : `Carteira Web3 #${idx + 1}`;
+  }
+
+  function getAvailableWallets() {
+    if (discoveredWallets.length > 0) return discoveredWallets.slice();
+    if (!window.ethereum) return [];
+    if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
+      return window.ethereum.providers.map((p, idx) => ({
+        id: `legacy:${legacyProviderName(p, idx)}:${idx}`,
+        name: legacyProviderName(p, idx),
+        icon: "",
+        provider: p
+      }));
+    }
+    return [{
+      id: "legacy:default",
+      name: legacyProviderName(window.ethereum, 0),
+      icon: "",
+      provider: window.ethereum
+    }];
+  }
+
+  function openWalletModal(wallets) {
+    const list = $("walletList");
+    list.textContent = "";
+    for (const w of wallets) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wallet-opt";
+      if (w.icon) {
+        const img = document.createElement("img");
+        img.src = w.icon;
+        img.alt = "";
+        btn.appendChild(img);
+      }
+      const span = document.createElement("span");
+      span.textContent = w.name;
+      btn.appendChild(span);
+      btn.addEventListener("click", () => {
+        closeWalletModal();
+        connectWithProvider(w, false);
+      });
+      list.appendChild(btn);
+    }
+    $("walletModal").hidden = false;
+  }
+
+  function closeWalletModal() {
+    $("walletModal").hidden = true;
+  }
+
+  function onProviderAccountsChanged(accounts) {
+    if (!accounts || !accounts.length) {
+      disconnectWallet(false);
       return;
     }
+    state.account = accounts[0];
+    if (state.rawProvider) {
+      state.provider = new ethers.BrowserProvider(state.rawProvider);
+      state.provider.getSigner().then((s) => {
+        state.signer = s;
+        updateConnectBtn();
+        refreshAll();
+      }).catch(() => {});
+    }
+  }
+
+  function onProviderChainChanged() {
+    if (!state.rawProvider) return;
+    state.provider = new ethers.BrowserProvider(state.rawProvider);
+    checkNetwork().then(async () => {
+      if (state.account) {
+        state.signer = await state.provider.getSigner();
+      }
+      await refreshAll();
+    }).catch(() => {});
+  }
+
+  function bindProviderListeners(raw) {
+    if (!raw || typeof raw.on !== "function") return;
+    raw.on("accountsChanged", onProviderAccountsChanged);
+    raw.on("chainChanged", onProviderChainChanged);
+  }
+
+  function unbindProviderListeners(raw) {
+    if (!raw || typeof raw.removeListener !== "function") return;
+    raw.removeListener("accountsChanged", onProviderAccountsChanged);
+    raw.removeListener("chainChanged", onProviderChainChanged);
+  }
+
+  function updateConnectBtn() {
+    const btn = $("connectBtn");
+    if (state.account) {
+      btn.textContent = shortAddr(state.account);
+      btn.classList.add("connected");
+      btn.title = `Conectado (${state.walletName || "Carteira"}) — clique para desconectar`;
+    } else {
+      btn.textContent = "Conectar carteira";
+      btn.classList.remove("connected");
+      btn.title = "Conectar carteira Web3";
+    }
+  }
+
+  function disconnectWallet(showMsg = true) {
+    unbindProviderListeners(state.rawProvider);
+    state.rawProvider = null;
+    state.walletName = null;
+    state.provider = null;
+    state.signer = null;
+    state.account = null;
+    state.chainOk = false;
     try {
-      state.provider = new ethers.BrowserProvider(window.ethereum);
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      localStorage.removeItem(WALLET_PREF_KEY);
+    } catch (_) {
+      // ignore storage errors
+    }
+    updateConnectBtn();
+    const badge = $("networkBadge");
+    badge.textContent = NET.name;
+    badge.classList.remove("warn");
+    badge.title = "";
+    refreshAll();
+    if (showMsg) setStatus("Carteira desconectada.");
+  }
+
+  async function connectWithProvider(walletEntry, silent = false) {
+    try {
+      const raw = walletEntry.provider;
+      const method = silent ? "eth_accounts" : "eth_requestAccounts";
+      const accounts = await raw.request({ method });
+      if (!accounts || !accounts.length) return;
+
+      unbindProviderListeners(state.rawProvider);
+      state.rawProvider = raw;
+      state.walletName = walletEntry.name;
       state.account = accounts[0];
+      state.provider = new ethers.BrowserProvider(raw);
+      bindProviderListeners(raw);
+
+      try {
+        localStorage.setItem(WALLET_PREF_KEY, walletEntry.id);
+      } catch (_) {
+        // ignore storage errors
+      }
+
       await checkNetwork();
-      state.provider = new ethers.BrowserProvider(window.ethereum);
+      if (!silent && !state.chainOk) {
+        await ensureNetwork();
+      }
+      state.provider = new ethers.BrowserProvider(raw);
       state.signer = await state.provider.getSigner();
 
-      $("connectBtn").textContent = shortAddr(state.account);
-      $("connectBtn").classList.add("connected");
+      updateConnectBtn();
       await refreshAll();
-      setStatus("");
+      if (!silent) {
+        setStatus(
+          state.chainOk ? "" : `Conectado, mas a carteira não está na rede ${NET.name}. Clique em "rede errada" no topo para trocar.`,
+          state.chainOk ? "" : "err"
+        );
+      }
     } catch (err) {
-      setStatus(friendlyError(err), "err");
+      if (!silent) setStatus(friendlyError(err), "err");
     }
+  }
+
+  async function connectWallet() {
+    if (state.account) {
+      disconnectWallet(true);
+      return;
+    }
+
+    const wallets = getAvailableWallets();
+    if (!wallets.length) {
+      const dappHost = window.location.host || "signoswap-a7020.web.app";
+      setStatus(
+        "Nenhuma carteira Web3 detectada neste navegador. Abra no Chrome/Brave com MetaMask/Rabby instalada ou no celular use:",
+        "err",
+        `https://metamask.app.link/dapp/${dappHost}`,
+        "abrir no app MetaMask"
+      );
+      return;
+    }
+
+    if (wallets.length === 1) {
+      await connectWithProvider(wallets[0], false);
+    } else {
+      openWalletModal(wallets);
+    }
+  }
+
+  function tryAutoReconnect() {
+    let savedId = null;
+    try {
+      savedId = localStorage.getItem(WALLET_PREF_KEY);
+    } catch (_) {
+      return;
+    }
+    if (!savedId) return;
+    setTimeout(() => {
+      if (state.account) return;
+      const wallets = getAvailableWallets();
+      if (!wallets.length) return;
+      const match = wallets.find((w) => w.id === savedId) || wallets[0];
+      connectWithProvider(match, true);
+    }, 200);
   }
 
   async function checkNetwork() {
@@ -230,17 +443,20 @@
     const badge = $("networkBadge");
     badge.textContent = state.chainOk ? NET.name : "rede errada";
     badge.classList.toggle("warn", !state.chainOk);
+    badge.title = state.chainOk ? "" : `Clique para trocar para ${NET.name}`;
   }
 
   async function switchNetwork() {
+    const raw = state.rawProvider || window.ethereum;
+    if (!raw) throw new Error("Carteira não conectada.");
     try {
-      await window.ethereum.request({
+      await raw.request({
         method: "wallet_switchEthereumChain",
         params: [{ chainId: NET.chainIdHex }]
       });
     } catch (err) {
       if (err.code === 4902 || /Unrecognized chain/i.test(err.message || "")) {
-        await window.ethereum.request({
+        await raw.request({
           method: "wallet_addEthereumChain",
           params: [{
             chainId: NET.chainIdHex,
@@ -258,13 +474,16 @@
 
   async function ensureNetwork() {
     if (state.chainOk) return true;
+    const raw = state.rawProvider || window.ethereum;
+    if (!raw) return false;
     try {
-      setStatus("Pedindo para trocar a rede na carteira…");
+      setStatus(`Pedindo para trocar para a rede ${NET.name} na carteira…`);
       await switchNetwork();
-      state.provider = new ethers.BrowserProvider(window.ethereum);
+      state.provider = new ethers.BrowserProvider(raw);
       await checkNetwork();
       state.signer = await state.provider.getSigner();
       if (!state.chainOk) throw new Error("Rede não alterada.");
+      setStatus("");
       return true;
     } catch (err) {
       setStatus(friendlyError(err), "err");
@@ -1170,10 +1389,18 @@
       });
     });
 
-    if (window.ethereum) {
-      window.ethereum.on("accountsChanged", () => window.location.reload());
-      window.ethereum.on("chainChanged", () => window.location.reload());
-    }
+    $("networkBadge").addEventListener("click", async () => {
+      if (state.account && !state.chainOk) {
+        if (await ensureNetwork()) {
+          await refreshAll();
+        }
+      }
+    });
+
+    $("walletModalClose").addEventListener("click", closeWalletModal);
+    $("walletModal").addEventListener("click", (e) => {
+      if (e.target === $("walletModal")) closeWalletModal();
+    });
   }
 
   // ---------- Fundo estelar ----------
@@ -1282,7 +1509,9 @@
     animate();
   }
 
+  initWalletDiscovery();
   initSetup();
   bindEvents();
   startStars();
+  tryAutoReconnect();
 })();
