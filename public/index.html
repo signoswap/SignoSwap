@@ -90,9 +90,10 @@
   }
   .tabs { display: flex; gap: 6px; margin-bottom: 18px; }
   .tab {
-    flex: 1; padding: 10px 6px; border-radius: 12px; cursor: pointer;
-    background: rgba(255,255,255,0.06); color: #cfb6e2; font-weight: 700; font-size: 0.86rem;
+    flex: 1; min-width: 0; padding: 10px 4px; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.06); color: #cfb6e2; font-weight: 700; font-size: 0.84rem;
     border: 1px solid rgba(255,255,255,0.12); transition: all 0.2s ease; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
   }
   .tab.active {
     background: linear-gradient(90deg, rgba(174,82,255,0.35), rgba(255,142,219,0.35));
@@ -311,6 +312,7 @@
     max-height: 460px; overflow-y: auto; padding-right: 4px;
     scrollbar-width: thin; scrollbar-color: rgba(255,142,219,0.45) transparent;
   }
+  .pools-list > * { flex-shrink: 0; }
   .pools-list::-webkit-scrollbar, .history::-webkit-scrollbar, .contracts-list::-webkit-scrollbar { width: 6px; }
   .pools-list::-webkit-scrollbar-track, .history::-webkit-scrollbar-track, .contracts-list::-webkit-scrollbar-track { background: transparent; }
   .pools-list::-webkit-scrollbar-thumb, .history::-webkit-scrollbar-thumb, .contracts-list::-webkit-scrollbar-thumb {
@@ -417,6 +419,33 @@
   .contract-addr { font-size: 0.73rem; color: #bfa4d6; font-family: monospace; }
   .contract-acts { display: flex; gap: 5px; flex-shrink: 0; }
 
+  .apr-badge {
+    display: inline-block; font-size: 0.74rem; font-weight: 800; padding: 3px 8px;
+    border-radius: 999px; background: linear-gradient(90deg, rgba(120,255,180,0.22), rgba(255,142,219,0.22));
+    border: 1px solid rgba(120,255,180,0.5); color: #b8ffd9; white-space: nowrap;
+  }
+  .farm-controls {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
+  }
+  .farm-box {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 8px;
+  }
+  .farm-box input[type="number"] {
+    font-size: 0.86rem; padding: 7px 9px; border-radius: 9px;
+  }
+  .farm-box .mini { padding: 0 9px; font-size: 0.72rem; border-radius: 9px; }
+  .farm-pending {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(174,82,255,0.14); border: 1px solid rgba(255,142,219,0.3);
+    border-radius: 10px; padding: 8px 10px; margin: 8px 0; font-size: 0.8rem;
+  }
+  .farm-pending strong { color: #ff8edb; font-size: 0.9rem; }
+  @media (max-width: 500px) {
+    .farm-controls { grid-template-columns: 1fr; }
+    .tabs { gap: 4px; }
+    .tab { font-size: 0.7rem; padding: 8px 2px; }
+  }
   footer {
     margin-top: 20px; text-align: center; font-size: 0.76rem; color: #9c88b0; line-height: 1.6;
   }
@@ -456,6 +485,7 @@
         <button class="tab active" data-tab="swap" id="tabSwap" type="button">Trocar</button>
         <button class="tab" data-tab="liq" id="tabLiq" type="button">Liquidez</button>
         <button class="tab" data-tab="pools" id="tabPools" type="button">Pools</button>
+        <button class="tab" data-tab="farm" id="tabFarm" type="button">Farm</button>
         <button class="tab" data-tab="portfolio" id="tabPortfolio" type="button">Portfólio</button>
       </div>
 
@@ -624,6 +654,20 @@
         </div>
       </section>
 
+      <section id="panel-farm" hidden>
+        <div class="pools-summary">
+          <div class="summary-metrics">
+            <span class="summary-tvl" id="farmHeaderTitle">Farm de SING</span>
+            <span class="summary-sub" id="farmHeaderSub">Deposite LP tokens ou SING para ganhar recompensas.</span>
+          </div>
+          <button class="mini" id="refreshFarmBtn" type="button" style="padding: 8px 12px;">↻ Atualizar</button>
+        </div>
+
+        <div class="pools-list" id="farmList">
+          <div class="pool-box">Carregando pools de Farm…</div>
+        </div>
+      </section>
+
       <section id="panel-portfolio" hidden>
         <div class="pools-summary">
           <div class="summary-metrics">
@@ -729,7 +773,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="config.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

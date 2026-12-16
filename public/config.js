@@ -19,6 +19,7 @@ window.SIGNOSWAP_CONFIG = {
       multicall3: "",
       router: "", // ex.: 0x...
       factory: "", // ex.: 0x...
+      farm: "", // endereço do SignoFarm deployado (veja contracts/FARM_DEPLOY.md)
       tokenFactory: "", // ex.: 0x...
       tokens: {
         usdc: "",
@@ -52,6 +53,7 @@ window.SIGNOSWAP_CONFIG = {
       multicall3: "0xcA11bde05977b3631167028862bE2a173976CA11",
       router: "0xae47BB3bc94c0Bd166B3a7E2e22d20C0EF3D9351",
       factory: "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
+      farm: "", // cole aqui após o deploy do contracts/SignoFarm.sol no Remix
       tokenFactory: "",
       tokens: {
         usdc: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",

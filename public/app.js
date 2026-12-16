@@ -60,6 +60,22 @@
     "function aggregate3(tuple(address target, bool allowFailure, bytes callData)[] calls) view returns (tuple(bool success, bytes returnData)[])"
   ];
 
+  const FARM_ABI = [
+    "function rewardToken() view returns (address)",
+    "function rewardPerSecond() view returns (uint256)",
+    "function rewardEndTime() view returns (uint256)",
+    "function totalAllocPoint() view returns (uint256)",
+    "function rewardReserve() view returns (uint256)",
+    "function poolLength() view returns (uint256)",
+    "function poolInfo(uint256) view returns (address stakeToken, uint256 allocPoint, uint256 lastRewardTime, uint256 accRewardPerShare, uint256 totalStaked)",
+    "function userInfo(uint256, address) view returns (uint256 amount, uint256 rewardDebt)",
+    "function pendingReward(uint256, address) view returns (uint256)",
+    "function deposit(uint256, uint256)",
+    "function withdraw(uint256, uint256)",
+    "function harvest(uint256)",
+    "function emergencyWithdraw(uint256)"
+  ];
+
   const SWAP_TOPIC = ethers.id("Swap(address,uint256,uint256,uint256,uint256,address)");
   const MINT_TOPIC = ethers.id("Mint(address,uint256,uint256)");
   const BURN_TOPIC = ethers.id("Burn(address,uint256,uint256,address)");
@@ -98,7 +114,25 @@
       tabSwap: "Trocar",
       tabLiq: "Liquidez",
       tabPools: "Pools",
+      tabFarm: "Farm",
       tabPortfolio: "Portfólio",
+      descFarm: "Deposite seus LP tokens ou SING no SignoFarm para ganhar recompensas em SING além das taxas de 0,30% da pool.",
+      farmTitle: "Farm de SING",
+      farmSubDefault: "Deposite LP tokens ou SING para ganhar recompensas.",
+      farmNotDeployedTitle: "Farm de SING — Pronto para ativação",
+      farmNotDeployedBody: "O contrato auditável SignoFarm.sol já está pronto no repositório (pré-financiado em SING, taxa 0% e emissão automática por segundo).\n\nComo funciona:\n1. Adicione liquidez em qualquer par (ex.: SING/POL, ARIES/POL, USDC/POL) para receber LP tokens.\n2. Deposite seus LP tokens no Farm para ganhar recompensas em SING + 0,30% das taxas de swap.\n\nAdministrador: faça o deploy de contracts/SignoFarm.sol no Remix (guia em contracts/FARM_DEPLOY.md) e cole o endereço em config.js → farm.",
+      farmEligibleHead: "Pools elegíveis para liquidez (LP)",
+      farmGetLp: "Obter LP",
+      farmDeposit: "Depositar",
+      farmWithdraw: "Sacar",
+      farmHarvest: "Colher SING",
+      farmStaked: "Em stake",
+      farmWalletLp: "LP na carteira",
+      farmPending: "Recompensa pendente",
+      farmEndsIn: "Temporada: {days}d restantes",
+      farmEnded: "Temporada encerrada",
+      farmPerDay: "{val} SING/dia",
+      farmNoPools: "Nenhuma pool cadastrada no contrato SignoFarm ainda.",
       lblFrom: "De:",
       lblTo: "Para:",
       phAmountIn: "Valor a enviar...",
@@ -251,7 +285,25 @@
       tabSwap: "Swap",
       tabLiq: "Liquidity",
       tabPools: "Pools",
+      tabFarm: "Farm",
       tabPortfolio: "Portfolio",
+      descFarm: "Stake your LP tokens or SING in SignoFarm to earn SING rewards on top of the 0.30% LP trading fees.",
+      farmTitle: "SING Farm",
+      farmSubDefault: "Stake LP tokens or SING to earn rewards.",
+      farmNotDeployedTitle: "SING Farm — Ready to launch",
+      farmNotDeployedBody: "The auditable SignoFarm.sol contract is ready in the repository (pre-funded SING rewards, 0% deposit fee, automatic per-second emission).\n\nHow it works:\n1. Provide liquidity to any pair (e.g. SING/POL, ARIES/POL, USDC/POL) to receive LP tokens.\n2. Stake your LP tokens in the Farm to earn SING rewards + 0.30% swap fees.\n\nAdmin: deploy contracts/SignoFarm.sol in Remix (see contracts/FARM_DEPLOY.md) and paste the address in config.js → farm.",
+      farmEligibleHead: "Eligible liquidity pools (LP)",
+      farmGetLp: "Get LP",
+      farmDeposit: "Stake",
+      farmWithdraw: "Unstake",
+      farmHarvest: "Harvest SING",
+      farmStaked: "Staked",
+      farmWalletLp: "LP in wallet",
+      farmPending: "Pending reward",
+      farmEndsIn: "Season: {days}d left",
+      farmEnded: "Season ended",
+      farmPerDay: "{val} SING/day",
+      farmNoPools: "No pools registered in SignoFarm contract yet.",
       lblFrom: "From:",
       lblTo: "To:",
       phAmountIn: "Amount to send...",
@@ -449,6 +501,7 @@
     pool: null,
     poolsData: [],
     poolsMap: new Map(),
+    farmData: null,
     liveEvents: [],
     liveFromBlock: null,
     liveToBlock: null,
@@ -459,6 +512,7 @@
     quoteSeq: 0,
     poolSeq: 0,
     poolsSeq: 0,
+    farmSeq: 0,
     liveSeq: 0
   };
 
@@ -1669,24 +1723,28 @@
   const debouncedRefreshQuote = debounce(() => refreshQuote(false), 250);
 
   async function refreshAll() {
-    await Promise.all([refreshBalances(), refreshPoolInfo(), loadAllPools()]);
+    await Promise.all([refreshBalances(), refreshPoolInfo(), loadAllPools(), loadFarm()]);
     await refreshQuote(true);
   }
 
   // ---------- Troca ----------
 
-  async function approveIfNeeded(tokenAddress, symbol, requiredAmount) {
+  async function approveForSpender(tokenAddress, spender, symbol, requiredAmount) {
     const token = new ethers.Contract(tokenAddress, ERC20_ABI, state.signer);
-    const allowance = await token.allowance(state.account, NET.router);
+    const allowance = await token.allowance(state.account, spender);
     if (allowance < requiredAmount) {
       const exact = $("exactApprove").checked;
       const approveVal = exact ? requiredAmount : ethers.MaxUint256;
       setStatus(state.lang === "en"
         ? `Approving ${symbol} in wallet${exact ? " (exact amount)" : ""}…`
         : `Aprovando ${symbol} na carteira${exact ? " (valor exato)" : ""}…`);
-      const approveTx = await token.approve(NET.router, approveVal);
+      const approveTx = await token.approve(spender, approveVal);
       await approveTx.wait();
     }
+  }
+
+  async function approveIfNeeded(tokenAddress, symbol, requiredAmount) {
+    return approveForSpender(tokenAddress, NET.router, symbol, requiredAmount);
   }
 
   async function doSwap() {
@@ -2375,6 +2433,7 @@
       state.poolsData = rows;
       state.poolsMap = new Map(rows.map((r) => [r.tok.key, r]));
       renderPools();
+      renderFarm();
       renderPortfolio();
     } catch (_) {
       if (seq !== state.poolsSeq) return;
@@ -2414,6 +2473,7 @@
     $("panel-swap").hidden = tabName !== "swap";
     $("panel-liq").hidden = tabName !== "liq";
     $("panel-pools").hidden = tabName !== "pools";
+    $("panel-farm").hidden = tabName !== "farm";
     $("panel-portfolio").hidden = tabName !== "portfolio";
     updateDesc();
     if (tabName === "liq") {
@@ -2421,6 +2481,8 @@
       refreshBalances();
     } else if (tabName === "pools") {
       loadAllPools(false);
+    } else if (tabName === "farm") {
+      loadFarm();
     } else if (tabName === "portfolio") {
       renderPortfolio();
       if (state.account && state.chainOk) {
@@ -2612,6 +2674,463 @@
 
       card.appendChild(actions);
       listEl.appendChild(card);
+    }
+  }
+
+  // ---------- Farm / Staking de SING ----------
+
+  async function loadFarm() {
+    const seq = ++state.farmSeq;
+    const prov = getReadProvider();
+
+    if (!NET.farm || !prov) {
+      state.farmData = null;
+      renderFarm();
+      return;
+    }
+
+    try {
+      if (!state.poolsData.length) {
+        await loadAllPools(false);
+        if (seq !== state.farmSeq) return;
+      }
+
+      const farm = new ethers.Contract(NET.farm, FARM_ABI, prov);
+      const [rewardPerSec, rewardEndTime, totalAllocPoint, rewardReserve, poolLen] = await Promise.all([
+        farm.rewardPerSecond(),
+        farm.rewardEndTime(),
+        farm.totalAllocPoint(),
+        farm.rewardReserve(),
+        farm.poolLength()
+      ]);
+      if (seq !== state.farmSeq) return;
+
+      const count = Number(poolLen);
+      const withUser = Boolean(state.account && state.chainOk);
+      const pools = [];
+
+      for (let pid = 0; pid < count; pid++) {
+        const info = await farm.poolInfo(pid);
+        const stakeAddr = info.stakeToken;
+        const lower = stakeAddr.toLowerCase();
+
+        // Identifica se é um LP conhecido da SignoSwap ou single-stake (ex.: SING)
+        const lpMatch = state.poolsData.find((r) => r.pairAddr && r.pairAddr.toLowerCase() === lower);
+        const singleMatch = configuredErc20Tokens().find((tk) => tk.address.toLowerCase() === lower);
+
+        let label = shortAddr(stakeAddr);
+        let emoji = "🌾";
+        let decimals = 18;
+        let stakedPolVal = 0;
+        let pairKeyA = null;
+        let pairKeyB = null;
+
+        if (lpMatch) {
+          label = `${lpMatch.tok.symbol}/POL LP`;
+          emoji = lpMatch.tok.emoji;
+          pairKeyA = lpMatch.tok.key;
+          pairKeyB = "pol";
+          if (lpMatch.totalSupply > 0n && lpMatch.reservePol > 0n && info.totalStaked > 0n) {
+            const stakedPol = (info.totalStaked * lpMatch.reservePol) / lpMatch.totalSupply;
+            stakedPolVal = Number(ethers.formatUnits(stakedPol, 18)) * 2;
+          }
+        } else if (singleMatch) {
+          label = `${singleMatch.symbol} (Staking)`;
+          emoji = singleMatch.emoji;
+          decimals = singleMatch.decimals || 18;
+          const pv = estimateTokenPolValue(singleMatch, info.totalStaked, decimals);
+          stakedPolVal = pv || 0;
+        } else {
+          // Tenta ler como par LP ERC-20/ERC-20 genérico
+          try {
+            const pairC = new ethers.Contract(stakeAddr, PAIR_ABI, prov);
+            const [t0, t1] = await Promise.all([pairC.token0(), pairC.token1()]);
+            const m0 = tokenMetaByAddress(t0);
+            const m1 = tokenMetaByAddress(t1);
+            label = `${m0.symbol}/${m1.symbol} LP`;
+            emoji = "💧";
+          } catch (_) {
+            // mantém endereço curto
+          }
+        }
+
+        let userStaked = 0n;
+        let pending = 0n;
+        let walletBal = 0n;
+        if (withUser) {
+          const stakeC = new ethers.Contract(stakeAddr, ERC20_ABI, prov);
+          const [uInfo, pend, wBal] = await Promise.all([
+            farm.userInfo(pid, state.account).catch(() => ({ amount: 0n })),
+            farm.pendingReward(pid, state.account).catch(() => 0n),
+            stakeC.balanceOf(state.account).catch(() => 0n)
+          ]);
+          userStaked = uInfo.amount || 0n;
+          pending = pend || 0n;
+          walletBal = wBal || 0n;
+        }
+
+        pools.push({
+          pid,
+          stakeAddr,
+          label,
+          emoji,
+          decimals,
+          allocPoint: info.allocPoint,
+          totalStaked: info.totalStaked,
+          stakedPolVal,
+          userStaked,
+          pending,
+          walletBal,
+          pairKeyA,
+          pairKeyB
+        });
+      }
+
+      if (seq !== state.farmSeq) return;
+      state.farmData = {
+        rewardPerSec,
+        rewardEndTime: Number(rewardEndTime),
+        totalAllocPoint,
+        rewardReserve,
+        pools
+      };
+      renderFarm();
+    } catch (_) {
+      if (seq !== state.farmSeq) return;
+      $("farmList").textContent = state.lang === "en" ? "Could not load SignoFarm right now." : "Não foi possível carregar o SignoFarm agora.";
+    }
+  }
+
+  function renderFarm() {
+    const listEl = $("farmList");
+    if (!listEl) return;
+    listEl.textContent = "";
+
+    // Caso o contrato SignoFarm ainda não tenha sido deployado no config.js
+    if (!NET.farm) {
+      $("farmHeaderTitle").textContent = t("farmNotDeployedTitle");
+      $("farmHeaderSub").textContent = t("farmSubDefault");
+
+      const info = document.createElement("div");
+      info.className = "pool-box";
+      info.textContent = t("farmNotDeployedBody");
+      listEl.appendChild(info);
+
+      const activePools = state.poolsData.filter((r) => r.reservePol > 0n && r.reserveToken > 0n).slice(0, 6);
+      if (activePools.length) {
+        const h = document.createElement("div");
+        h.className = "section-head";
+        h.textContent = t("farmEligibleHead");
+        listEl.appendChild(h);
+
+        for (const r of activePools) {
+          const card = document.createElement("div");
+          card.className = "pool-item";
+          const top = document.createElement("div");
+          top.className = "pool-top";
+          const title = document.createElement("div");
+          title.className = "pool-title";
+          title.textContent = `${r.tok.emoji} ${r.tok.symbol}/POL LP`;
+          const right = document.createElement("div");
+          right.className = "pool-tvl";
+          const tvlPol = Number(ethers.formatUnits(r.reservePol, 18)) * 2;
+          right.textContent = `TVL ${fmtNum(tvlPol, 2)} POL`;
+          top.appendChild(title);
+          top.appendChild(right);
+          card.appendChild(top);
+
+          const actions = document.createElement("div");
+          actions.className = "pool-actions";
+          const getLpBtn = document.createElement("button");
+          getLpBtn.type = "button";
+          getLpBtn.className = "pill-btn primary";
+          getLpBtn.textContent = t("farmGetLp");
+          getLpBtn.addEventListener("click", () => setLiqPair(r.tok.key, "pol", "add"));
+          actions.appendChild(getLpBtn);
+          card.appendChild(actions);
+          listEl.appendChild(card);
+        }
+      }
+      return;
+    }
+
+    const fd = state.farmData;
+    if (!fd) {
+      const box = document.createElement("div");
+      box.className = "pool-box";
+      box.textContent = state.lang === "en" ? "Loading Farm pools…" : "Carregando pools de Farm…";
+      listEl.appendChild(box);
+      return;
+    }
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const activeEmission = fd.rewardEndTime > nowSec && fd.rewardPerSec > 0n;
+    const totalStakedPol = fd.pools.reduce((acc, p) => acc + p.stakedPolVal, 0);
+    const tvlUsd = state.polUsd !== null ? ` (≈ ${fmtUsd(totalStakedPol * state.polUsd)})` : "";
+    const singPerDay = activeEmission ? Number(ethers.formatUnits(fd.rewardPerSec * 86400n, 18)) : 0;
+    const daysLeft = activeEmission ? Math.ceil((fd.rewardEndTime - nowSec) / 86400) : 0;
+
+    $("farmHeaderTitle").textContent = `${t("farmTitle")} · TVL ${fmtNum(totalStakedPol, 2)} POL${tvlUsd}`;
+    $("farmHeaderSub").textContent = activeEmission
+      ? `${t("farmPerDay", { val: fmtNum(singPerDay, 1) })} · ${t("farmEndsIn", { days: daysLeft })}`
+      : t("farmEnded");
+
+    if (!fd.pools.length) {
+      const empty = document.createElement("div");
+      empty.className = "pool-box";
+      empty.textContent = t("farmNoPools");
+      listEl.appendChild(empty);
+      return;
+    }
+
+    const singPool = state.poolsMap.get("sing");
+    let singPricePol = 0;
+    if (singPool && singPool.reserveToken > 0n && singPool.reservePol > 0n) {
+      singPricePol = Number(ethers.formatUnits(singPool.reservePol, 18)) / Number(ethers.formatUnits(singPool.reserveToken, 18));
+    }
+
+    for (const p of fd.pools) {
+      const card = document.createElement("div");
+      card.className = "pool-item";
+
+      let aprStr = "APR —";
+      if (activeEmission && fd.totalAllocPoint > 0n && p.allocPoint > 0n && p.stakedPolVal > 0 && singPricePol > 0) {
+        const singPerYear = Number(ethers.formatUnits(fd.rewardPerSec * 31536000n, 18)) * (Number(p.allocPoint) / Number(fd.totalAllocPoint));
+        const apr = ((singPerYear * singPricePol) / p.stakedPolVal) * 100;
+        aprStr = `APR ${fmtNum(apr, 1)}%`;
+      } else if (!activeEmission) {
+        aprStr = "APR 0%";
+      }
+
+      const top = document.createElement("div");
+      top.className = "pool-top";
+      const title = document.createElement("div");
+      title.className = "pool-title";
+      title.textContent = `${p.emoji} ${p.label} `;
+      const aprBadge = document.createElement("span");
+      aprBadge.className = "apr-badge";
+      aprBadge.textContent = aprStr;
+      title.appendChild(aprBadge);
+
+      const right = document.createElement("div");
+      right.className = "pool-tvl";
+      right.textContent = `TVL ${fmtNum(p.stakedPolVal, 2)} POL`;
+      if (state.polUsd !== null && p.stakedPolVal > 0) {
+        const sm = document.createElement("small");
+        sm.textContent = `≈ ${fmtUsd(p.stakedPolVal * state.polUsd)}`;
+        right.appendChild(sm);
+      }
+      top.appendChild(title);
+      top.appendChild(right);
+      card.appendChild(top);
+
+      const stats = document.createElement("div");
+      stats.className = "pool-stats";
+      stats.textContent = `${t("farmStaked")}: ${fmt(p.totalStaked, 4, p.decimals)} · ${t("farmWalletLp")}: ${state.account ? fmt(p.walletBal, 4, p.decimals) : "—"}`;
+      card.appendChild(stats);
+
+      const pendBar = document.createElement("div");
+      pendBar.className = "farm-pending";
+      const pendLeft = document.createElement("div");
+      const pendUsd = singPricePol > 0 && state.polUsd !== null && p.pending > 0n
+        ? ` (${fmtUsd(Number(ethers.formatUnits(p.pending, 18)) * singPricePol * state.polUsd)})`
+        : "";
+      pendLeft.innerHTML = "";
+      pendLeft.appendChild(document.createTextNode(`${t("farmPending")}: `));
+      const strong = document.createElement("strong");
+      strong.textContent = `${state.account ? fmt(p.pending, 4, 18) : "0"} SING${pendUsd}`;
+      pendLeft.appendChild(strong);
+
+      const harvestBtn = document.createElement("button");
+      harvestBtn.type = "button";
+      harvestBtn.className = "pill-btn primary";
+      harvestBtn.style.flex = "0 0 auto";
+      harvestBtn.textContent = t("farmHarvest");
+      harvestBtn.disabled = !state.account || p.pending <= 0n;
+      harvestBtn.addEventListener("click", () => farmHarvest(p.pid));
+      pendBar.appendChild(pendLeft);
+      pendBar.appendChild(harvestBtn);
+      card.appendChild(pendBar);
+
+      const controls = document.createElement("div");
+      controls.className = "farm-controls";
+
+      // Box Depositar
+      const depBox = document.createElement("div");
+      depBox.className = "farm-box";
+      const depRow = document.createElement("div");
+      depRow.className = "row";
+      depRow.style.marginBottom = "6px";
+      const depInput = document.createElement("input");
+      depInput.type = "number";
+      depInput.min = "0";
+      depInput.step = "any";
+      depInput.placeholder = "0.0";
+      const depMax = document.createElement("button");
+      depMax.type = "button";
+      depMax.className = "mini";
+      depMax.textContent = "MAX";
+      depMax.addEventListener("click", () => {
+        if (p.walletBal > 0n) depInput.value = formatInputAmount(p.walletBal, p.decimals, 6);
+      });
+      depRow.appendChild(depInput);
+      depRow.appendChild(depMax);
+      const depBtn = document.createElement("button");
+      depBtn.type = "button";
+      depBtn.className = "pill-btn primary";
+      depBtn.style.width = "100%";
+      depBtn.textContent = t("farmDeposit");
+      depBtn.addEventListener("click", () => farmDeposit(p, depInput.value));
+      depBox.appendChild(depRow);
+      depBox.appendChild(depBtn);
+
+      // Box Sacar
+      const wdBox = document.createElement("div");
+      wdBox.className = "farm-box";
+      const wdRow = document.createElement("div");
+      wdRow.className = "row";
+      wdRow.style.marginBottom = "6px";
+      const wdInput = document.createElement("input");
+      wdInput.type = "number";
+      wdInput.min = "0";
+      wdInput.step = "any";
+      wdInput.placeholder = "0.0";
+      const wdMax = document.createElement("button");
+      wdMax.type = "button";
+      wdMax.className = "mini";
+      wdMax.textContent = "MAX";
+      wdMax.addEventListener("click", () => {
+        if (p.userStaked > 0n) wdInput.value = formatInputAmount(p.userStaked, p.decimals, 6);
+      });
+      wdRow.appendChild(wdInput);
+      wdRow.appendChild(wdMax);
+      const wdBtn = document.createElement("button");
+      wdBtn.type = "button";
+      wdBtn.className = "pill-btn";
+      wdBtn.style.width = "100%";
+      wdBtn.textContent = `${t("farmWithdraw")} (${state.account ? fmt(p.userStaked, 2, p.decimals) : "0"})`;
+      wdBtn.addEventListener("click", () => farmWithdraw(p, wdInput.value));
+      wdBox.appendChild(wdRow);
+      wdBox.appendChild(wdBtn);
+
+      controls.appendChild(depBox);
+      controls.appendChild(wdBox);
+      card.appendChild(controls);
+
+      if (p.pairKeyA && p.pairKeyB) {
+        const footerAct = document.createElement("div");
+        footerAct.className = "pool-actions";
+        footerAct.style.marginTop = "8px";
+        const getLp = document.createElement("button");
+        getLp.type = "button";
+        getLp.className = "pill-btn";
+        getLp.textContent = t("farmGetLp");
+        getLp.addEventListener("click", () => setLiqPair(p.pairKeyA, p.pairKeyB, "add"));
+        footerAct.appendChild(getLp);
+        card.appendChild(footerAct);
+      }
+
+      listEl.appendChild(card);
+    }
+  }
+
+  async function farmDeposit(pool, rawAmount) {
+    if (state.busy || !NET.farm) return;
+    if (!state.account) {
+      setStatus(state.lang === "en" ? "Connect your wallet first." : "Conecte a carteira primeiro.", "err");
+      return;
+    }
+    if (!(await ensureNetwork())) return;
+
+    let amount;
+    try {
+      amount = parseAmount(rawAmount, pool.decimals);
+    } catch (_) {
+      setStatus(t("quoteInvalid"), "err");
+      return;
+    }
+    if (amount <= 0n) {
+      setStatus(t("quoteGtZero"), "err");
+      return;
+    }
+
+    state.busy = true;
+    try {
+      await approveForSpender(pool.stakeAddr, NET.farm, pool.label, amount);
+      setStatus(state.lang === "en" ? "Confirm stake in wallet…" : "Confirme o depósito no Farm na carteira…");
+      const farm = new ethers.Contract(NET.farm, FARM_ABI, state.signer);
+      const tx = await farm.deposit(pool.pid, amount);
+      setStatus(state.lang === "en" ? "Transaction sent, waiting for confirmation…" : "Transação enviada, aguardando confirmação…");
+      const receipt = await tx.wait();
+      addHistory(`🌾 Stake: ${fmt(amount, 4, pool.decimals)} ${pool.label}`, receipt.hash);
+      setStatus(state.lang === "en" ? "Staked successfully!" : "Depósito no Farm confirmado!", "ok", `${NET.explorer}/tx/${receipt.hash}`);
+      await refreshAll();
+    } catch (err) {
+      setStatus(friendlyError(err), "err");
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function farmWithdraw(pool, rawAmount) {
+    if (state.busy || !NET.farm) return;
+    if (!state.account) {
+      setStatus(state.lang === "en" ? "Connect your wallet first." : "Conecte a carteira primeiro.", "err");
+      return;
+    }
+    if (!(await ensureNetwork())) return;
+
+    let amount;
+    try {
+      amount = parseAmount(rawAmount, pool.decimals);
+    } catch (_) {
+      setStatus(t("quoteInvalid"), "err");
+      return;
+    }
+    if (amount <= 0n) {
+      setStatus(t("quoteGtZero"), "err");
+      return;
+    }
+
+    state.busy = true;
+    try {
+      setStatus(state.lang === "en" ? "Confirm unstake in wallet…" : "Confirme o saque do Farm na carteira…");
+      const farm = new ethers.Contract(NET.farm, FARM_ABI, state.signer);
+      const tx = await farm.withdraw(pool.pid, amount);
+      setStatus(state.lang === "en" ? "Transaction sent, waiting for confirmation…" : "Transação enviada, aguardando confirmação…");
+      const receipt = await tx.wait();
+      addHistory(`🌾 Unstake: ${fmt(amount, 4, pool.decimals)} ${pool.label}`, receipt.hash);
+      setStatus(state.lang === "en" ? "Unstaked successfully!" : "Saque do Farm confirmado!", "ok", `${NET.explorer}/tx/${receipt.hash}`);
+      await refreshAll();
+    } catch (err) {
+      setStatus(friendlyError(err), "err");
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function farmHarvest(pid) {
+    if (state.busy || !NET.farm) return;
+    if (!state.account) {
+      setStatus(state.lang === "en" ? "Connect your wallet first." : "Conecte a carteira primeiro.", "err");
+      return;
+    }
+    if (!(await ensureNetwork())) return;
+
+    state.busy = true;
+    try {
+      setStatus(state.lang === "en" ? "Confirm harvest in wallet…" : "Confirme a colheita de SING na carteira…");
+      const farm = new ethers.Contract(NET.farm, FARM_ABI, state.signer);
+      const tx = await farm.harvest(pid);
+      setStatus(state.lang === "en" ? "Transaction sent, waiting for confirmation…" : "Transação enviada, aguardando confirmação…");
+      const receipt = await tx.wait();
+      addHistory(`✦ Harvest SING (Pool #${pid})`, receipt.hash);
+      setStatus(state.lang === "en" ? "SING rewards harvested!" : "Recompensas em SING colhidas!", "ok", `${NET.explorer}/tx/${receipt.hash}`);
+      await refreshAll();
+    } catch (err) {
+      setStatus(friendlyError(err), "err");
+    } finally {
+      state.busy = false;
     }
   }
 
@@ -3127,6 +3646,7 @@
     const core = [
       { label: "UniswapV2Factory", addr: NET.factory },
       { label: "UniswapV2Router02", addr: NET.router },
+      { label: "SignoFarm (Staking)", addr: NET.farm },
       { label: "WPOL / WMATIC", addr: NET.wmatic },
       { label: "Chainlink POL/USD", addr: NET.polUsdFeed },
       { label: "Multicall3", addr: NET.multicall3 }
@@ -3540,6 +4060,10 @@
       $("descSigno").textContent = t("descPools");
       return;
     }
+    if (state.activeTab === "farm") {
+      $("descSigno").textContent = t("descFarm");
+      return;
+    }
     if (state.activeTab === "portfolio") {
       $("descSigno").textContent = t("descPortfolio");
       return;
@@ -3556,6 +4080,7 @@
     $("tabSwap").textContent = t("tabSwap");
     $("tabLiq").textContent = t("tabLiq");
     $("tabPools").textContent = t("tabPools");
+    $("tabFarm").textContent = t("tabFarm");
     $("tabPortfolio").textContent = t("tabPortfolio");
 
     $("lblFrom").textContent = t("lblFrom");
@@ -3582,6 +4107,7 @@
     $("liqRemoveHint").textContent = t("liqRemoveHint");
 
     $("refreshPoolsBtn").textContent = t("btnRefresh");
+    $("refreshFarmBtn").textContent = t("btnRefresh");
     $("refreshPortBtn").textContent = t("btnRefresh");
     $("poolSearch").placeholder = t("phPoolSearch");
     $("lblOnlyMyPools").textContent = t("lblOnlyMyPools");
@@ -3626,6 +4152,7 @@
     updateLiqPrice();
     updateRemovePreview();
     renderPools();
+    renderFarm();
     renderPortfolio();
     renderHistory();
     if (state.liveFromBlock !== null) renderLiveActivity();
@@ -3871,6 +4398,7 @@
     $("liveOlderBtn").addEventListener("click", () => loadLiveActivity(true));
 
     $("refreshPoolsBtn").addEventListener("click", () => loadAllPools(true));
+    $("refreshFarmBtn").addEventListener("click", () => loadFarm());
     $("refreshPortBtn").addEventListener("click", async () => {
       await Promise.all([refreshBalances(), loadAllPools(true)]);
       renderPortfolio();
