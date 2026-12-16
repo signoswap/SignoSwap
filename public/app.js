@@ -6,11 +6,13 @@
   const NET = CFG.networks[CFG.active];
 
   const ERC20_ABI = [
+    "function name() view returns (string)",
+    "function symbol() view returns (string)",
+    "function decimals() view returns (uint8)",
+    "function totalSupply() view returns (uint256)",
     "function balanceOf(address) view returns (uint256)",
     "function allowance(address,address) view returns (uint256)",
-    "function approve(address,uint256) returns (bool)",
-    "function decimals() view returns (uint8)",
-    "function symbol() view returns (string)"
+    "function approve(address,uint256) returns (bool)"
   ];
 
   const FACTORY_ABI = [
@@ -34,15 +36,19 @@
     "function getAmountsOut(uint256 amountIn, address[] path) view returns (uint256[] amounts)",
     "function getAmountsIn(uint256 amountOut, address[] path) view returns (uint256[] amounts)",
     "function swapExactETHForTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable returns (uint256[] amounts)",
+    "function swapExactETHForTokensSupportingFeeOnTransferTokens(uint256 amountOutMin, address[] path, address to, uint256 deadline) payable",
     "function swapETHForExactTokens(uint256 amountOut, address[] path, address to, uint256 deadline) payable returns (uint256[] amounts)",
     "function swapExactTokensForETH(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
+    "function swapExactTokensForETHSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline)",
     "function swapTokensForExactETH(uint256 amountOut, uint256 amountInMax, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
     "function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
+    "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline)",
     "function swapTokensForExactTokens(uint256 amountOut, uint256 amountInMax, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
     "function addLiquidity(address tokenA, address tokenB, uint256 amountADesired, uint256 amountBDesired, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) returns (uint256 amountA, uint256 amountB, uint256 liquidity)",
     "function addLiquidityETH(address token, uint256 amountTokenDesired, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) payable returns (uint256 amountToken, uint256 amountETH, uint256 liquidity)",
     "function removeLiquidity(address tokenA, address tokenB, uint256 liquidity, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) returns (uint256 amountA, uint256 amountB)",
-    "function removeLiquidityETH(address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) returns (uint256 amountToken, uint256 amountETH)"
+    "function removeLiquidityETH(address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) returns (uint256 amountToken, uint256 amountETH)",
+    "function removeLiquidityETHSupportingFeeOnTransferTokens(address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) returns (uint256 amountETH)"
   ];
 
   const AGGREGATOR_ABI = [
@@ -63,6 +69,7 @@
   const HISTORY_KEY = "signoswap_history_v1";
   const WALLET_PREF_KEY = "signoswap_wallet_rdns_v1";
   const LANG_KEY = "signoswap_lang_v1";
+  const CUSTOM_TOKENS_KEY = `signoswap_custom_tokens_v1_${CFG.active}`;
 
   const SIGNOS_EN = {
     usdc: { nome: "USD Coin", desc: "USDC is Circle's official native digital dollar on Polygon (1:1 USD backed)." },
@@ -121,6 +128,22 @@
       viaToken: " (rota via {sym})",
       grpMajors: "Moedas Principais",
       grpSignos: "Tokens dos Signos",
+      grpCustom: "Tokens Importados",
+      btnImportShort: "+ Importar token",
+      btnImportFooter: "➕ Importar token",
+      lblFeeOnTransfer: "Suporte a tokens com taxa na transferência (Fee-on-Transfer)",
+      importModalTitle: "➕ Importar Token ERC-20",
+      importWarnNote: "⚠ Qualquer pessoa pode criar um token na rede Polygon. Verifique sempre o endereço no Polygonscan antes de importar ou negociar.",
+      phImportAddr: "0x... endereço do contrato na Polygon",
+      btnLookup: "Buscar",
+      btnImportConfirm: "Importar token",
+      customTokensHead: "Tokens importados ({n})",
+      importInvalidAddr: "Endereço inválido. Cole um contrato 0x... válido da Polygon.",
+      importAlreadyListed: "Este token já está listado na SignoSwap ({sym}).",
+      importLookingUp: "Consultando contrato ERC-20 na Polygon…",
+      importNotErc20: "Não foi possível ler este endereço como token ERC-20 na Polygon.",
+      importSuccess: "Token {sym} importado com sucesso!",
+      importRemoved: "Token {sym} removido da lista.",
       contractsMajorsHead: "Moedas Principais ({n})",
       qtyOf: "Quantidade de {sym}:",
       lblLiqTokenA: "Token A:",
@@ -258,6 +281,22 @@
       viaToken: " (via {sym})",
       grpMajors: "Major Coins",
       grpSignos: "Zodiac Tokens",
+      grpCustom: "Imported Tokens",
+      btnImportShort: "+ Import token",
+      btnImportFooter: "➕ Import token",
+      lblFeeOnTransfer: "Support fee-on-transfer tokens",
+      importModalTitle: "➕ Import ERC-20 Token",
+      importWarnNote: "⚠ Anyone can deploy a token on Polygon. Always verify the contract address on Polygonscan before importing or trading.",
+      phImportAddr: "0x... Polygon token contract address",
+      btnLookup: "Lookup",
+      btnImportConfirm: "Import token",
+      customTokensHead: "Imported tokens ({n})",
+      importInvalidAddr: "Invalid address. Paste a valid 0x... Polygon contract.",
+      importAlreadyListed: "This token is already listed on SignoSwap ({sym}).",
+      importLookingUp: "Querying ERC-20 contract on Polygon…",
+      importNotErc20: "Could not read this address as an ERC-20 token on Polygon.",
+      importSuccess: "Token {sym} imported successfully!",
+      importRemoved: "Token {sym} removed from list.",
       contractsMajorsHead: "Major Coins ({n})",
       qtyOf: "{sym} amount:",
       lblLiqTokenA: "Token A:",
@@ -414,6 +453,7 @@
     liveFromBlock: null,
     liveToBlock: null,
     liveLoading: false,
+    pendingImport: null,
     lastQuote: null,
     deferredInstallPrompt: null,
     quoteSeq: 0,
@@ -509,8 +549,53 @@
     return a.slice(0, 6) + "…" + a.slice(-4);
   }
 
+  function loadCustomTokensRaw() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(CUSTOM_TOKENS_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveCustomTokensRaw(list) {
+    try {
+      localStorage.setItem(CUSTOM_TOKENS_KEY, JSON.stringify(list));
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  function configuredCustomTokens() {
+    const raw = loadCustomTokensRaw();
+    const list = [];
+    for (const c of raw) {
+      if (!c || !c.address || !c.symbol) continue;
+      const addr = c.address;
+      const dec = Number.isInteger(c.decimals) ? c.decimals : 18;
+      decimalsCache.set(addr.toLowerCase(), dec);
+      list.push({
+        key: `custom_${addr.toLowerCase()}`,
+        nome: c.name || c.symbol,
+        symbol: c.symbol,
+        emoji: "💎",
+        desc: state.lang === "en"
+          ? `${c.name || c.symbol} (${c.symbol}) — custom ERC-20 token imported on Polygon (${shortAddr(addr)}).`
+          : `${c.name || c.symbol} (${c.symbol}) — token ERC-20 personalizado importado na Polygon (${shortAddr(addr)}).`,
+        decimals: dec,
+        major: false,
+        stable: false,
+        custom: true,
+        address: addr
+      });
+    }
+    return list;
+  }
+
   function signoByKey(key) {
-    return (CFG.majors || []).find((m) => m.key === key) || CFG.signos.find((s) => s.key === key);
+    return (CFG.majors || []).find((m) => m.key === key)
+      || CFG.signos.find((s) => s.key === key)
+      || configuredCustomTokens().find((c) => c.key === key);
   }
 
   function configuredMajorTokens() {
@@ -558,7 +643,7 @@
   }
 
   function configuredErc20Tokens() {
-    return [...configuredMajorTokens(), ...configuredSignoTokens()];
+    return [...configuredMajorTokens(), ...configuredSignoTokens(), ...configuredCustomTokens()];
   }
 
   function configuredTokens() {
@@ -625,6 +710,11 @@
       return state.lang === "en"
         ? "Insufficient POL balance for value + gas fee."
         : "Saldo de POL insuficiente para o valor + taxa de gas.";
+    }
+    if (/TRANSFER_FAILED|UniswapV2: K/i.test(msg)) {
+      return state.lang === "en"
+        ? "Token transfer/K check failed. If this token charges a transfer tax, enable 'Support fee-on-transfer tokens' and increase slippage."
+        : "Falha na transferência/invariante K. Se esse token cobra taxa na transferência, marque 'Suporte a tokens com taxa (Fee-on-Transfer)' e aumente o slippage.";
     }
     if (/reverted/i.test(msg)) {
       return state.lang === "en"
@@ -1665,9 +1755,10 @@
 
     try {
       const router = new ethers.Contract(NET.router, ROUTER_ABI, state.signer);
+      const useFot = $("feeOnTransfer") && $("feeOnTransfer").checked;
       let tx;
 
-      if (mode === "exactOut") {
+      if (mode === "exactOut" && !useFot) {
         const amountOut = quote.amountOut;
         const amountInMax = requiredIn;
         if (fromTok.native) {
@@ -1685,13 +1776,21 @@
         const minOut = (quote.amountOut * (10000n - bps)) / 10000n;
         if (fromTok.native) {
           setStatus(state.lang === "en" ? "Confirm swap in wallet…" : "Confirme a troca na carteira…");
-          tx = await router.swapExactETHForTokens(minOut, quote.path, state.account, deadline, { value: amountIn });
+          tx = useFot
+            ? await router.swapExactETHForTokensSupportingFeeOnTransferTokens(minOut, quote.path, state.account, deadline, { value: amountIn })
+            : await router.swapExactETHForTokens(minOut, quote.path, state.account, deadline, { value: amountIn });
         } else {
           await approveIfNeeded(fromTok.address, fromTok.symbol, amountIn);
           setStatus(state.lang === "en" ? "Confirm swap in wallet…" : "Confirme a troca na carteira…");
-          tx = toTok.native
-            ? await router.swapExactTokensForETH(amountIn, minOut, quote.path, state.account, deadline)
-            : await router.swapExactTokensForTokens(amountIn, minOut, quote.path, state.account, deadline);
+          if (toTok.native) {
+            tx = useFot
+              ? await router.swapExactTokensForETHSupportingFeeOnTransferTokens(amountIn, minOut, quote.path, state.account, deadline)
+              : await router.swapExactTokensForETH(amountIn, minOut, quote.path, state.account, deadline);
+          } else {
+            tx = useFot
+              ? await router.swapExactTokensForTokensSupportingFeeOnTransferTokens(amountIn, minOut, quote.path, state.account, deadline)
+              : await router.swapExactTokensForTokens(amountIn, minOut, quote.path, state.account, deadline);
+          }
         }
       }
 
@@ -2063,12 +2162,15 @@
 
       setStatus(state.lang === "en" ? "Confirm liquidity removal in wallet…" : "Confirme a remoção de liquidez na carteira…");
       const router = new ethers.Contract(NET.router, ROUTER_ABI, state.signer);
+      const useFot = $("feeOnTransfer") && $("feeOnTransfer").checked;
       let tx;
       if (p.tokA.native || p.tokB.native) {
         const ercTok = p.tokA.native ? p.tokB : p.tokA;
         const ercMin = p.tokA.native ? minB : minA;
         const polMin = p.tokA.native ? minA : minB;
-        tx = await router.removeLiquidityETH(ercTok.address, lpToBurn, ercMin, polMin, state.account, deadline);
+        tx = useFot
+          ? await router.removeLiquidityETHSupportingFeeOnTransferTokens(ercTok.address, lpToBurn, ercMin, polMin, state.account, deadline)
+          : await router.removeLiquidityETH(ercTok.address, lpToBurn, ercMin, polMin, state.account, deadline);
       } else {
         tx = await router.removeLiquidity(p.tokA.address, p.tokB.address, lpToBurn, minA, minB, state.account, deadline);
       }
@@ -3120,6 +3222,192 @@
     $("contractsModal").hidden = true;
   }
 
+  // ---------- Modal Importar Token ERC-20 Personalizado ----------
+
+  function renderCustomTokensList() {
+    const head = $("customTokensHead");
+    const list = $("customTokensList");
+    const customs = configuredCustomTokens();
+    list.textContent = "";
+    if (!customs.length) {
+      head.hidden = true;
+      return;
+    }
+    head.hidden = false;
+    head.textContent = t("customTokensHead", { n: customs.length });
+    for (const tk of customs) {
+      const row = document.createElement("div");
+      row.className = "contract-row";
+
+      const info = document.createElement("div");
+      info.className = "contract-info";
+      const nm = document.createElement("div");
+      nm.className = "contract-name";
+      nm.textContent = `💎 ${tk.nome} (${tk.symbol}) · ${tk.decimals} dec`;
+      const ad = document.createElement("div");
+      ad.className = "contract-addr";
+      ad.textContent = shortAddr(tk.address);
+      ad.title = tk.address;
+      info.appendChild(nm);
+      info.appendChild(ad);
+
+      const acts = document.createElement("div");
+      acts.className = "contract-acts";
+
+      const exp = document.createElement("a");
+      exp.className = "pill-btn icon-only";
+      exp.href = `${NET.explorer}/token/${tk.address}`;
+      exp.target = "_blank";
+      exp.rel = "noopener noreferrer";
+      exp.textContent = "↗";
+      exp.title = "Polygonscan";
+
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "pill-btn icon-only";
+      rm.textContent = "✕";
+      rm.title = state.lang === "en" ? "Remove" : "Remover";
+      rm.addEventListener("click", () => removeCustomToken(tk));
+
+      acts.appendChild(exp);
+      acts.appendChild(rm);
+      row.appendChild(info);
+      row.appendChild(acts);
+      list.appendChild(row);
+    }
+  }
+
+  function openImportModal() {
+    state.pendingImport = null;
+    $("importModalTitle").textContent = t("importModalTitle");
+    $("importWarnNote").textContent = t("importWarnNote");
+    $("importAddr").placeholder = t("phImportAddr");
+    $("importAddr").value = "";
+    $("importLookupBtn").textContent = t("btnLookup");
+    $("importConfirmBtn").textContent = t("btnImportConfirm");
+    $("importPreview").hidden = true;
+    $("importPreview").classList.remove("warn");
+    $("importConfirmBtn").hidden = true;
+    renderCustomTokensList();
+    $("importModal").hidden = false;
+  }
+
+  function closeImportModal() {
+    $("importModal").hidden = true;
+  }
+
+  async function lookupImportToken() {
+    const raw = String($("importAddr").value || "").trim();
+    const preview = $("importPreview");
+    const confirmBtn = $("importConfirmBtn");
+
+    state.pendingImport = null;
+    confirmBtn.hidden = true;
+    preview.hidden = false;
+    preview.classList.remove("warn");
+
+    if (!ethers.isAddress(raw)) {
+      preview.textContent = t("importInvalidAddr");
+      preview.classList.add("warn");
+      return;
+    }
+
+    const addr = ethers.getAddress(raw);
+    const lower = addr.toLowerCase();
+
+    if (NET.wmatic && lower === NET.wmatic.toLowerCase()) {
+      preview.textContent = t("importAlreadyListed", { sym: "POL/WPOL" });
+      preview.classList.add("warn");
+      return;
+    }
+
+    const existing = configuredErc20Tokens().find((tk) => tk.address.toLowerCase() === lower);
+    if (existing) {
+      preview.textContent = t("importAlreadyListed", { sym: existing.symbol });
+      preview.classList.add("warn");
+      return;
+    }
+
+    const prov = getReadProvider();
+    if (!prov) {
+      preview.textContent = t("importNotErc20");
+      preview.classList.add("warn");
+      return;
+    }
+
+    preview.textContent = t("importLookingUp");
+    try {
+      const code = await prov.getCode(addr);
+      if (!code || code === "0x") throw new Error("not contract");
+      const c = new ethers.Contract(addr, ERC20_ABI, prov);
+      const [name, symbol, decimals, supply, pairAddr] = await Promise.all([
+        c.name().catch(() => "Token"),
+        c.symbol(),
+        c.decimals(),
+        c.totalSupply().catch(() => 0n),
+        getPairAddress(addr, NET.wmatic)
+      ]);
+      const decNum = Number(decimals);
+      if (!symbol || !Number.isInteger(decNum) || decNum < 0 || decNum > 36) {
+        throw new Error("invalid metadata");
+      }
+
+      state.pendingImport = { address: addr, name: String(name).slice(0, 40), symbol: String(symbol).slice(0, 16), decimals: decNum };
+
+      const pairNote = pairAddr && pairAddr !== ethers.ZeroAddress
+        ? (state.lang === "en" ? "Pair with POL exists on SignoSwap ✓" : "Par com POL já existe na SignoSwap ✓")
+        : (state.lang === "en" ? "No POL pool yet (you can create it in Liquidity)" : "Ainda sem pool com POL (você pode criar em Liquidez)");
+
+      preview.textContent =
+        `💎 ${state.pendingImport.name} (${state.pendingImport.symbol})\n` +
+        `${addr}\n` +
+        `Decimals: ${decNum} · Supply: ${fmt(supply, 2, decNum)}\n` +
+        pairNote;
+      confirmBtn.hidden = false;
+    } catch (_) {
+      preview.textContent = t("importNotErc20");
+      preview.classList.add("warn");
+    }
+  }
+
+  function confirmImportToken() {
+    if (!state.pendingImport) return;
+    const item = state.pendingImport;
+    const list = loadCustomTokensRaw().filter((c) => c.address.toLowerCase() !== item.address.toLowerCase());
+    list.push(item);
+    saveCustomTokensRaw(list);
+
+    const newKey = `custom_${item.address.toLowerCase()}`;
+    state.pendingImport = null;
+    closeImportModal();
+
+    applyLanguage();
+    $("toToken").value = newKey;
+    state.prevTo = newKey;
+    if ($("fromToken").value === newKey) {
+      $("fromToken").value = "pol";
+      state.prevFrom = "pol";
+    }
+    setStatus(t("importSuccess", { sym: item.symbol }), "ok", `${NET.explorer}/token/${item.address}`);
+    refreshAll();
+  }
+
+  function removeCustomToken(tok) {
+    const list = loadCustomTokensRaw().filter((c) => c.address.toLowerCase() !== tok.address.toLowerCase());
+    saveCustomTokensRaw(list);
+
+    const fallback = CFG.signos[0].key;
+    if ($("fromToken").value === tok.key) $("fromToken").value = "pol";
+    if ($("toToken").value === tok.key) $("toToken").value = fallback;
+    if ($("liqTokenA").value === tok.key) $("liqTokenA").value = fallback;
+    if ($("liqTokenB").value === tok.key) $("liqTokenB").value = "pol";
+
+    renderCustomTokensList();
+    applyLanguage();
+    refreshAll();
+    setStatus(t("importRemoved", { sym: tok.symbol }));
+  }
+
   // ---------- Slippage ----------
 
   function setSlippageBps(bps, fromCustom = false) {
@@ -3213,6 +3501,19 @@
       select.appendChild(signoGroup);
     }
 
+    const customTokens = configuredCustomTokens();
+    if (customTokens.length) {
+      const customGroup = document.createElement("optgroup");
+      customGroup.label = t("grpCustom");
+      for (const tok of customTokens) {
+        const opt = document.createElement("option");
+        opt.value = tok.key;
+        opt.textContent = `${tok.emoji} ${tok.nome} (${tok.symbol})`;
+        customGroup.appendChild(opt);
+      }
+      select.appendChild(customGroup);
+    }
+
     if (selectedKey && configuredTokens().some((tk) => tk.key === selectedKey)) {
       select.value = selectedKey;
     }
@@ -3264,6 +3565,9 @@
     $("lblSlippage").textContent = t("lblSlippage");
     $("slippageCustom").placeholder = t("phCustomSlip");
     $("lblExactApprove").textContent = t("lblExactApprove");
+    $("lblFeeOnTransfer").textContent = t("lblFeeOnTransfer");
+    $("openImportBtn").textContent = t("btnImportShort");
+    $("openImportFooterBtn").textContent = t("btnImportFooter");
     $("lblLpFee").textContent = t("lblLpFee");
     $("lblGasEst").textContent = t("lblGasEst");
 
@@ -3578,6 +3882,27 @@
     $("contractsModalClose").addEventListener("click", closeContractsModal);
     $("contractsModal").addEventListener("click", (e) => {
       if (e.target === $("contractsModal")) closeContractsModal();
+    });
+
+    $("openImportBtn").addEventListener("click", openImportModal);
+    $("openImportFooterBtn").addEventListener("click", openImportModal);
+    $("importModalClose").addEventListener("click", closeImportModal);
+    $("importModal").addEventListener("click", (e) => {
+      if (e.target === $("importModal")) closeImportModal();
+    });
+    $("importLookupBtn").addEventListener("click", lookupImportToken);
+    $("importAddr").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") lookupImportToken();
+    });
+    $("importConfirmBtn").addEventListener("click", confirmImportToken);
+
+    $("feeOnTransfer").addEventListener("change", () => {
+      const useFot = $("feeOnTransfer").checked;
+      $("amountOut").disabled = useFot;
+      if (useFot) {
+        state.swapMode = "exactIn";
+        refreshQuote(true);
+      }
     });
 
     $("networkBadge").addEventListener("click", async () => {

@@ -500,7 +500,10 @@
         </div>
 
         <div class="field">
-          <label for="slippageCustom" id="lblSlippage">Slippage:</label>
+          <div class="label-row">
+            <label for="slippageCustom" id="lblSlippage">Slippage:</label>
+            <button class="pill-btn icon-only" id="openImportBtn" type="button" style="padding: 3px 9px; font-size: 0.74rem;">+ Importar token</button>
+          </div>
           <div class="slip-row">
             <button class="slip-btn" data-bps="50" type="button">0,5%</button>
             <button class="slip-btn active" data-bps="100" type="button">1%</button>
@@ -511,9 +514,14 @@
           <div class="hint" id="slipWarn" hidden style="color:#ffe3a3; margin-top:6px;"></div>
         </div>
 
-        <label class="check-row">
+        <label class="check-row" style="margin-bottom: 8px;">
           <input type="checkbox" id="exactApprove" checked />
           <span id="lblExactApprove">Aprovar apenas o valor exato da operação (mais seguro)</span>
+        </label>
+
+        <label class="check-row">
+          <input type="checkbox" id="feeOnTransfer" />
+          <span id="lblFeeOnTransfer">Suporte a tokens com taxa na transferência (Fee-on-Transfer)</span>
         </label>
 
         <div class="quote" id="quoteBox">Informe um valor acima ou abaixo para ver a cotação ao vivo.</div>
@@ -671,6 +679,7 @@
       <span id="footerLine2">Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.</span>
       <div class="footer-btns">
         <button class="install-btn" id="openContractsBtn" type="button">🛡️ Contratos oficiais</button>
+        <button class="install-btn" id="openImportFooterBtn" type="button">➕ Importar token</button>
         <a class="install-btn" id="privacyLink" href="/privacidade.html" style="text-decoration:none;">📄 Privacidade</a>
         <button class="install-btn" id="installAppBtn" type="button" hidden>📲 Instalar SignoSwap como App</button>
       </div>
@@ -698,11 +707,29 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="importModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-head">
+        <h2 id="importModalTitle">➕ Importar Token ERC-20</h2>
+        <button class="modal-close" id="importModalClose" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="contracts-note" id="importWarnNote"></div>
+      <div class="row" style="margin-bottom: 10px;">
+        <input type="text" id="importAddr" placeholder="0x... endereço do contrato na Polygon" />
+        <button class="mini" id="importLookupBtn" type="button">Buscar</button>
+      </div>
+      <div class="pool-box" id="importPreview" hidden></div>
+      <button class="btn" id="importConfirmBtn" type="button" hidden style="margin-bottom: 12px;">Importar token</button>
+      <div class="section-head" id="customTokensHead" hidden>Tokens importados</div>
+      <div class="contracts-list" id="customTokensList" style="max-height: 200px;"></div>
+    </div>
+  </div>
+
   <script
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="config.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
