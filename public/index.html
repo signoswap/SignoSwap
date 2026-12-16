@@ -125,6 +125,19 @@
   }
   input::placeholder { color: rgba(235, 220, 250, 0.58); }
   select option { color: #111; }
+  .liq-pair-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 13px;
+  }
+  .liq-pair-grid .field { margin-bottom: 0; }
+  .liq-pair-grid select { font-size: 0.9rem; padding: 10px 10px; }
+  @media (max-width: 440px) {
+    .liq-pair-grid { grid-template-columns: 1fr; }
+  }
+  .hub-tag {
+    font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    background: rgba(120,255,180,0.16); color: #b8ffd9; border: 1px solid rgba(120,255,180,0.4);
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
   .field { margin-bottom: 13px; }
   .swap-box {
     background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
@@ -524,36 +537,42 @@
           <button class="subtab" data-liqtab="remove" id="subRemove" type="button">Remover</button>
         </div>
 
-        <div class="field">
-          <label for="liqToken" id="lblLiqToken">Token (par com POL):</label>
-          <select id="liqToken"></select>
+        <div class="liq-pair-grid">
+          <div class="field">
+            <label for="liqTokenA" id="lblLiqTokenA">Token A:</label>
+            <select id="liqTokenA"></select>
+          </div>
+          <div class="field">
+            <label for="liqTokenB" id="lblLiqTokenB">Token B:</label>
+            <select id="liqTokenB"></select>
+          </div>
         </div>
 
         <div class="pool-box" id="poolInfo">Carregando informações da pool…</div>
 
         <div id="liq-add">
           <div class="field">
-            <label for="liqTokenAmount" id="lblLiqTokAmt">Quantidade de tokens:</label>
+            <label for="liqAmountA" id="lblLiqAmtA">Quantidade de Token A:</label>
             <div class="row">
-              <input type="number" id="liqTokenAmount" placeholder="ex.: 10000" min="0" step="any" />
-              <button class="mini" id="liqTokMaxBtn" type="button">MAX</button>
+              <input type="number" id="liqAmountA" placeholder="ex.: 1000" min="0" step="any" />
+              <button class="mini" id="liqAMaxBtn" type="button">MAX</button>
             </div>
-            <div class="meta"><span id="liqTokBal">Saldo: —</span></div>
+            <div class="meta"><span id="liqBalA">Saldo: —</span></div>
           </div>
 
           <div class="field">
-            <label for="liqPolAmount" id="lblLiqPolAmt">Quantidade de POL:</label>
+            <label for="liqAmountB" id="lblLiqAmtB">Quantidade de Token B:</label>
             <div class="row">
-              <input type="number" id="liqPolAmount" placeholder="ex.: 10" min="0" step="any" />
-              <button class="mini" id="liqPolMaxBtn" type="button">MAX</button>
+              <input type="number" id="liqAmountB" placeholder="ex.: 10" min="0" step="any" />
+              <button class="mini" id="liqBMaxBtn" type="button">MAX</button>
             </div>
-            <div class="meta"><span id="liqBal">Saldo: —</span></div>
+            <div class="meta"><span id="liqBalB">Saldo: —</span></div>
           </div>
 
           <div class="hint" id="liqPriceHint">O primeiro depósito define o preço inicial do par.</div>
 
           <button class="btn" id="addLiqBtn" type="button" style="margin-top: 14px;">Adicionar liquidez</button>
-          <div class="hint" id="liqAddHint">Cria (ou reforça) o par SIGNO/POL. Sem liquidez, não há como trocar aquele token.</div>
+          <div class="hint" id="liqAddHint">Cria (ou reforça) o par selecionado (POL ou ERC-20/ERC-20). Dica: crie pools hub (USDC/POL, USDT/POL, WETH/POL, WBTC/POL) para conectar todos os signos via multi-hop!</div>
         </div>
 
         <div id="liq-remove" hidden>
@@ -682,7 +701,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="config.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

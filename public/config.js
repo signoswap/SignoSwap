@@ -20,6 +20,10 @@ window.SIGNOSWAP_CONFIG = {
       factory: "", // ex.: 0x...
       tokenFactory: "", // ex.: 0x...
       tokens: {
+        usdc: "",
+        usdt: "",
+        weth: "",
+        wbtc: "",
         aries: "",
         touro: "",
         gemeos: "",
@@ -49,6 +53,10 @@ window.SIGNOSWAP_CONFIG = {
       factory: "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
       tokenFactory: "",
       tokens: {
+        usdc: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+        usdt: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+        weth: "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
+        wbtc: "0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6",
         aries: "0x55129255949DCad1672A02DD3Ed47a3576f77AA4",
         touro: "0x1148571D4d9558112FF8C5f34C0e619c25D8C6C3",
         gemeos: "0x182444254F64a566ebb906B349AF5a348023504f",
@@ -66,19 +74,26 @@ window.SIGNOSWAP_CONFIG = {
     }
   },
 
+  majors: [
+    { key: "usdc", nome: "USD Coin", emoji: "💵", symbol: "USDC", decimals: 6, stable: true, desc: "USDC é o dólar digital oficial da Circle na rede Polygon (paridade 1:1 com USD)." },
+    { key: "usdt", nome: "Tether USD", emoji: "💲", symbol: "USDT", decimals: 6, stable: true, desc: "USDT é a stablecoin em dólar oficial da Tether na rede Polygon (paridade 1:1 com USD)." },
+    { key: "weth", nome: "Ethereum", emoji: "⟠", symbol: "WETH", decimals: 18, desc: "WETH é o Ether (Ethereum) oficial na rede Polygon." },
+    { key: "wbtc", nome: "Bitcoin", emoji: "₿", symbol: "WBTC", decimals: 8, desc: "WBTC é o Bitcoin oficial (Wrapped BTC) na rede Polygon." }
+  ],
+
   signos: [
-    { key: "aries", nome: "Áries", emoji: "♈", symbol: "ARIES", desc: "Áries é corajoso, enérgico e impulsivo, um verdadeiro líder que não teme desafios." },
-    { key: "touro", nome: "Touro", emoji: "♉", symbol: "TAURUS", desc: "Touro é persistente, determinado e leal, buscando segurança e estabilidade." },
-    { key: "gemeos", nome: "Gêmeos", emoji: "♊", symbol: "GEMINI", desc: "Gêmeos é comunicativo, curioso e adaptável, com uma mente inquieta." },
-    { key: "cancer", nome: "Câncer", emoji: "♋", symbol: "CANCER", desc: "Câncer é sensível, protetor e emocional, valorizando a família e o lar." },
-    { key: "leao", nome: "Leão", emoji: "♌", symbol: "LEO", desc: "Leão é confiante, criativo e carismático, nascido para brilhar no centro das atenções." },
-    { key: "virgem", nome: "Virgem", emoji: "♍", symbol: "VIRGO", desc: "Virgem é detalhista, analítico e prático, sempre buscando a perfeição." },
-    { key: "libra", nome: "Libra", emoji: "♎", symbol: "LIBRA", desc: "Libra é diplomático, equilibrado e sociável, apaixonado pela harmonia." },
-    { key: "escorpiao", nome: "Escorpião", emoji: "♏", symbol: "SCORPIO", desc: "Escorpião é intenso, misterioso e determinado, com uma força interior poderosa." },
-    { key: "sagitario", nome: "Sagitário", emoji: "♐", symbol: "SAGI", desc: "Sagitário é aventureiro, otimista e filosófico, sempre em busca de liberdade." },
-    { key: "capricornio", nome: "Capricórnio", emoji: "♑", symbol: "CAPRI", desc: "Capricórnio é disciplinado, responsável e ambicioso, focado no sucesso." },
-    { key: "aquario", nome: "Aquário", emoji: "♒", symbol: "AQUA", desc: "Aquário é inovador, independente e humanitário, um visionário do futuro." },
-    { key: "peixes", nome: "Peixes", emoji: "♓", symbol: "PISCES", desc: "Peixes é sensível, compassivo e imaginativo, conectado com o mundo dos sonhos." },
-    { key: "sing", nome: "SignoSwap", emoji: "✦", symbol: "SING", desc: "SING é o token nativo da SignoSwap — o combustível desta DEX na Polygon." }
+    { key: "aries", nome: "Áries", emoji: "♈", symbol: "ARIES", decimals: 18, desc: "Áries é corajoso, enérgico e impulsivo, um verdadeiro líder que não teme desafios." },
+    { key: "touro", nome: "Touro", emoji: "♉", symbol: "TAURUS", decimals: 18, desc: "Touro é persistente, determinado e leal, buscando segurança e estabilidade." },
+    { key: "gemeos", nome: "Gêmeos", emoji: "♊", symbol: "GEMINI", decimals: 18, desc: "Gêmeos é comunicativo, curioso e adaptável, com uma mente inquieta." },
+    { key: "cancer", nome: "Câncer", emoji: "♋", symbol: "CANCER", decimals: 18, desc: "Câncer é sensível, protetor e emocional, valorizando a família e o lar." },
+    { key: "leao", nome: "Leão", emoji: "♌", symbol: "LEO", decimals: 18, desc: "Leão é confiante, criativo e carismático, nascido para brilhar no centro das atenções." },
+    { key: "virgem", nome: "Virgem", emoji: "♍", symbol: "VIRGO", decimals: 18, desc: "Virgem é detalhista, analítico e prático, sempre buscando a perfeição." },
+    { key: "libra", nome: "Libra", emoji: "♎", symbol: "LIBRA", decimals: 18, desc: "Libra é diplomático, equilibrado e sociável, apaixonado pela harmonia." },
+    { key: "escorpiao", nome: "Escorpião", emoji: "♏", symbol: "SCORPIO", decimals: 18, desc: "Escorpião é intenso, misterioso e determinado, com uma força interior poderosa." },
+    { key: "sagitario", nome: "Sagitário", emoji: "♐", symbol: "SAGI", decimals: 18, desc: "Sagitário é aventureiro, otimista e filosófico, sempre em busca de liberdade." },
+    { key: "capricornio", nome: "Capricórnio", emoji: "♑", symbol: "CAPRI", decimals: 18, desc: "Capricórnio é disciplinado, responsável e ambicioso, focado no sucesso." },
+    { key: "aquario", nome: "Aquário", emoji: "♒", symbol: "AQUA", decimals: 18, desc: "Aquário é inovador, independente e humanitário, um visionário do futuro." },
+    { key: "peixes", nome: "Peixes", emoji: "♓", symbol: "PISCES", decimals: 18, desc: "Peixes é sensível, compassivo e imaginativo, conectado com o mundo dos sonhos." },
+    { key: "sing", nome: "SignoSwap", emoji: "✦", symbol: "SING", decimals: 18, desc: "SING é o token nativo da SignoSwap — o combustível desta DEX na Polygon." }
   ]
 };

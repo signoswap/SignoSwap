@@ -39,7 +39,9 @@
     "function swapTokensForExactETH(uint256 amountOut, uint256 amountInMax, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
     "function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
     "function swapTokensForExactTokens(uint256 amountOut, uint256 amountInMax, address[] path, address to, uint256 deadline) returns (uint256[] amounts)",
+    "function addLiquidity(address tokenA, address tokenB, uint256 amountADesired, uint256 amountBDesired, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) returns (uint256 amountA, uint256 amountB, uint256 liquidity)",
     "function addLiquidityETH(address token, uint256 amountTokenDesired, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) payable returns (uint256 amountToken, uint256 amountETH, uint256 liquidity)",
+    "function removeLiquidity(address tokenA, address tokenB, uint256 liquidity, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) returns (uint256 amountA, uint256 amountB)",
     "function removeLiquidityETH(address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) returns (uint256 amountToken, uint256 amountETH)"
   ];
 
@@ -63,6 +65,10 @@
   const LANG_KEY = "signoswap_lang_v1";
 
   const SIGNOS_EN = {
+    usdc: { nome: "USD Coin", desc: "USDC is Circle's official native digital dollar on Polygon (1:1 USD backed)." },
+    usdt: { nome: "Tether USD", desc: "USDT is Tether's official USD stablecoin on Polygon (1:1 USD backed)." },
+    weth: { nome: "Ethereum", desc: "WETH is official Wrapped Ether (Ethereum) on the Polygon network." },
+    wbtc: { nome: "Bitcoin", desc: "WBTC is official Wrapped Bitcoin on the Polygon network." },
     aries: { nome: "Aries", desc: "Aries is bold, energetic, and fearless — a natural pioneer ready for every challenge." },
     touro: { nome: "Taurus", desc: "Taurus is steady, loyal, and determined, valuing security and lasting foundations." },
     gemeos: { nome: "Gemini", desc: "Gemini is curious, expressive, and agile, always adapting with a sharp mind." },
@@ -112,7 +118,22 @@
       modeEst: "≈ estimado",
       hops: "{n} saltos",
       directPair: " (par direto)",
-      viaPol: " (rota via POL)",
+      viaToken: " (rota via {sym})",
+      grpMajors: "Moedas Principais",
+      grpSignos: "Tokens dos Signos",
+      contractsMajorsHead: "Moedas Principais ({n})",
+      qtyOf: "Quantidade de {sym}:",
+      lblLiqTokenA: "Token A:",
+      lblLiqTokenB: "Token B:",
+      liqAddHint: "Cria (ou reforça) qualquer par (com POL ou ERC-20/ERC-20). Dica: semeie pools hub (USDC/POL, USDT/POL, WETH/POL, WBTC/POL) para conectar todos os signos via multi-hop!",
+      poolLoadingPair: "Carregando reservas de {a}/{b}…",
+      poolNoLiqPair: "Par {a}/{b} ainda sem liquidez.\nO primeiro depósito definirá o preço inicial.",
+      poolAutoPropPair: "Proporção calculada automaticamente pelas reservas atuais da pool {a}/{b}.",
+      poolInitPricePair: "Preço inicial: 1 {b} = {price} {a}",
+      poolCurPricePair: "Preço atual: 1 {b} = {price} {a}",
+      poolMyPosPair: "Sua posição: {pct}% (≈ {amtA} {a} + {amtB} {b})",
+      remEstPair: "Você receberá ≈ {amtA} {a} + {amtB} {b}{usd}",
+      remMinPair: "Mínimo ({slip}% slippage): {amtA} {a} + {amtB} {b}",
       minRecv: "mínimo {val} ({slip}% slippage)",
       maxSent: "máx. enviado {val} ({slip}% slippage)",
       costApprox: "Custo ≈ {val} {sym}{usd}{via}",
@@ -126,7 +147,6 @@
       lblLiqTokAmt: "Quantidade de tokens:",
       lblLiqPolAmt: "Quantidade de POL:",
       btnAddLiq: "Adicionar liquidez",
-      liqAddHint: "Cria (ou reforça) o par SIGNO/POL. Sem liquidez, não há como trocar aquele token.",
       lblRemovePct: "Porcentagem a remover:",
       btnRemoveLiq: "Remover liquidez",
       liqRemoveHint: "Queima seus LP tokens e devolve os tokens + POL direto para sua carteira.",
@@ -234,7 +254,22 @@
       modeEst: "≈ estimated",
       hops: "{n} hops",
       directPair: " (direct pair)",
-      viaPol: " (via POL)",
+      viaToken: " (via {sym})",
+      grpMajors: "Major Coins",
+      grpSignos: "Zodiac Tokens",
+      contractsMajorsHead: "Major Coins ({n})",
+      qtyOf: "{sym} amount:",
+      lblLiqTokenA: "Token A:",
+      lblLiqTokenB: "Token B:",
+      liqAddHint: "Creates (or adds to) any pair (POL or ERC-20/ERC-20). Tip: seed hub pools (USDC/POL, USDT/POL, WETH/POL, WBTC/POL) to connect all zodiac tokens via multi-hop!",
+      poolLoadingPair: "Loading {a}/{b} reserves…",
+      poolNoLiqPair: "{a}/{b} pair has no liquidity yet.\nThe first deposit sets the initial price.",
+      poolAutoPropPair: "Ratio calculated automatically from current {a}/{b} pool reserves.",
+      poolInitPricePair: "Initial price: 1 {b} = {price} {a}",
+      poolCurPricePair: "Current price: 1 {b} = {price} {a}",
+      poolMyPosPair: "Your position: {pct}% (≈ {amtA} {a} + {amtB} {b})",
+      remEstPair: "You will receive ≈ {amtA} {a} + {amtB} {b}{usd}",
+      remMinPair: "Minimum ({slip}% slippage): {amtA} {a} + {amtB} {b}",
       minRecv: "min. received {val} ({slip}% slippage)",
       maxSent: "max. sent {val} ({slip}% slippage)",
       costApprox: "Cost ≈ {val} {sym}{usd}{via}",
@@ -248,7 +283,6 @@
       lblLiqTokAmt: "Token amount:",
       lblLiqPolAmt: "POL amount:",
       btnAddLiq: "Add liquidity",
-      liqAddHint: "Creates (or adds to) the SIGN/POL pair. Without liquidity, swaps are unavailable.",
       lblRemovePct: "Percentage to remove:",
       btnRemoveLiq: "Remove liquidity",
       liqRemoveHint: "Burns your LP tokens and returns tokens + POL directly to your wallet.",
@@ -360,6 +394,8 @@
     activeActTab: "local",
     prevFrom: "pol",
     prevTo: CFG.signos[0].key,
+    prevLiqA: CFG.signos[0].key,
+    prevLiqB: "pol",
     swapMode: "exactIn",
     slippageBps: 100n,
     fromBalance: null,
@@ -472,36 +508,72 @@
   }
 
   function signoByKey(key) {
-    return CFG.signos.find((s) => s.key === key);
+    return (CFG.majors || []).find((m) => m.key === key) || CFG.signos.find((s) => s.key === key);
   }
 
-  function configuredSignoTokens() {
+  function configuredMajorTokens() {
     const list = [];
-    for (const s of CFG.signos) {
-      if (NET.tokens[s.key]) {
+    for (const m of (CFG.majors || [])) {
+      if (NET.tokens[m.key]) {
+        const addr = NET.tokens[m.key];
+        if (m.decimals !== undefined) decimalsCache.set(addr.toLowerCase(), m.decimals);
         list.push({
-          key: s.key,
-          nome: getSignoName(s),
-          symbol: s.symbol,
-          emoji: s.emoji,
-          desc: getSignoDesc(s),
-          address: NET.tokens[s.key]
+          key: m.key,
+          nome: getSignoName(m),
+          symbol: m.symbol,
+          emoji: m.emoji,
+          desc: getSignoDesc(m),
+          decimals: m.decimals || 18,
+          major: true,
+          stable: Boolean(m.stable),
+          address: addr
         });
       }
     }
     return list;
   }
 
+  function configuredSignoTokens() {
+    const list = [];
+    for (const s of CFG.signos) {
+      if (NET.tokens[s.key]) {
+        const addr = NET.tokens[s.key];
+        if (s.decimals !== undefined) decimalsCache.set(addr.toLowerCase(), s.decimals);
+        list.push({
+          key: s.key,
+          nome: getSignoName(s),
+          symbol: s.symbol,
+          emoji: s.emoji,
+          desc: getSignoDesc(s),
+          decimals: s.decimals || 18,
+          major: false,
+          stable: false,
+          address: addr
+        });
+      }
+    }
+    return list;
+  }
+
+  function configuredErc20Tokens() {
+    return [...configuredMajorTokens(), ...configuredSignoTokens()];
+  }
+
   function configuredTokens() {
-    return [NATIVE, ...configuredSignoTokens()];
+    return [NATIVE, ...configuredErc20Tokens()];
   }
 
   function tokenByKey(key) {
-    return configuredTokens().find((t) => t.key === key);
+    return configuredTokens().find((tk) => tk.key === key);
+  }
+
+  function tokenAddress(tok) {
+    if (!tok) return null;
+    return tok.native ? NET.wmatic : tok.address;
   }
 
   function swapReady() {
-    return Boolean(NET.router) && configuredSignoTokens().length > 0;
+    return Boolean(NET.router) && configuredErc20Tokens().length > 0;
   }
 
   function setStatus(msg, kind, link, linkText) {
@@ -564,6 +636,10 @@
     if (!tok || tok.native) return 18;
     const key = tok.address.toLowerCase();
     if (decimalsCache.has(key)) return decimalsCache.get(key);
+    if (Number.isInteger(tok.decimals)) {
+      decimalsCache.set(key, tok.decimals);
+      return tok.decimals;
+    }
     const prov = getReadProvider();
     if (!prov) return 18;
     try {
@@ -608,14 +684,23 @@
     if (!Number.isFinite(qty) || qty <= 0) return null;
     if (tok.native) return qty;
     const p = state.poolsMap.get(tok.key);
-    if (!p || p.reserveToken <= 0n || p.reservePol <= 0n) return null;
-    const tokRes = Number(ethers.formatUnits(p.reserveToken, p.decimals));
-    const polRes = Number(ethers.formatUnits(p.reservePol, 18));
-    if (tokRes <= 0 || polRes <= 0) return null;
-    return qty * (polRes / tokRes);
+    if (p && p.reserveToken > 0n && p.reservePol > 0n) {
+      const tokRes = Number(ethers.formatUnits(p.reserveToken, p.decimals));
+      const polRes = Number(ethers.formatUnits(p.reservePol, 18));
+      if (tokRes > 0 && polRes > 0) return qty * (polRes / tokRes);
+    }
+    if (tok.stable && state.polUsd !== null && state.polUsd > 0) {
+      return qty / state.polUsd;
+    }
+    return null;
   }
 
   function estimateTokenUsd(tok, amountBigInt, decimals = 18) {
+    if (!tok || !amountBigInt || amountBigInt <= 0n) return null;
+    if (tok.stable) {
+      const qty = Number(ethers.formatUnits(amountBigInt, decimals));
+      return Number.isFinite(qty) && qty > 0 ? qty : null;
+    }
     if (state.polUsd === null) return null;
     const polVal = estimateTokenPolValue(tok, amountBigInt, decimals);
     return polVal !== null ? polVal * state.polUsd : null;
@@ -646,7 +731,7 @@
     if (NET.wmatic && lower === NET.wmatic.toLowerCase()) {
       return { emoji: NATIVE.emoji, symbol: NATIVE.symbol };
     }
-    const found = configuredSignoTokens().find((tk) => tk.address.toLowerCase() === lower);
+    const found = configuredErc20Tokens().find((tk) => tk.address.toLowerCase() === lower);
     return found ? { emoji: found.emoji, symbol: found.symbol } : { emoji: "•", symbol: shortAddr(addr) };
   }
 
@@ -1105,45 +1190,73 @@
     }
   }
 
-  async function resolvePath(fromTok, toTok) {
-    const w = NET.wmatic;
-    if (fromTok.native) return { path: [w, toTok.address], direct: true };
-    if (toTok.native) return { path: [fromTok.address, w], direct: true };
-    const directInfo = await getPairReserves(fromTok.address, toTok.address, false);
-    if (directInfo && directInfo.reserveA > 0n && directInfo.reserveB > 0n) {
-      return { path: [fromTok.address, toTok.address], direct: true };
+  function candidatePaths(fromTok, toTok) {
+    const a = tokenAddress(fromTok);
+    const b = tokenAddress(toTok);
+    if (!a || !b || a.toLowerCase() === b.toLowerCase()) return [];
+
+    const paths = [[a, b]];
+    const hubs = [NET.wmatic, NET.tokens.usdc, NET.tokens.usdt].filter(Boolean);
+    const seen = new Set([`${a.toLowerCase()}_${b.toLowerCase()}`]);
+
+    for (const h of hubs) {
+      const hl = h.toLowerCase();
+      if (hl === a.toLowerCase() || hl === b.toLowerCase()) continue;
+      const key = `${a.toLowerCase()}_${hl}_${b.toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      paths.push([a, h, b]);
     }
-    return { path: [fromTok.address, w, toTok.address], direct: false };
+    return paths;
   }
 
   async function getQuoteDetails(fromTok, toTok, amount, mode = "exactIn") {
     const prov = getReadProvider();
     if (!swapReady() || !prov) return null;
     try {
-      const { path, direct } = await resolvePath(fromTok, toTok);
+      const candidates = candidatePaths(fromTok, toTok);
+      if (!candidates.length) return null;
       const router = new ethers.Contract(NET.router, ROUTER_ABI, prov);
-      const hopPromises = [];
-      for (let i = 0; i < path.length - 1; i++) {
-        hopPromises.push(getPairReserves(path[i], path[i + 1], false));
+
+      const settled = await Promise.allSettled(candidates.map(async (path) => {
+        const amounts = mode === "exactOut"
+          ? await router.getAmountsIn(amount, path)
+          : await router.getAmountsOut(amount, path);
+        return { path, amountIn: amounts[0], amountOut: amounts[amounts.length - 1] };
+      }));
+
+      let best = null;
+      for (const r of settled) {
+        if (r.status !== "fulfilled") continue;
+        const v = r.value;
+        if (!v || v.amountIn <= 0n || v.amountOut <= 0n) continue;
+        if (!best) {
+          best = v;
+        } else if (mode === "exactOut" ? v.amountIn < best.amountIn : v.amountOut > best.amountOut) {
+          best = v;
+        }
       }
-      const quotePromise = mode === "exactOut"
-        ? router.getAmountsIn(amount, path)
-        : router.getAmountsOut(amount, path);
-      const [amounts, ...hops] = await Promise.all([quotePromise, ...hopPromises]);
-      const amountIn = amounts[0];
-      const amountOut = amounts[amounts.length - 1];
+      if (!best) return null;
+
+      const hopPromises = [];
+      for (let i = 0; i < best.path.length - 1; i++) {
+        hopPromises.push(getPairReserves(best.path[i], best.path[i + 1], false));
+      }
+      const hops = await Promise.all(hopPromises);
 
       let priceImpactPct = null;
       if (hops.every((h) => h && h.reserveA > 0n && h.reserveB > 0n)) {
-        let expectedAfterFee = Number(amountIn);
+        let expectedAfterFee = Number(best.amountIn);
         for (const h of hops) {
           expectedAfterFee = expectedAfterFee * 0.997 * (Number(h.reserveB) / Number(h.reserveA));
         }
         if (expectedAfterFee > 0) {
-          priceImpactPct = Math.max(0, (1 - Number(amountOut) / expectedAfterFee) * 100);
+          priceImpactPct = Math.max(0, (1 - Number(best.amountOut) / expectedAfterFee) * 100);
         }
       }
-      return { amountIn, amountOut, path, direct, priceImpactPct, mode };
+      const direct = best.path.length === 2;
+      const viaSymbol = direct ? "" : tokenMetaByAddress(best.path[1]).symbol;
+      return { amountIn: best.amountIn, amountOut: best.amountOut, path: best.path, direct, viaSymbol, priceImpactPct, mode };
     } catch (_) {
       return null;
     }
@@ -1152,6 +1265,8 @@
   async function refreshBalances() {
     const fromTok = tokenByKey($("fromToken").value);
     const toTok = tokenByKey($("toToken").value);
+    const liqA = tokenByKey($("liqTokenA").value);
+    const liqB = tokenByKey($("liqTokenB").value);
     const balLbl = t("balance");
 
     if (!state.account || !state.chainOk) {
@@ -1160,22 +1275,23 @@
       state.nativeBalance = null;
       $("balFrom").textContent = `${balLbl}: —`;
       $("balTo").textContent = `${balLbl}: —`;
-      $("liqTokBal").textContent = `${balLbl}: —`;
-      $("liqBal").textContent = `${balLbl}: —`;
+      $("liqBalA").textContent = `${balLbl}: —`;
+      $("liqBalB").textContent = `${balLbl}: —`;
       updateSwapButtonState();
       renderPortfolio();
       return;
     }
 
-    const liqTok = tokenByKey($("liqToken").value);
-    const [fromDec, toDec, liqDec, fromBal, toBal, polBal, liqTokBal] = await Promise.all([
+    const [fromDec, toDec, decA, decB, fromBal, toBal, polBal, balA, balB] = await Promise.all([
       fromTok ? getDecimals(fromTok) : 18,
       toTok ? getDecimals(toTok) : 18,
-      liqTok ? getDecimals(liqTok) : 18,
+      liqA ? getDecimals(liqA) : 18,
+      liqB ? getDecimals(liqB) : 18,
       fromTok ? balanceOf(fromTok) : null,
       toTok ? balanceOf(toTok) : null,
       balanceOf(NATIVE),
-      liqTok ? balanceOf(liqTok) : null
+      liqA ? balanceOf(liqA) : null,
+      liqB ? balanceOf(liqB) : null
     ]);
 
     state.fromBalance = fromBal;
@@ -1184,9 +1300,8 @@
 
     $("balFrom").textContent = fromBal !== null ? `${balLbl}: ${fmt(fromBal, 4, fromDec)}` : `${balLbl}: —`;
     $("balTo").textContent = toBal !== null ? `${balLbl}: ${fmt(toBal, 4, toDec)}` : `${balLbl}: —`;
-    $("liqBal").textContent = polBal !== null ? `${balLbl}: ${fmt(polBal, 4, 18)} POL` : `${balLbl}: —`;
-    $("liqTokBal").textContent =
-      liqTok && liqTokBal !== null ? `${balLbl}: ${fmt(liqTokBal, 4, liqDec)} ${liqTok.symbol}` : `${balLbl}: —`;
+    $("liqBalA").textContent = liqA && balA !== null ? `${balLbl}: ${fmt(balA, 4, decA)} ${liqA.symbol}` : `${balLbl}: —`;
+    $("liqBalB").textContent = liqB && balB !== null ? `${balLbl}: ${fmt(balB, 4, decB)} ${liqB.symbol}` : `${balLbl}: —`;
 
     updateSwapButtonState();
     renderPortfolio();
@@ -1345,11 +1460,9 @@
     const outNum = Number(ethers.formatUnits(quote.amountOut, toDec));
     const rate = inNum > 0 ? outNum / inNum : 0;
 
-    const via = fromTok.native || toTok.native
-      ? ""
-      : quote.direct
-        ? t("directPair")
-        : t("viaPol");
+    const via = quote.direct
+      ? (fromTok.native || toTok.native ? "" : t("directPair"))
+      : t("viaToken", { sym: quote.viaSymbol || "POL" });
 
     let line1, line2;
     if (mode === "exactOut") {
@@ -1526,30 +1639,53 @@
     }
   }
 
-  // ---------- Liquidez (Reservas, Adicionar e Remover) ----------
+  // ---------- Liquidez Flexível A/B (POL ou ERC-20/ERC-20) ----------
+
+  function updateLiqLabels() {
+    const tokA = tokenByKey($("liqTokenA").value);
+    const tokB = tokenByKey($("liqTokenB").value);
+    $("lblLiqAmtA").textContent = tokA ? t("qtyOf", { sym: tokA.symbol }) : "Token A:";
+    $("lblLiqAmtB").textContent = tokB ? t("qtyOf", { sym: tokB.symbol }) : "Token B:";
+  }
+
+  function setLiqPair(keyA, keyB, subtab) {
+    if (keyA && keyB && keyA === keyB) keyB = keyA === "pol" ? CFG.signos[0].key : "pol";
+    $("liqTokenA").value = keyA;
+    $("liqTokenB").value = keyB;
+    state.prevLiqA = $("liqTokenA").value;
+    state.prevLiqB = $("liqTokenB").value;
+    $("liqAmountA").value = "";
+    $("liqAmountB").value = "";
+    updateLiqLabels();
+    if (subtab) switchLiqSubtab(subtab);
+    switchTab("liq");
+  }
 
   async function refreshPoolInfo() {
     const seq = ++state.poolSeq;
     const box = $("poolInfo");
-    const key = $("liqToken").value;
-    const signo = signoByKey(key);
-    const addr = NET.tokens[key];
+    const tokA = tokenByKey($("liqTokenA").value);
+    const tokB = tokenByKey($("liqTokenB").value);
+    const addrA = tokenAddress(tokA);
+    const addrB = tokenAddress(tokB);
 
+    updateLiqLabels();
     box.classList.remove("warn");
     state.pool = null;
 
-    if (!signo || !addr || !NET.factory) {
+    if (!tokA || !tokB || tokA.key === tokB.key || !addrA || !addrB || !NET.factory) {
       box.textContent = t("btnNoCfg");
       box.classList.add("warn");
       updateRemovePreview();
       return;
     }
 
-    box.textContent = t("poolLoading", { sym: signo.symbol });
+    box.textContent = t("poolLoadingPair", { a: tokA.symbol, b: tokB.symbol });
 
-    const [decimals, info] = await Promise.all([
-      getDecimals({ address: addr }),
-      getPairReserves(addr, NET.wmatic, true),
+    const [decA, decB, info] = await Promise.all([
+      getDecimals(tokA),
+      getDecimals(tokB),
+      getPairReserves(addrA, addrB, true),
       fetchPolUsd(false)
     ]);
     if (seq !== state.poolSeq) return;
@@ -1562,38 +1698,47 @@
     }
 
     state.pool = {
-      key,
-      signo,
-      tokenAddr: addr,
-      decimals,
+      tokA,
+      tokB,
+      addrA,
+      addrB,
+      decA,
+      decB,
       pairAddr: info.pairAddr,
-      reserveToken: info.reserveA,
-      reservePol: info.reserveB,
+      reserveA: info.reserveA,
+      reserveB: info.reserveB,
       totalSupply: info.totalSupply,
       lpBalance: info.lpBalance
     };
 
     if (info.reserveA > 0n && info.reserveB > 0n) {
-      const tokNum = Number(ethers.formatUnits(info.reserveA, decimals));
-      const polNum = Number(ethers.formatUnits(info.reserveB, 18));
-      const price = polNum > 0 ? tokNum / polNum : 0;
-      const tvlUsd = state.polUsd !== null ? ` (${fmtUsd(polNum * 2 * state.polUsd)})` : "";
+      const numA = Number(ethers.formatUnits(info.reserveA, decA));
+      const numB = Number(ethers.formatUnits(info.reserveB, decB));
+      const priceAperB = numB > 0 ? numA / numB : 0;
+
+      const usdA = estimateTokenUsd(tokA, info.reserveA, decA);
+      const usdB = estimateTokenUsd(tokB, info.reserveB, decB);
+      let tvlUsd = "";
+      if (usdA !== null && usdB !== null) tvlUsd = ` · TVL ≈ ${fmtUsd(usdA + usdB)}`;
+      else if (usdB !== null) tvlUsd = ` · TVL ≈ ${fmtUsd(usdB * 2)}`;
+      else if (usdA !== null) tvlUsd = ` · TVL ≈ ${fmtUsd(usdA * 2)}`;
 
       const lines = [
-        `Pool ${signo.symbol}/POL: ${fmt(info.reserveA, 2, decimals)} ${signo.symbol} + ${fmt(info.reserveB, 4, 18)} POL · TVL ${fmtNum(polNum * 2, 2)} POL${tvlUsd}`,
-        t("poolCurPrice", { price: fmtNum(price, 4), sym: signo.symbol })
+        `Pool ${tokA.symbol}/${tokB.symbol}: ${fmt(info.reserveA, 4, decA)} ${tokA.symbol} + ${fmt(info.reserveB, 4, decB)} ${tokB.symbol}${tvlUsd}`,
+        t("poolCurPricePair", { price: fmtNum(priceAperB, 4), a: tokA.symbol, b: tokB.symbol })
       ];
 
       if (state.account && state.chainOk) {
         if (info.lpBalance > 0n && info.totalSupply > 0n) {
           const sharePct = (Number(info.lpBalance) / Number(info.totalSupply)) * 100;
-          const myTok = (info.lpBalance * info.reserveA) / info.totalSupply;
-          const myPol = (info.lpBalance * info.reserveB) / info.totalSupply;
-          lines.push(t("poolMyPos", {
+          const myA = (info.lpBalance * info.reserveA) / info.totalSupply;
+          const myB = (info.lpBalance * info.reserveB) / info.totalSupply;
+          lines.push(t("poolMyPosPair", {
             pct: fmtNum(sharePct, 2),
-            tok: fmt(myTok, 2, decimals),
-            sym: signo.symbol,
-            pol: fmt(myPol, 4, 18)
+            amtA: fmt(myA, 4, decA),
+            a: tokA.symbol,
+            amtB: fmt(myB, 4, decB),
+            b: tokB.symbol
           }));
         } else {
           lines.push(t("poolNoLp"));
@@ -1601,7 +1746,7 @@
       }
       box.textContent = lines.join("\n");
     } else {
-      box.textContent = t("poolNoLiq", { sym: signo.symbol });
+      box.textContent = t("poolNoLiqPair", { a: tokA.symbol, b: tokB.symbol });
       box.classList.add("warn");
     }
 
@@ -1610,20 +1755,20 @@
   }
 
   function hasActiveReserves() {
-    return Boolean(state.pool && state.pool.reserveToken > 0n && state.pool.reservePol > 0n);
+    return Boolean(state.pool && state.pool.reserveA > 0n && state.pool.reserveB > 0n);
   }
 
-  function syncLiqFromToken() {
+  function syncLiqFromA() {
     if (hasActiveReserves()) {
-      const raw = $("liqTokenAmount").value;
+      const raw = $("liqAmountA").value;
       if (!String(raw).trim()) {
-        $("liqPolAmount").value = "";
+        $("liqAmountB").value = "";
       } else {
         try {
-          const tokAmt = parseAmount(raw, state.pool.decimals);
-          if (tokAmt > 0n) {
-            const polAmt = (tokAmt * state.pool.reservePol) / state.pool.reserveToken;
-            $("liqPolAmount").value = formatInputAmount(polAmt, 18, 6);
+          const amtA = parseAmount(raw, state.pool.decA);
+          if (amtA > 0n) {
+            const amtB = (amtA * state.pool.reserveB) / state.pool.reserveA;
+            $("liqAmountB").value = formatInputAmount(amtB, state.pool.decB, Math.min(6, state.pool.decB));
           }
         } catch (_) {
           // ignore
@@ -1633,17 +1778,17 @@
     updateLiqPrice();
   }
 
-  function syncLiqFromPol() {
+  function syncLiqFromB() {
     if (hasActiveReserves()) {
-      const raw = $("liqPolAmount").value;
+      const raw = $("liqAmountB").value;
       if (!String(raw).trim()) {
-        $("liqTokenAmount").value = "";
+        $("liqAmountA").value = "";
       } else {
         try {
-          const polAmt = parseAmount(raw, 18);
-          if (polAmt > 0n) {
-            const tokAmt = (polAmt * state.pool.reserveToken) / state.pool.reservePol;
-            $("liqTokenAmount").value = formatInputAmount(tokAmt, state.pool.decimals, 6);
+          const amtB = parseAmount(raw, state.pool.decB);
+          if (amtB > 0n) {
+            const amtA = (amtB * state.pool.reserveA) / state.pool.reserveB;
+            $("liqAmountA").value = formatInputAmount(amtA, state.pool.decA, Math.min(6, state.pool.decA));
           }
         } catch (_) {
           // ignore
@@ -1655,21 +1800,22 @@
 
   function updateLiqPrice() {
     const hint = $("liqPriceHint");
-    const signo = signoByKey($("liqToken").value);
-    if (!signo) {
+    const tokA = tokenByKey($("liqTokenA").value);
+    const tokB = tokenByKey($("liqTokenB").value);
+    if (!tokA || !tokB) {
       hint.textContent = "";
       return;
     }
 
     if (hasActiveReserves()) {
-      hint.textContent = t("poolAutoProp", { sym: signo.symbol });
+      hint.textContent = t("poolAutoPropPair", { a: tokA.symbol, b: tokB.symbol });
       return;
     }
 
-    const tokAmount = Number($("liqTokenAmount").value);
-    const polAmount = Number($("liqPolAmount").value);
-    if (tokAmount > 0 && polAmount > 0) {
-      hint.textContent = t("poolInitPrice", { price: fmtNum(tokAmount / polAmount, 4), sym: signo.symbol });
+    const amtA = Number($("liqAmountA").value);
+    const amtB = Number($("liqAmountB").value);
+    if (amtA > 0 && amtB > 0) {
+      hint.textContent = t("poolInitPricePair", { price: fmtNum(amtA / amtB, 4), a: tokA.symbol, b: tokB.symbol });
     } else {
       hint.textContent = t("poolFirstHint");
     }
@@ -1683,50 +1829,66 @@
     }
     if (!(await ensureNetwork())) return;
 
-    const key = $("liqToken").value;
-    const addr = NET.tokens[key];
-    const signo = signoByKey(key);
-    if (!NET.router || !addr || !signo) {
+    const tokA = tokenByKey($("liqTokenA").value);
+    const tokB = tokenByKey($("liqTokenB").value);
+    if (!NET.router || !tokA || !tokB || tokA.key === tokB.key) {
       setStatus(t("btnNoCfg"), "err");
       return;
     }
 
-    const decimals = await getDecimals({ address: addr });
-    let tokenAmount, polAmount;
+    const [decA, decB] = await Promise.all([getDecimals(tokA), getDecimals(tokB)]);
+    let amtA, amtB;
     try {
-      tokenAmount = parseAmount($("liqTokenAmount").value, decimals);
-      polAmount = parseAmount($("liqPolAmount").value, 18);
+      amtA = parseAmount($("liqAmountA").value, decA);
+      amtB = parseAmount($("liqAmountB").value, decB);
     } catch (_) {
       setStatus(state.lang === "en" ? "Enter both amounts." : "Informe os dois valores.", "err");
       return;
     }
-    if (tokenAmount <= 0n || polAmount <= 0n) {
+    if (amtA <= 0n || amtB <= 0n) {
       setStatus(t("quoteGtZero"), "err");
       return;
     }
 
     const bps = state.slippageBps;
-    const tokenMin = (tokenAmount * (10000n - bps)) / 10000n;
-    const polMin = (polAmount * (10000n - bps)) / 10000n;
+    const minA = (amtA * (10000n - bps)) / 10000n;
+    const minB = (amtB * (10000n - bps)) / 10000n;
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
 
     state.busy = true;
     $("addLiqBtn").disabled = true;
     try {
-      await approveIfNeeded(addr, signo.symbol, tokenAmount);
-
-      setStatus(state.lang === "en" ? "Confirm liquidity in wallet…" : "Confirme a liquidez na carteira…");
       const router = new ethers.Contract(NET.router, ROUTER_ABI, state.signer);
-      const tx = await router.addLiquidityETH(
-        addr, tokenAmount, tokenMin, polMin, state.account, deadline, { value: polAmount }
-      );
+      let tx;
+
+      if (tokA.native || tokB.native) {
+        const ercTok = tokA.native ? tokB : tokA;
+        const ercAmt = tokA.native ? amtB : amtA;
+        const ercMin = tokA.native ? minB : minA;
+        const polAmt = tokA.native ? amtA : amtB;
+        const polMin = tokA.native ? minA : minB;
+
+        await approveIfNeeded(ercTok.address, ercTok.symbol, ercAmt);
+        setStatus(state.lang === "en" ? "Confirm liquidity in wallet…" : "Confirme a liquidez na carteira…");
+        tx = await router.addLiquidityETH(
+          ercTok.address, ercAmt, ercMin, polMin, state.account, deadline, { value: polAmt }
+        );
+      } else {
+        await approveIfNeeded(tokA.address, tokA.symbol, amtA);
+        await approveIfNeeded(tokB.address, tokB.symbol, amtB);
+        setStatus(state.lang === "en" ? "Confirm liquidity in wallet…" : "Confirme a liquidez na carteira…");
+        tx = await router.addLiquidity(
+          tokA.address, tokB.address, amtA, amtB, minA, minB, state.account, deadline
+        );
+      }
+
       setStatus(state.lang === "en" ? "Transaction sent, waiting for confirmation…" : "Transação enviada, aguardando confirmação…");
       const receipt = await tx.wait();
 
-      addHistory(`💧 ${t("tabLiq")}: ${fmt(tokenAmount, 4, decimals)} ${signo.symbol} + ${fmt(polAmount, 4, 18)} POL`, receipt.hash);
+      addHistory(`💧 ${t("tabLiq")}: ${fmt(amtA, 4, decA)} ${tokA.symbol} + ${fmt(amtB, 4, decB)} ${tokB.symbol}`, receipt.hash);
       setStatus(state.lang === "en" ? "Liquidity added!" : "Liquidez adicionada!", "ok", NET.explorer + "/tx/" + receipt.hash);
-      $("liqTokenAmount").value = "";
-      $("liqPolAmount").value = "";
+      $("liqAmountA").value = "";
+      $("liqAmountB").value = "";
       await refreshAll();
     } catch (err) {
       setStatus(friendlyError(err), "err");
@@ -1769,18 +1931,22 @@
     }
 
     const lpToBurn = pct === 100 ? p.lpBalance : (p.lpBalance * BigInt(pct)) / 100n;
-    const estTok = (lpToBurn * p.reserveToken) / p.totalSupply;
-    const estPol = (lpToBurn * p.reservePol) / p.totalSupply;
+    const estA = (lpToBurn * p.reserveA) / p.totalSupply;
+    const estB = (lpToBurn * p.reserveB) / p.totalSupply;
     const bps = state.slippageBps;
-    const minTok = (estTok * (10000n - bps)) / 10000n;
-    const minPol = (estPol * (10000n - bps)) / 10000n;
-    const estUsd = state.polUsd !== null
-      ? ` (${fmtUsd(Number(ethers.formatUnits(estPol, 18)) * 2 * state.polUsd)})`
-      : "";
+    const minA = (estA * (10000n - bps)) / 10000n;
+    const minB = (estB * (10000n - bps)) / 10000n;
+
+    const usdA = estimateTokenUsd(p.tokA, estA, p.decA);
+    const usdB = estimateTokenUsd(p.tokB, estB, p.decB);
+    let estUsd = "";
+    if (usdA !== null && usdB !== null) estUsd = ` (${fmtUsd(usdA + usdB)})`;
+    else if (usdB !== null) estUsd = ` (${fmtUsd(usdB * 2)})`;
+    else if (usdA !== null) estUsd = ` (${fmtUsd(usdA * 2)})`;
 
     preview.textContent = [
-      t("remEst", { tok: fmt(estTok, 4, p.decimals), sym: p.signo.symbol, pol: fmt(estPol, 4, 18), usd: estUsd }),
-      t("remMin", { slip: fmtNum(Number(bps) / 100, 2), tok: fmt(minTok, 4, p.decimals), sym: p.signo.symbol, pol: fmt(minPol, 4, 18) })
+      t("remEstPair", { amtA: fmt(estA, 4, p.decA), a: p.tokA.symbol, amtB: fmt(estB, 4, p.decB), b: p.tokB.symbol, usd: estUsd }),
+      t("remMinPair", { slip: fmtNum(Number(bps) / 100, 2), amtA: fmt(minA, 4, p.decA), a: p.tokA.symbol, amtB: fmt(minB, 4, p.decB), b: p.tokB.symbol })
     ].join("\n");
     btn.disabled = lpToBurn <= 0n;
   }
@@ -1807,28 +1973,35 @@
       return;
     }
 
-    const estTok = (lpToBurn * p.reserveToken) / p.totalSupply;
-    const estPol = (lpToBurn * p.reservePol) / p.totalSupply;
+    const estA = (lpToBurn * p.reserveA) / p.totalSupply;
+    const estB = (lpToBurn * p.reserveB) / p.totalSupply;
     const bps = state.slippageBps;
-    const minTok = (estTok * (10000n - bps)) / 10000n;
-    const minPol = (estPol * (10000n - bps)) / 10000n;
+    const minA = (estA * (10000n - bps)) / 10000n;
+    const minB = (estB * (10000n - bps)) / 10000n;
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
 
     state.busy = true;
     $("removeLiqBtn").disabled = true;
     try {
-      await approveIfNeeded(p.pairAddr, `LP ${p.signo.symbol}/POL`, lpToBurn);
+      await approveIfNeeded(p.pairAddr, `LP ${p.tokA.symbol}/${p.tokB.symbol}`, lpToBurn);
 
       setStatus(state.lang === "en" ? "Confirm liquidity removal in wallet…" : "Confirme a remoção de liquidez na carteira…");
       const router = new ethers.Contract(NET.router, ROUTER_ABI, state.signer);
-      const tx = await router.removeLiquidityETH(
-        p.tokenAddr, lpToBurn, minTok, minPol, state.account, deadline
-      );
+      let tx;
+      if (p.tokA.native || p.tokB.native) {
+        const ercTok = p.tokA.native ? p.tokB : p.tokA;
+        const ercMin = p.tokA.native ? minB : minA;
+        const polMin = p.tokA.native ? minA : minB;
+        tx = await router.removeLiquidityETH(ercTok.address, lpToBurn, ercMin, polMin, state.account, deadline);
+      } else {
+        tx = await router.removeLiquidity(p.tokA.address, p.tokB.address, lpToBurn, minA, minB, state.account, deadline);
+      }
+
       setStatus(state.lang === "en" ? "Transaction sent, waiting for confirmation…" : "Transação enviada, aguardando confirmação…");
       const receipt = await tx.wait();
 
       addHistory(
-        `🔥 ${t("subRemove")} (${pct}%): ≈ ${fmt(estTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(estPol, 4, 18)} POL`,
+        `🔥 ${t("subRemove")} (${pct}%): ≈ ${fmt(estA, 4, p.decA)} ${p.tokA.symbol} + ${fmt(estB, 4, p.decB)} ${p.tokB.symbol}`,
         receipt.hash
       );
       setStatus(state.lang === "en" ? "Liquidity removed!" : "Liquidez removida!", "ok", NET.explorer + "/tx/" + receipt.hash);
@@ -1846,7 +2019,7 @@
   async function loadAllPools(forceOracle = false) {
     const seq = ++state.poolsSeq;
     const prov = getReadProvider();
-    const tokens = configuredSignoTokens();
+    const tokens = configuredErc20Tokens();
 
     if (!prov || !NET.factory || !tokens.length) {
       state.poolsData = [];
@@ -1984,7 +2157,7 @@
 
         rows = tokens.map((tok, i) => {
           const d = detailsByIdx.get(i) || { reserveToken: 0n, reservePol: 0n, totalSupply: 0n, lpBalance: 0n, token0IsSigno: false };
-          const dec = decimalsCache.get(tok.address.toLowerCase()) || 18;
+          const dec = decimalsCache.get(tok.address.toLowerCase()) ?? tok.decimals ?? 18;
           return {
             tok,
             decimals: dec,
@@ -2140,6 +2313,12 @@
       sym.className = "pool-sym";
       sym.textContent = `(${r.tok.symbol})`;
       title.appendChild(sym);
+      if (r.tok.major) {
+        const hub = document.createElement("span");
+        hub.className = "hub-tag";
+        hub.textContent = "HUB";
+        title.appendChild(hub);
+      }
 
       const tvl = document.createElement("div");
       tvl.className = "pool-tvl";
@@ -2213,12 +2392,7 @@
       liqBtn.type = "button";
       liqBtn.className = "pill-btn";
       liqBtn.textContent = t("btnLiq");
-      liqBtn.addEventListener("click", () => {
-        $("liqToken").value = r.tok.key;
-        $("liqTokenAmount").value = "";
-        $("liqPolAmount").value = "";
-        switchTab("liq");
-      });
+      liqBtn.addEventListener("click", () => setLiqPair(r.tok.key, "pol", "add"));
 
       const mmBtn = document.createElement("button");
       mmBtn.type = "button";
@@ -2420,11 +2594,7 @@
           liqBtn.type = "button";
           liqBtn.className = "pill-btn";
           liqBtn.textContent = t("btnAddLiqShort");
-          liqBtn.addEventListener("click", () => {
-            $("liqToken").value = item.tok.key;
-            switchLiqSubtab("add");
-            switchTab("liq");
-          });
+          liqBtn.addEventListener("click", () => setLiqPair(item.tok.key, "pol", "add"));
 
           const mmBtn = document.createElement("button");
           mmBtn.type = "button";
@@ -2492,21 +2662,13 @@
         addBtn.type = "button";
         addBtn.className = "pill-btn primary";
         addBtn.textContent = t("btnAddLiqShort");
-        addBtn.addEventListener("click", () => {
-          $("liqToken").value = r.tok.key;
-          switchLiqSubtab("add");
-          switchTab("liq");
-        });
+        addBtn.addEventListener("click", () => setLiqPair(r.tok.key, "pol", "add"));
 
         const remBtn = document.createElement("button");
         remBtn.type = "button";
         remBtn.className = "pill-btn";
         remBtn.textContent = t("subRemove");
-        remBtn.addEventListener("click", () => {
-          $("liqToken").value = r.tok.key;
-          switchLiqSubtab("remove");
-          switchTab("liq");
-        });
+        remBtn.addEventListener("click", () => setLiqPair(r.tok.key, "pol", "remove"));
 
         actions.appendChild(addBtn);
         actions.appendChild(remBtn);
@@ -2802,6 +2964,17 @@
       list.appendChild(buildContractRow(c.label, c.addr, null));
     }
 
+    const majors = configuredMajorTokens();
+    if (majors.length) {
+      const hMaj = document.createElement("div");
+      hMaj.className = "section-head";
+      hMaj.textContent = t("contractsMajorsHead", { n: majors.length });
+      list.appendChild(hMaj);
+      for (const mk of majors) {
+        list.appendChild(buildContractRow(`${mk.emoji} ${getSignoName(mk)} (${mk.symbol})`, mk.address, mk));
+      }
+    }
+
     const tokens = configuredSignoTokens();
     const hTok = document.createElement("div");
     hTok.className = "section-head";
@@ -2939,15 +3112,32 @@
 
   // ---------- Interface & Idioma (PT | EN) ----------
 
-  function fillSelect(select, tokens, selectedKey) {
+  function fillGroupedSelect(select, selectedKey) {
     select.textContent = "";
-    for (const tok of tokens) {
+    const majorGroup = document.createElement("optgroup");
+    majorGroup.label = t("grpMajors");
+    for (const tok of [NATIVE, ...configuredMajorTokens()]) {
       const opt = document.createElement("option");
       opt.value = tok.key;
       opt.textContent = `${tok.emoji} ${tok.native ? tok.nome : getSignoName(tok)} (${tok.symbol})`;
-      select.appendChild(opt);
+      majorGroup.appendChild(opt);
     }
-    if (selectedKey && tokens.some((tk) => tk.key === selectedKey)) {
+    select.appendChild(majorGroup);
+
+    const signoTokens = configuredSignoTokens();
+    if (signoTokens.length) {
+      const signoGroup = document.createElement("optgroup");
+      signoGroup.label = t("grpSignos");
+      for (const tok of signoTokens) {
+        const opt = document.createElement("option");
+        opt.value = tok.key;
+        opt.textContent = `${tok.emoji} ${getSignoName(tok)} (${tok.symbol})`;
+        signoGroup.appendChild(opt);
+      }
+      select.appendChild(signoGroup);
+    }
+
+    if (selectedKey && configuredTokens().some((tk) => tk.key === selectedKey)) {
       select.value = selectedKey;
     }
   }
@@ -2959,7 +3149,7 @@
     allOpt.value = "all";
     allOpt.textContent = t("allPairs");
     sel.appendChild(allOpt);
-    for (const tk of configuredSignoTokens()) {
+    for (const tk of configuredErc20Tokens()) {
       const opt = document.createElement("option");
       opt.value = tk.key;
       opt.textContent = `${tk.emoji} ${getSignoName(tk)}/POL (${tk.symbol})`;
@@ -2977,7 +3167,7 @@
       $("descSigno").textContent = t("descPortfolio");
       return;
     }
-    const key = state.activeTab === "liq" ? $("liqToken").value : $("fromToken").value;
+    const key = state.activeTab === "liq" ? $("liqTokenA").value : $("fromToken").value;
     const signo = signoByKey(key);
     $("descSigno").textContent = signo ? getSignoDesc(signo) : t("descPol");
   }
@@ -3003,9 +3193,8 @@
 
     $("subAdd").textContent = t("subAdd");
     $("subRemove").textContent = t("subRemove");
-    $("lblLiqToken").textContent = t("lblLiqToken");
-    $("lblLiqTokAmt").textContent = t("lblLiqTokAmt");
-    $("lblLiqPolAmt").textContent = t("lblLiqPolAmt");
+    $("lblLiqTokenA").textContent = t("lblLiqTokenA");
+    $("lblLiqTokenB").textContent = t("lblLiqTokenB");
     $("addLiqBtn").textContent = t("btnAddLiq");
     $("liqAddHint").textContent = t("liqAddHint");
     $("lblRemovePct").textContent = t("lblRemovePct");
@@ -3029,14 +3218,17 @@
 
     const fromVal = $("fromToken").value || "pol";
     const toVal = $("toToken").value || CFG.signos[0].key;
-    const liqVal = $("liqToken").value || CFG.signos[0].key;
+    const liqAVal = $("liqTokenA").value || CFG.signos[0].key;
+    const liqBVal = $("liqTokenB").value || "pol";
     const liveVal = $("livePairFilter").value || "all";
 
-    fillSelect($("fromToken"), configuredTokens(), fromVal);
-    fillSelect($("toToken"), configuredTokens(), toVal);
-    fillSelect($("liqToken"), configuredSignoTokens(), liqVal);
+    fillGroupedSelect($("fromToken"), fromVal);
+    fillGroupedSelect($("toToken"), toVal);
+    fillGroupedSelect($("liqTokenA"), liqAVal);
+    fillGroupedSelect($("liqTokenB"), liqBVal);
     fillLivePairFilter(liveVal);
 
+    updateLiqLabels();
     updateConnectBtn();
     if (state.account && !state.chainOk) {
       $("networkBadge").textContent = t("wrongNet");
@@ -3079,16 +3271,20 @@
   }
 
   function initSetup() {
-    const allTokens = configuredTokens();
-    const signoTokens = configuredSignoTokens();
+    const erc20Tokens = configuredErc20Tokens();
+    const firstSigno = configuredSignoTokens()[0];
+    const defaultSecond = firstSigno ? firstSigno.key : (erc20Tokens[0] ? erc20Tokens[0].key : "pol");
 
-    fillSelect($("fromToken"), allTokens, "pol");
-    fillSelect($("toToken"), allTokens, signoTokens[0] ? signoTokens[0].key : "pol");
-    fillSelect($("liqToken"), signoTokens, signoTokens[0] ? signoTokens[0].key : "");
+    fillGroupedSelect($("fromToken"), "pol");
+    fillGroupedSelect($("toToken"), defaultSecond);
+    fillGroupedSelect($("liqTokenA"), defaultSecond);
+    fillGroupedSelect($("liqTokenB"), "pol");
     fillLivePairFilter("all");
 
     state.prevFrom = $("fromToken").value;
     state.prevTo = $("toToken").value;
+    state.prevLiqA = $("liqTokenA").value;
+    state.prevLiqB = $("liqTokenB").value;
 
     $("networkBadge").textContent = NET.name;
     $("networkBadge").classList.remove("warn");
@@ -3101,7 +3297,7 @@
       warn.hidden = true;
     }
 
-    $("liqEmptyWarn").hidden = signoTokens.length > 0;
+    $("liqEmptyWarn").hidden = erc20Tokens.length > 0;
 
     renderContractLinks();
     applyLanguage();
@@ -3210,34 +3406,63 @@
       refreshQuote(false);
     });
 
-    $("liqToken").addEventListener("change", () => {
-      $("liqTokenAmount").value = "";
-      $("liqPolAmount").value = "";
+    $("liqTokenA").addEventListener("change", () => {
+      if ($("liqTokenA").value === $("liqTokenB").value) {
+        $("liqTokenB").value = state.prevLiqA;
+      }
+      state.prevLiqA = $("liqTokenA").value;
+      state.prevLiqB = $("liqTokenB").value;
+      $("liqAmountA").value = "";
+      $("liqAmountB").value = "";
       updateDesc();
+      updateLiqLabels();
       refreshBalances();
       refreshPoolInfo();
     });
 
-    $("liqTokenAmount").addEventListener("input", syncLiqFromToken);
-    $("liqPolAmount").addEventListener("input", syncLiqFromPol);
+    $("liqTokenB").addEventListener("change", () => {
+      if ($("liqTokenA").value === $("liqTokenB").value) {
+        $("liqTokenA").value = state.prevLiqB;
+      }
+      state.prevLiqA = $("liqTokenA").value;
+      state.prevLiqB = $("liqTokenB").value;
+      $("liqAmountA").value = "";
+      $("liqAmountB").value = "";
+      updateDesc();
+      updateLiqLabels();
+      refreshBalances();
+      refreshPoolInfo();
+    });
 
-    $("liqTokMaxBtn").addEventListener("click", async () => {
-      const tok = tokenByKey($("liqToken").value);
+    $("liqAmountA").addEventListener("input", syncLiqFromA);
+    $("liqAmountB").addEventListener("input", syncLiqFromB);
+
+    $("liqAMaxBtn").addEventListener("click", async () => {
+      const tok = tokenByKey($("liqTokenA").value);
       if (!tok || !state.account || !state.chainOk) return;
       const [bal, dec] = await Promise.all([balanceOf(tok), getDecimals(tok)]);
       if (bal === null) return;
-      $("liqTokenAmount").value = formatInputAmount(bal, dec, 6);
-      syncLiqFromToken();
+      let val = bal;
+      if (tok.native) {
+        const reserveGas = ethers.parseUnits("0.05", 18);
+        val = bal > reserveGas ? bal - reserveGas : 0n;
+      }
+      $("liqAmountA").value = formatInputAmount(val, dec, Math.min(6, dec));
+      syncLiqFromA();
     });
 
-    $("liqPolMaxBtn").addEventListener("click", async () => {
-      if (!state.account || !state.chainOk) return;
-      const bal = await balanceOf(NATIVE);
+    $("liqBMaxBtn").addEventListener("click", async () => {
+      const tok = tokenByKey($("liqTokenB").value);
+      if (!tok || !state.account || !state.chainOk) return;
+      const [bal, dec] = await Promise.all([balanceOf(tok), getDecimals(tok)]);
       if (bal === null) return;
-      const reserveGas = ethers.parseUnits("0.05", 18);
-      const keep = bal > reserveGas ? bal - reserveGas : 0n;
-      $("liqPolAmount").value = formatInputAmount(keep, 18, 6);
-      syncLiqFromPol();
+      let val = bal;
+      if (tok.native) {
+        const reserveGas = ethers.parseUnits("0.05", 18);
+        val = bal > reserveGas ? bal - reserveGas : 0n;
+      }
+      $("liqAmountB").value = formatInputAmount(val, dec, Math.min(6, dec));
+      syncLiqFromB();
     });
 
     $("removePctRange").addEventListener("input", updateRemovePreview);
