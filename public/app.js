@@ -87,6 +87,20 @@
   const LANG_KEY = "signoswap_lang_v1";
   const CUSTOM_TOKENS_KEY = `signoswap_custom_tokens_v1_${CFG.active}`;
 
+  const ZODIAC_ELEMENTS = {
+    aries: "fire", leao: "fire", sagitario: "fire",
+    touro: "earth", virgem: "earth", capricornio: "earth",
+    gemeos: "air", libra: "air", aquario: "air",
+    cancer: "water", escorpiao: "water", peixes: "water"
+  };
+
+  const ELEMENT_META = {
+    fire: { emoji: "🔥", key: "elemFire" },
+    earth: { emoji: "🌍", key: "elemEarth" },
+    air: { emoji: "💨", key: "elemAir" },
+    water: { emoji: "💧", key: "elemWater" }
+  };
+
   const SIGNOS_EN = {
     usdc: { nome: "USD Coin", desc: "USDC is Circle's official native digital dollar on Polygon (1:1 USD backed)." },
     usdt: { nome: "Tether USD", desc: "USDT is Tether's official USD stablecoin on Polygon (1:1 USD backed)." },
@@ -277,7 +291,44 @@
       openInMm: "abrir no app MetaMask",
       copiedAddr: "Endereço de {sym} copiado: {short}",
       tokenAdded: "{sym} adicionado à sua carteira!",
-      sparkLabel: "Preço recente ({sym}/POL · {n} swaps)"
+      sparkLabel: "Preço recente ({sym}/POL · {n} swaps)",
+      subPoolList: "💧 Pools",
+      subPoolRanking: "🏆 Batalha dos Signos",
+      tickerCta: "Ranking ↗",
+      tickerLeader: "🏆 #1 {emoji} {name} · TVL DEX {tvl} POL{usd}",
+      elemBattleTitle: "⚡ Batalha dos Elementos",
+      elemBattleSub: "TVL dos 12 Signos",
+      elemBattleFilter: "Filtro: {elem} (clique p/ limpar)",
+      elemFire: "Fogo",
+      elemEarth: "Terra",
+      elemAir: "Ar",
+      elemWater: "Água",
+      scopeZodiac: "♈ 12 Signos",
+      scopeAll: "🌐 Todos",
+      sortTvl: "TVL",
+      sortPrice: "Preço",
+      sortVol: "Volume",
+      scanVolBtn: "📊 Vol. ao vivo",
+      scanningVol: "⏳ Lendo...",
+      volScanned: "✓ Vol. 10k bl.",
+      dominance: "dom.",
+      btnChart: "📈 Gráfico",
+      analyticsPrice: "Preço Atual",
+      analyticsTvl: "TVL da Pool",
+      analyticsVol: "Volume ({span})",
+      analyticsFees: "Taxas LP (0,30%)",
+      analyticsChartTitle: "Gráfico de preço ({sym}/POL)",
+      analyticsLoadingChart: "Buscando histórico de swaps na Polygon…",
+      analyticsNoSwaps: "Sem swaps nos últimos {span} blocos — mostrando preço atual da pool. Tente 30k ou 50k blocos.",
+      analyticsMin: "Mín",
+      analyticsMax: "Máx",
+      analyticsSwaps: "{n} swaps",
+      analyticsEstApr: "APR taxas ≈ {apr}%",
+      simLpTitle: "🧮 Simulador de Liquidez (LP)",
+      simLpText: "Com {pol} POL (+ equivalente em {sym}), você teria ≈ {share}% da pool (total depositado ≈ {total} POL{usd}).{feeNote}",
+      simLpFeeNote: " Taxa estimada no período analisado: ≈ {fee} POL.",
+      simLpNoLiq: "Pool sem liquidez ainda — seu depósito definirá 100% da pool inicial.",
+      volShort: "Vol: {val} POL ({n} swaps)"
     },
     en: {
       connectWallet: "Connect wallet",
@@ -448,7 +499,44 @@
       openInMm: "open in MetaMask app",
       copiedAddr: "{sym} address copied: {short}",
       tokenAdded: "{sym} added to your wallet!",
-      sparkLabel: "Recent price ({sym}/POL · {n} swaps)"
+      sparkLabel: "Recent price ({sym}/POL · {n} swaps)",
+      subPoolList: "💧 Pools",
+      subPoolRanking: "🏆 Zodiac Battle",
+      tickerCta: "Ranking ↗",
+      tickerLeader: "🏆 #1 {emoji} {name} · DEX TVL {tvl} POL{usd}",
+      elemBattleTitle: "⚡ Battle of Elements",
+      elemBattleSub: "12 Zodiacs TVL",
+      elemBattleFilter: "Filter: {elem} (click to clear)",
+      elemFire: "Fire",
+      elemEarth: "Earth",
+      elemAir: "Air",
+      elemWater: "Water",
+      scopeZodiac: "♈ 12 Signs",
+      scopeAll: "🌐 All",
+      sortTvl: "TVL",
+      sortPrice: "Price",
+      sortVol: "Volume",
+      scanVolBtn: "📊 Live Vol.",
+      scanningVol: "⏳ Scanning...",
+      volScanned: "✓ 10k bl. Vol.",
+      dominance: "share",
+      btnChart: "📈 Chart",
+      analyticsPrice: "Current Price",
+      analyticsTvl: "Pool TVL",
+      analyticsVol: "Volume ({span})",
+      analyticsFees: "LP Fees (0.30%)",
+      analyticsChartTitle: "Price chart ({sym}/POL)",
+      analyticsLoadingChart: "Scanning Polygon swap history…",
+      analyticsNoSwaps: "No swaps in the last {span} blocks — showing current spot price. Try 30k or 50k blocks.",
+      analyticsMin: "Low",
+      analyticsMax: "High",
+      analyticsSwaps: "{n} swaps",
+      analyticsEstApr: "Fee APR ≈ {apr}%",
+      simLpTitle: "🧮 Liquidity (LP) Simulator",
+      simLpText: "With {pol} POL (+ matching {sym}), you would own ≈ {share}% of the pool (total deposit ≈ {total} POL{usd}).{feeNote}",
+      simLpFeeNote: " Est. fees in scanned window: ≈ {fee} POL.",
+      simLpNoLiq: "Pool has no liquidity yet — your deposit sets 100% of the initial pool.",
+      volShort: "Vol: {val} POL ({n} swaps)"
     }
   };
 
@@ -484,7 +572,18 @@
     busy: false,
     activeTab: "swap",
     activeLiqTab: "add",
+    activePoolTab: "list",
     activeActTab: "local",
+    rankScope: "zodiac",
+    rankSort: "tvl",
+    rankElement: null,
+    volumeMap: new Map(),
+    volumeScanned: false,
+    volumeScanning: false,
+    analyticsRow: null,
+    analyticsSpan: 10000,
+    analyticsSwaps: [],
+    analyticsSeq: 0,
     prevFrom: "pol",
     prevTo: CFG.signos[0].key,
     prevLiqA: CFG.signos[0].key,
@@ -2432,7 +2531,9 @@
       rows.sort((a, b) => (b.reservePol > a.reservePol ? 1 : b.reservePol < a.reservePol ? -1 : 0));
       state.poolsData = rows;
       state.poolsMap = new Map(rows.map((r) => [r.tok.key, r]));
+      updateMarketTicker();
       renderPools();
+      renderRanking();
       renderFarm();
       renderPortfolio();
     } catch (_) {
@@ -2450,6 +2551,17 @@
     $("liq-add").hidden = !isAdd;
     $("liq-remove").hidden = isAdd;
     if (!isAdd) updateRemovePreview();
+  }
+
+  function switchPoolSubtab(subtab) {
+    document.querySelectorAll("[data-pooltab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.pooltab === subtab);
+    });
+    const isRanking = subtab === "ranking";
+    state.activePoolTab = isRanking ? "ranking" : "list";
+    $("pools-view-list").hidden = isRanking;
+    $("pools-view-ranking").hidden = !isRanking;
+    if (isRanking) renderRanking();
   }
 
   function switchActSubtab(subtab) {
@@ -2634,6 +2746,13 @@
       liqBtn.textContent = t("btnLiq");
       liqBtn.addEventListener("click", () => setLiqPair(r.tok.key, "pol", "add"));
 
+      const chartBtn = document.createElement("button");
+      chartBtn.type = "button";
+      chartBtn.className = "pill-btn icon-only";
+      chartBtn.textContent = "📈";
+      chartBtn.title = t("btnChart");
+      chartBtn.addEventListener("click", () => openPoolAnalytics(r));
+
       const mmBtn = document.createElement("button");
       mmBtn.type = "button";
       mmBtn.className = "pill-btn";
@@ -2657,6 +2776,7 @@
 
       actions.appendChild(swapBtn);
       actions.appendChild(liqBtn);
+      actions.appendChild(chartBtn);
       actions.appendChild(mmBtn);
       actions.appendChild(copyBtn);
       actions.appendChild(expLink);
@@ -2675,6 +2795,740 @@
       card.appendChild(actions);
       listEl.appendChild(card);
     }
+  }
+
+  // ---------- Ticker + Batalha dos Signos + Analytics On-Chain (v11) ----------
+
+  function getRowMetrics(r) {
+    const hasLiq = r.reservePol > 0n && r.reserveToken > 0n;
+    const polRes = Number(ethers.formatUnits(r.reservePol, 18));
+    const tokRes = Number(ethers.formatUnits(r.reserveToken, r.decimals));
+    const tvlPol = hasLiq ? polRes * 2 : 0;
+    const tvlUsd = state.polUsd !== null ? tvlPol * state.polUsd : null;
+    const pricePol = hasLiq && tokRes > 0 ? polRes / tokRes : 0;
+    const priceUsd = state.polUsd !== null && pricePol > 0 ? pricePol * state.polUsd : null;
+    const volInfo = state.volumeMap.get(r.tok.key) || null;
+    const element = ZODIAC_ELEMENTS[r.tok.key] || null;
+    return { hasLiq, polRes, tokRes, tvlPol, tvlUsd, pricePol, priceUsd, volInfo, element };
+  }
+
+  function updateMarketTicker() {
+    const btn = $("marketTicker");
+    if (!btn) return;
+    const zodiacRows = state.poolsData.filter((r) => Boolean(ZODIAC_ELEMENTS[r.tok.key]) && r.reservePol > 0n);
+    if (!zodiacRows.length) {
+      btn.hidden = true;
+      return;
+    }
+    const leader = zodiacRows[0]; // already sorted by reservePol desc
+    const totalPol = state.poolsData.reduce((acc, r) => acc + Number(ethers.formatUnits(r.reservePol, 18)) * 2, 0);
+    const usdStr = state.polUsd !== null ? ` (${fmtUsd(totalPol * state.polUsd)})` : "";
+    $("tickerText").textContent = t("tickerLeader", {
+      emoji: leader.tok.emoji,
+      name: getSignoName(leader.tok),
+      tvl: fmtNum(totalPol, 1),
+      usd: usdStr
+    });
+    $("tickerCta").textContent = t("tickerCta");
+    btn.hidden = false;
+  }
+
+  function openSwapForToken(tokKey) {
+    $("fromToken").value = "pol";
+    $("toToken").value = tokKey;
+    state.prevFrom = "pol";
+    state.prevTo = tokKey;
+    state.swapMode = "exactIn";
+    $("amount").value = "";
+    $("amountOut").value = "";
+    switchTab("swap");
+    refreshBalances();
+    refreshQuote(false);
+  }
+
+  function renderElementBattle() {
+    const barEl = $("elemBar");
+    const chipsEl = $("elemChips");
+    if (!barEl || !chipsEl) return;
+
+    const totals = { fire: 0, earth: 0, air: 0, water: 0 };
+    for (const r of state.poolsData) {
+      const el = ZODIAC_ELEMENTS[r.tok.key];
+      if (!el || r.reservePol <= 0n) continue;
+      totals[el] += Number(ethers.formatUnits(r.reservePol, 18)) * 2;
+    }
+    const grand = totals.fire + totals.earth + totals.air + totals.water;
+
+    $("elemBattleTitle").textContent = t("elemBattleTitle");
+    if (state.rankElement && ELEMENT_META[state.rankElement]) {
+      const em = ELEMENT_META[state.rankElement];
+      $("elemBattleSub").textContent = t("elemBattleFilter", { elem: `${em.emoji} ${t(em.key)}` });
+    } else {
+      $("elemBattleSub").textContent = t("elemBattleSub");
+    }
+
+    barEl.textContent = "";
+    chipsEl.textContent = "";
+
+    for (const elKey of ["fire", "earth", "air", "water"]) {
+      const pct = grand > 0 ? (totals[elKey] / grand) * 100 : 25;
+      const seg = document.createElement("div");
+      seg.className = `elem-seg ${elKey}`;
+      seg.style.width = `${pct.toFixed(1)}%`;
+      barEl.appendChild(seg);
+
+      const meta = ELEMENT_META[elKey];
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `elem-chip${state.rankElement === elKey ? " active" : ""}`;
+      chip.textContent = `${meta.emoji} ${t(meta.key)}`;
+      const sm = document.createElement("small");
+      sm.textContent = grand > 0 ? `${fmtNum(pct, 1)}% · ${fmtNum(totals[elKey], 1)} POL` : "—";
+      chip.appendChild(sm);
+      chip.addEventListener("click", () => {
+        state.rankElement = state.rankElement === elKey ? null : elKey;
+        if (state.rankElement) {
+          state.rankScope = "zodiac";
+          document.querySelectorAll("[data-rankscope]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.rankscope === "zodiac");
+          });
+        }
+        renderRanking();
+      });
+      chipsEl.appendChild(chip);
+    }
+  }
+
+  function renderRanking() {
+    const podiumEl = $("rankingPodium");
+    const listEl = $("rankingList");
+    if (!podiumEl || !listEl) return;
+
+    renderElementBattle();
+
+    const baseRows = state.poolsData.filter((r) => {
+      if (state.rankScope === "zodiac") return Boolean(ZODIAC_ELEMENTS[r.tok.key]);
+      return true;
+    });
+
+    const enrichedAll = baseRows.map((r) => ({ row: r, m: getRowMetrics(r) }));
+    const scopeTotalTvl = enrichedAll.reduce((acc, x) => acc + x.m.tvlPol, 0);
+
+    // Pódio Top 3 sempre pelo TVL do escopo atual (sem filtro de elemento)
+    const top3 = enrichedAll
+      .slice()
+      .sort((a, b) => b.m.tvlPol - a.m.tvlPol)
+      .slice(0, 3);
+
+    podiumEl.textContent = "";
+    const medals = ["🥇", "🥈", "🥉"];
+    top3.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = `podium-card rank-${idx + 1}`;
+      const share = scopeTotalTvl > 0 ? (item.m.tvlPol / scopeTotalTvl) * 100 : 0;
+
+      const med = document.createElement("div");
+      med.className = "podium-medal";
+      med.textContent = medals[idx];
+
+      const emo = document.createElement("div");
+      emo.className = "podium-emoji";
+      emo.textContent = item.row.tok.emoji;
+
+      const nm = document.createElement("div");
+      nm.className = "podium-name";
+      nm.textContent = getSignoName(item.row.tok);
+
+      const tvl = document.createElement("div");
+      tvl.className = "podium-tvl";
+      tvl.textContent = `${fmtNum(item.m.tvlPol, 1)} POL`;
+
+      const sh = document.createElement("div");
+      sh.className = "podium-share";
+      sh.textContent = `${fmtNum(share, 1)}% ${t("dominance")}`;
+
+      card.appendChild(med);
+      card.appendChild(emo);
+      card.appendChild(nm);
+      card.appendChild(tvl);
+      card.appendChild(sh);
+      card.addEventListener("click", () => openPoolAnalytics(item.row));
+      podiumEl.appendChild(card);
+    });
+
+    // Filtra por elemento se selecionado e aplica ordenação
+    const visible = enrichedAll.filter((x) => !state.rankElement || x.m.element === state.rankElement);
+    visible.sort((a, b) => {
+      if (state.rankSort === "price") return b.m.pricePol - a.m.pricePol;
+      if (state.rankSort === "vol") {
+        const va = a.m.volInfo ? a.m.volInfo.volPol : -1;
+        const vb = b.m.volInfo ? b.m.volInfo.volPol : -1;
+        if (vb !== va) return vb - va;
+      }
+      return b.m.tvlPol - a.m.tvlPol;
+    });
+
+    const maxTvl = Math.max(...visible.map((x) => x.m.tvlPol), 0.0001);
+
+    listEl.textContent = "";
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "pool-box";
+      empty.textContent = t("noPoolsMatch");
+      listEl.appendChild(empty);
+      return;
+    }
+
+    visible.forEach((item, idx) => {
+      const r = item.row;
+      const m = item.m;
+      const sharePct = scopeTotalTvl > 0 ? (m.tvlPol / scopeTotalTvl) * 100 : 0;
+      const barPct = m.tvlPol > 0 ? Math.max(4, (m.tvlPol / maxTvl) * 100) : 0;
+
+      const card = document.createElement("div");
+      card.className = "rank-row";
+
+      const top = document.createElement("div");
+      top.className = "rank-top";
+
+      const idBox = document.createElement("div");
+      idBox.className = "rank-id";
+
+      const num = document.createElement("span");
+      num.className = "rank-num";
+      num.textContent = `#${idx + 1}`;
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "pool-title";
+      nameEl.style.fontSize = "0.9rem";
+      nameEl.textContent = `${r.tok.emoji} ${getSignoName(r.tok)} `;
+      const sym = document.createElement("span");
+      sym.className = "pool-sym";
+      sym.textContent = r.tok.symbol;
+      nameEl.appendChild(sym);
+
+      idBox.appendChild(num);
+      idBox.appendChild(nameEl);
+
+      if (m.element && ELEMENT_META[m.element]) {
+        const em = ELEMENT_META[m.element];
+        const etag = document.createElement("span");
+        etag.className = "elem-tag";
+        etag.textContent = `${em.emoji} ${t(em.key)}`;
+        idBox.appendChild(etag);
+      } else if (r.tok.major) {
+        const htag = document.createElement("span");
+        htag.className = "hub-tag";
+        htag.textContent = "HUB";
+        idBox.appendChild(htag);
+      }
+
+      const right = document.createElement("div");
+      right.className = "pool-tvl";
+      right.textContent = m.hasLiq ? `${fmtNum(m.tvlPol, 2)} POL` : t("noLiqShort");
+      if (m.hasLiq) {
+        const sm = document.createElement("small");
+        const usdStr = m.tvlUsd !== null ? `≈ ${fmtUsd(m.tvlUsd)} · ` : "";
+        sm.textContent = `${usdStr}${fmtNum(sharePct, 1)}%`;
+        right.appendChild(sm);
+      }
+
+      top.appendChild(idBox);
+      top.appendChild(right);
+      card.appendChild(top);
+
+      const track = document.createElement("div");
+      track.className = "rank-bar-track";
+      const fill = document.createElement("div");
+      fill.className = "rank-bar-fill";
+      fill.style.width = `${barPct.toFixed(1)}%`;
+      track.appendChild(fill);
+      card.appendChild(track);
+
+      const metrics = document.createElement("div");
+      metrics.className = "rank-metrics";
+
+      const priceSpan = document.createElement("span");
+      if (m.hasLiq && m.pricePol > 0) {
+        const pUsd = m.priceUsd !== null ? ` (${fmtUsd(m.priceUsd)})` : "";
+        priceSpan.textContent = `1 ${r.tok.symbol} = ${fmtNum(m.pricePol, 6)} POL${pUsd}`;
+      } else {
+        priceSpan.textContent = t("noLiqShort");
+      }
+      metrics.appendChild(priceSpan);
+
+      if (m.volInfo) {
+        const volSpan = document.createElement("span");
+        volSpan.textContent = t("volShort", { val: fmtNum(m.volInfo.volPol, 2), n: m.volInfo.swaps });
+        if (m.volInfo.deltaPct !== null) {
+          const dSpan = document.createElement("span");
+          dSpan.className = m.volInfo.deltaPct >= 0 ? "delta-pos" : "delta-neg";
+          dSpan.textContent = ` ${m.volInfo.deltaPct >= 0 ? "+" : ""}${fmtNum(m.volInfo.deltaPct, 2)}%`;
+          volSpan.appendChild(dSpan);
+        }
+        metrics.appendChild(volSpan);
+      }
+      card.appendChild(metrics);
+
+      const acts = document.createElement("div");
+      acts.className = "pool-actions";
+
+      const chartBtn = document.createElement("button");
+      chartBtn.type = "button";
+      chartBtn.className = "pill-btn";
+      chartBtn.textContent = t("btnChart");
+      chartBtn.addEventListener("click", () => openPoolAnalytics(r));
+
+      const swapBtn = document.createElement("button");
+      swapBtn.type = "button";
+      swapBtn.className = "pill-btn primary";
+      swapBtn.textContent = t("btnTrade");
+      swapBtn.addEventListener("click", () => openSwapForToken(r.tok.key));
+
+      const liqBtn = document.createElement("button");
+      liqBtn.type = "button";
+      liqBtn.className = "pill-btn";
+      liqBtn.textContent = "+LP";
+      liqBtn.addEventListener("click", () => setLiqPair(r.tok.key, "pol", "add"));
+
+      acts.appendChild(chartBtn);
+      acts.appendChild(swapBtn);
+      acts.appendChild(liqBtn);
+      card.appendChild(acts);
+
+      listEl.appendChild(card);
+    });
+  }
+
+  async function scanRecentVolume() {
+    if (state.volumeScanning) return;
+    const prov = getReadProvider();
+    const btn = $("scanVolBtn");
+    if (!prov || !state.poolsData.length) return;
+
+    state.volumeScanning = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = t("scanningVol");
+    }
+
+    try {
+      const latest = await prov.getBlockNumber();
+      const fromBlock = Math.max(0, latest - LOG_SPAN + 1);
+      const active = state.poolsData.filter((r) => r.pairAddr && r.pairAddr !== ethers.ZeroAddress && r.reservePol > 0n);
+
+      const batchSize = 4;
+      for (let i = 0; i < active.length; i += batchSize) {
+        const chunk = active.slice(i, i + batchSize);
+        await Promise.all(chunk.map(async (row) => {
+          try {
+            const logs = await prov.getLogs({
+              address: row.pairAddr,
+              topics: [[SWAP_TOPIC]],
+              fromBlock,
+              toBlock: latest
+            });
+            const swaps = logs.map((lg) => decodePairLog(lg, row)).filter((e) => e && e.type === "swap");
+            let volPol = 0;
+            for (const s of swaps) {
+              volPol += Number(ethers.formatUnits(s.polAmt, 18));
+            }
+            const prices = swaps.map((s) => s.pricePolPerTok).filter((p) => p > 0);
+            const deltaPct = prices.length >= 2 ? ((prices[prices.length - 1] - prices[0]) / prices[0]) * 100 : null;
+            state.volumeMap.set(row.tok.key, {
+              volPol,
+              feesPol: volPol * 0.003,
+              swaps: swaps.length,
+              deltaPct,
+              spanBlocks: LOG_SPAN
+            });
+          } catch (_) {
+            // ignore individual pair failure
+          }
+        }));
+      }
+      state.volumeScanned = true;
+      renderRanking();
+    } catch (_) {
+      // keep previous state
+    } finally {
+      state.volumeScanning = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = state.volumeScanned ? t("volScanned") : t("scanVolBtn");
+      }
+    }
+  }
+
+  function openPoolAnalytics(row) {
+    if (!row) return;
+    state.analyticsRow = row;
+    state.analyticsSwaps = [];
+
+    const m = getRowMetrics(row);
+    const elemStr = m.element && ELEMENT_META[m.element]
+      ? ` · ${ELEMENT_META[m.element].emoji} ${t(ELEMENT_META[m.element].key)}`
+      : "";
+    $("analyticsModalTitle").textContent = `${row.tok.emoji} ${getSignoName(row.tok)} (${row.tok.symbol}/POL)${elemStr}`;
+    $("simLpTitle").textContent = t("simLpTitle");
+
+    document.querySelectorAll("[data-chartspan]").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.chartspan) === state.analyticsSpan);
+    });
+
+    // Botões de ação do modal
+    const acts = $("analyticsActions");
+    acts.textContent = "";
+
+    const sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "pill-btn primary";
+    sw.textContent = t("btnTrade");
+    sw.addEventListener("click", () => {
+      closePoolAnalytics();
+      openSwapForToken(row.tok.key);
+    });
+
+    const lq = document.createElement("button");
+    lq.type = "button";
+    lq.className = "pill-btn";
+    lq.textContent = t("btnLiq");
+    lq.addEventListener("click", () => {
+      closePoolAnalytics();
+      setLiqPair(row.tok.key, "pol", "add");
+    });
+
+    acts.appendChild(sw);
+    acts.appendChild(lq);
+
+    if (NET.chainId === 137 && row.pairAddr && row.pairAddr !== ethers.ZeroAddress) {
+      const ds = document.createElement("a");
+      ds.className = "pill-btn";
+      ds.href = `https://dexscreener.com/polygon/${row.pairAddr}`;
+      ds.target = "_blank";
+      ds.rel = "noopener noreferrer";
+      ds.textContent = "📊 DexScreener";
+      acts.appendChild(ds);
+    }
+
+    const ps = document.createElement("a");
+    ps.className = "pill-btn";
+    ps.href = `${NET.explorer}/token/${row.tok.address}`;
+    ps.target = "_blank";
+    ps.rel = "noopener noreferrer";
+    ps.textContent = "↗ Polygonscan";
+    acts.appendChild(ps);
+
+    renderAnalyticsKpis(row, null, state.analyticsSpan);
+    updateLpSimulator();
+    $("analyticsModal").hidden = false;
+    loadPoolChart(row, state.analyticsSpan);
+  }
+
+  function closePoolAnalytics() {
+    $("analyticsModal").hidden = true;
+  }
+
+  function renderAnalyticsKpis(row, swaps, spanBlocks) {
+    const grid = $("analyticsKpis");
+    if (!grid) return;
+    grid.textContent = "";
+
+    const m = getRowMetrics(row);
+    const spanLabel = `${Math.round(spanBlocks / 1000)}k bl.`;
+
+    let volPol = 0;
+    if (Array.isArray(swaps)) {
+      for (const s of swaps) volPol += Number(ethers.formatUnits(s.polAmt, 18));
+    }
+    const feesPol = volPol * 0.003;
+    // Polygon ~2s/bloco -> blocos/ano ≈ 15_768_000
+    const annualFactor = spanBlocks > 0 ? 15768000 / spanBlocks : 0;
+    const feeApr = m.tvlPol > 0 && feesPol > 0 ? ((feesPol * annualFactor) / m.tvlPol) * 100 : 0;
+
+    const cards = [
+      {
+        label: t("analyticsPrice"),
+        val: m.hasLiq ? `${fmtNum(m.pricePol, 6)} POL` : "—",
+        sub: m.priceUsd !== null ? `≈ ${fmtUsd(m.priceUsd)}` : ""
+      },
+      {
+        label: t("analyticsTvl"),
+        val: m.hasLiq ? `${fmtNum(m.tvlPol, 2)} POL` : t("noLiqShort"),
+        sub: m.tvlUsd !== null ? `≈ ${fmtUsd(m.tvlUsd)}` : ""
+      },
+      {
+        label: t("analyticsVol", { span: spanLabel }),
+        val: swaps === null ? "…" : `${fmtNum(volPol, 3)} POL`,
+        sub: swaps === null ? "" : `${t("analyticsSwaps", { n: swaps.length })}${state.polUsd !== null && volPol > 0 ? ` · ${fmtUsd(volPol * state.polUsd)}` : ""}`
+      },
+      {
+        label: t("analyticsFees"),
+        val: swaps === null ? "…" : `${fmtNum(feesPol, 4)} POL`,
+        sub: feeApr > 0 ? t("analyticsEstApr", { apr: fmtNum(feeApr, 1) }) : (state.polUsd !== null && feesPol > 0 ? fmtUsd(feesPol * state.polUsd) : "0,30% / swap")
+      }
+    ];
+
+    for (const c of cards) {
+      const el = document.createElement("div");
+      el.className = "kpi-card";
+      const l = document.createElement("div");
+      l.className = "kpi-label";
+      l.textContent = c.label;
+      const v = document.createElement("div");
+      v.className = "kpi-val";
+      v.textContent = c.val;
+      el.appendChild(l);
+      el.appendChild(v);
+      if (c.sub) {
+        const s = document.createElement("div");
+        s.className = "kpi-sub";
+        s.textContent = c.sub;
+        el.appendChild(s);
+      }
+      grid.appendChild(el);
+    }
+  }
+
+  async function loadPoolChart(row, spanBlocks) {
+    const seq = ++state.analyticsSeq;
+    const svgHost = $("analyticsChartSvg");
+    const metaEl = $("analyticsChartMeta");
+    const prov = getReadProvider();
+
+    $("analyticsChartTitle").textContent = t("analyticsChartTitle", { sym: row.tok.symbol });
+    svgHost.textContent = t("analyticsLoadingChart");
+    metaEl.textContent = "";
+
+    if (!prov || !row.pairAddr || row.pairAddr === ethers.ZeroAddress) {
+      renderPoolChart(row, [], spanBlocks);
+      return;
+    }
+
+    try {
+      const latest = await prov.getBlockNumber();
+      if (seq !== state.analyticsSeq) return;
+
+      const chunks = [];
+      let end = latest;
+      let remaining = spanBlocks;
+      while (remaining > 0 && end > 0) {
+        const step = Math.min(LOG_SPAN, remaining);
+        const start = Math.max(0, end - step + 1);
+        chunks.push({ fromBlock: start, toBlock: end });
+        end = start - 1;
+        remaining -= step;
+      }
+
+      const allSwaps = [];
+      for (const ch of chunks) {
+        try {
+          const logs = await prov.getLogs({
+            address: row.pairAddr,
+            topics: [[SWAP_TOPIC]],
+            fromBlock: ch.fromBlock,
+            toBlock: ch.toBlock
+          });
+          if (seq !== state.analyticsSeq) return;
+          for (const lg of logs) {
+            const ev = decodePairLog(lg, row);
+            if (ev && ev.type === "swap") allSwaps.push(ev);
+          }
+        } catch (_) {
+          // continue remaining chunks
+        }
+      }
+
+      if (seq !== state.analyticsSeq) return;
+      allSwaps.sort((a, b) => (a.blockNumber - b.blockNumber) || (a.logIndex - b.logIndex));
+      state.analyticsSwaps = allSwaps;
+
+      // Atualiza cache de volume caso span seja 10k
+      if (spanBlocks === LOG_SPAN) {
+        const volPol = allSwaps.reduce((a, s) => a + Number(ethers.formatUnits(s.polAmt, 18)), 0);
+        const prices = allSwaps.map((s) => s.pricePolPerTok).filter((p) => p > 0);
+        const deltaPct = prices.length >= 2 ? ((prices[prices.length - 1] - prices[0]) / prices[0]) * 100 : null;
+        state.volumeMap.set(row.tok.key, {
+          volPol,
+          feesPol: volPol * 0.003,
+          swaps: allSwaps.length,
+          deltaPct,
+          spanBlocks
+        });
+      }
+
+      renderAnalyticsKpis(row, allSwaps, spanBlocks);
+      renderPoolChart(row, allSwaps, spanBlocks);
+      updateLpSimulator();
+    } catch (_) {
+      if (seq !== state.analyticsSeq) return;
+      renderPoolChart(row, [], spanBlocks);
+    }
+  }
+
+  function renderPoolChart(row, swaps, spanBlocks) {
+    const svgHost = $("analyticsChartSvg");
+    const metaEl = $("analyticsChartMeta");
+    const m = getRowMetrics(row);
+    const validSwaps = swaps.filter((s) => s.pricePolPerTok > 0);
+
+    const w = 420;
+    const h = 116;
+    const padX = 8;
+    const padTop = 10;
+    const padBot = 18;
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", String(h));
+
+    const defs = document.createElementNS(svgNS, "defs");
+    const grad = document.createElementNS(svgNS, "linearGradient");
+    grad.setAttribute("id", "signoChartGrad");
+    grad.setAttribute("x1", "0");
+    grad.setAttribute("y1", "0");
+    grad.setAttribute("x2", "0");
+    grad.setAttribute("y2", "1");
+    const st1 = document.createElementNS(svgNS, "stop");
+    st1.setAttribute("offset", "0%");
+    st1.setAttribute("stop-color", "#ff8edb");
+    st1.setAttribute("stop-opacity", "0.42");
+    const st2 = document.createElementNS(svgNS, "stop");
+    st2.setAttribute("offset", "100%");
+    st2.setAttribute("stop-color", "#ae52ff");
+    st2.setAttribute("stop-opacity", "0.02");
+    grad.appendChild(st1);
+    grad.appendChild(st2);
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    const pointsData = validSwaps.length >= 2
+      ? validSwaps.map((s) => ({ p: s.pricePolPerTok, vol: Number(ethers.formatUnits(s.polAmt, 18)) }))
+      : (m.pricePol > 0
+        ? [
+          { p: validSwaps[0] ? validSwaps[0].pricePolPerTok : m.pricePol, vol: validSwaps[0] ? Number(ethers.formatUnits(validSwaps[0].polAmt, 18)) : 0 },
+          { p: m.pricePol, vol: 0 }
+        ]
+        : []);
+
+    if (!pointsData.length) {
+      svgHost.textContent = t("noLiqShort");
+      metaEl.textContent = "";
+      return;
+    }
+
+    const prices = pointsData.map((d) => d.p);
+    const minP = Math.min(...prices);
+    const maxP = Math.max(...prices);
+    const span = maxP - minP || maxP * 0.05 || 1;
+    const maxVol = Math.max(...pointsData.map((d) => d.vol), 0);
+
+    // Barras sutis de volume na base
+    if (maxVol > 0) {
+      const barW = Math.max(3, Math.min(12, (w - padX * 2) / pointsData.length * 0.55));
+      pointsData.forEach((d, i) => {
+        if (d.vol <= 0) return;
+        const x = padX + (i / Math.max(1, pointsData.length - 1)) * (w - padX * 2) - barW / 2;
+        const bh = Math.max(3, (d.vol / maxVol) * 28);
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", x.toFixed(1));
+        rect.setAttribute("y", (h - padBot - bh).toFixed(1));
+        rect.setAttribute("width", barW.toFixed(1));
+        rect.setAttribute("height", bh.toFixed(1));
+        rect.setAttribute("rx", "2");
+        rect.setAttribute("fill", "rgba(174,82,255,0.38)");
+        svg.appendChild(rect);
+      });
+    }
+
+    const coords = pointsData.map((d, i) => {
+      const x = padX + (i / Math.max(1, pointsData.length - 1)) * (w - padX * 2);
+      const y = (h - padBot) - ((d.p - minP) / span) * (h - padTop - padBot);
+      return { x, y };
+    });
+
+    const linePts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const areaPts = `${coords[0].x.toFixed(1)},${(h - padBot).toFixed(1)} ${linePts} ${coords[coords.length - 1].x.toFixed(1)},${(h - padBot).toFixed(1)}`;
+
+    const area = document.createElementNS(svgNS, "polygon");
+    area.setAttribute("fill", "url(#signoChartGrad)");
+    area.setAttribute("points", areaPts);
+    svg.appendChild(area);
+
+    const line = document.createElementNS(svgNS, "polyline");
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", validSwaps.length >= 2 ? "#ff8edb" : "#b197fc");
+    line.setAttribute("stroke-width", "2.4");
+    line.setAttribute("stroke-linecap", "round");
+    line.setAttribute("stroke-linejoin", "round");
+    if (validSwaps.length < 2) line.setAttribute("stroke-dasharray", "5 4");
+    line.setAttribute("points", linePts);
+    svg.appendChild(line);
+
+    if (validSwaps.length >= 2 && coords.length <= 40) {
+      for (const c of coords) {
+        const dot = document.createElementNS(svgNS, "circle");
+        dot.setAttribute("cx", c.x.toFixed(1));
+        dot.setAttribute("cy", c.y.toFixed(1));
+        dot.setAttribute("r", "2.5");
+        dot.setAttribute("fill", "#fff");
+        svg.appendChild(dot);
+      }
+    }
+
+    svgHost.textContent = "";
+    svgHost.appendChild(svg);
+
+    metaEl.textContent = "";
+    if (validSwaps.length < 2) {
+      const note = document.createElement("span");
+      note.textContent = t("analyticsNoSwaps", { span: `${Math.round(spanBlocks / 1000)}k` });
+      metaEl.appendChild(note);
+    } else {
+      const deltaPct = ((prices[prices.length - 1] - prices[0]) / prices[0]) * 100;
+      const sMin = document.createElement("span");
+      sMin.textContent = `${t("analyticsMin")}: ${fmtNum(minP, 6)} POL`;
+      const sMax = document.createElement("span");
+      sMax.textContent = `${t("analyticsMax")}: ${fmtNum(maxP, 6)} POL`;
+      const sDel = document.createElement("span");
+      sDel.className = deltaPct >= 0 ? "delta-pos" : "delta-neg";
+      sDel.textContent = `${deltaPct >= 0 ? "+" : ""}${fmtNum(deltaPct, 2)}%`;
+      metaEl.appendChild(sMin);
+      metaEl.appendChild(sMax);
+      metaEl.appendChild(sDel);
+    }
+  }
+
+  function updateLpSimulator() {
+    const out = $("simLpResult");
+    const row = state.analyticsRow;
+    if (!out || !row) return;
+    const m = getRowMetrics(row);
+    const polIn = Number(String($("simLpPol").value || "").replace(",", "."));
+    if (!Number.isFinite(polIn) || polIn <= 0) {
+      out.textContent = t("quoteGtZero");
+      return;
+    }
+    if (!m.hasLiq || m.polRes <= 0) {
+      out.textContent = t("simLpNoLiq");
+      return;
+    }
+    const depositPolTotal = polIn * 2; // POL + equivalente em token
+    const share = (polIn / (m.polRes + polIn)) * 100;
+    const usdStr = state.polUsd !== null ? ` · ≈ ${fmtUsd(depositPolTotal * state.polUsd)}` : "";
+    const volPol = state.analyticsSwaps.reduce((a, s) => a + Number(ethers.formatUnits(s.polAmt, 18)), 0);
+    const estFee = volPol * 0.003 * (share / 100);
+    const feeNote = estFee > 0 ? t("simLpFeeNote", { fee: fmtNum(estFee, 5) }) : "";
+
+    out.textContent = t("simLpText", {
+      pol: fmtNum(polIn, 2),
+      sym: row.tok.symbol,
+      share: fmtNum(share, 2),
+      total: fmtNum(depositPolTotal, 2),
+      usd: usdStr,
+      feeNote
+    });
   }
 
   // ---------- Farm / Staking de SING ----------
@@ -4106,6 +4960,17 @@
     $("removeLiqBtn").textContent = t("btnRemoveLiq");
     $("liqRemoveHint").textContent = t("liqRemoveHint");
 
+    $("subPoolList").textContent = t("subPoolList");
+    $("subPoolRanking").textContent = t("subPoolRanking");
+    $("scopeZodiac").textContent = t("scopeZodiac");
+    $("scopeAll").textContent = t("scopeAll");
+    $("sortTvl").textContent = t("sortTvl");
+    $("sortPrice").textContent = t("sortPrice");
+    $("sortVol").textContent = t("sortVol");
+    $("scanVolBtn").textContent = state.volumeScanning
+      ? t("scanningVol")
+      : (state.volumeScanned ? t("volScanned") : t("scanVolBtn"));
+
     $("refreshPoolsBtn").textContent = t("btnRefresh");
     $("refreshFarmBtn").textContent = t("btnRefresh");
     $("refreshPortBtn").textContent = t("btnRefresh");
@@ -4151,12 +5016,15 @@
     refreshQuote(true);
     updateLiqPrice();
     updateRemovePreview();
+    updateMarketTicker();
     renderPools();
+    renderRanking();
     renderFarm();
     renderPortfolio();
     renderHistory();
     if (state.liveFromBlock !== null) renderLiveActivity();
     if (!$("contractsModal").hidden) openContractsModal();
+    if (!$("analyticsModal").hidden && state.analyticsRow) openPoolAnalytics(state.analyticsRow);
   }
 
   function renderContractLinks() {
@@ -4388,6 +5256,57 @@
     document.querySelectorAll("[data-liqtab]").forEach((btn) => {
       btn.addEventListener("click", () => switchLiqSubtab(btn.dataset.liqtab));
     });
+
+    document.querySelectorAll("[data-pooltab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchPoolSubtab(btn.dataset.pooltab));
+    });
+
+    $("marketTicker").addEventListener("click", () => {
+      switchTab("pools");
+      switchPoolSubtab("ranking");
+    });
+
+    document.querySelectorAll("[data-rankscope]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.rankScope = btn.dataset.rankscope;
+        if (state.rankScope !== "zodiac") state.rankElement = null;
+        document.querySelectorAll("[data-rankscope]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.rankscope === state.rankScope);
+        });
+        renderRanking();
+      });
+    });
+
+    document.querySelectorAll("[data-ranksort]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.rankSort = btn.dataset.ranksort;
+        document.querySelectorAll("[data-ranksort]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ranksort === state.rankSort);
+        });
+        if (state.rankSort === "vol" && !state.volumeScanned) {
+          scanRecentVolume();
+        }
+        renderRanking();
+      });
+    });
+
+    $("scanVolBtn").addEventListener("click", scanRecentVolume);
+
+    $("analyticsModalClose").addEventListener("click", closePoolAnalytics);
+    $("analyticsModal").addEventListener("click", (e) => {
+      if (e.target === $("analyticsModal")) closePoolAnalytics();
+    });
+    document.querySelectorAll("[data-chartspan]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const span = Number(btn.dataset.chartspan) || LOG_SPAN;
+        state.analyticsSpan = span;
+        document.querySelectorAll("[data-chartspan]").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.chartspan) === span);
+        });
+        if (state.analyticsRow) loadPoolChart(state.analyticsRow, span);
+      });
+    });
+    $("simLpPol").addEventListener("input", updateLpSimulator);
 
     document.querySelectorAll("[data-acttab]").forEach((btn) => {
       btn.addEventListener("click", () => switchActSubtab(btn.dataset.acttab));

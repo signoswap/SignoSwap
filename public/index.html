@@ -441,10 +441,161 @@
     border-radius: 10px; padding: 8px 10px; margin: 8px 0; font-size: 0.8rem;
   }
   .farm-pending strong { color: #ff8edb; font-size: 0.9rem; }
+
+  /* Ticker de mercado + Batalha dos Signos & Analytics (v11) */
+  .market-ticker {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    width: 100%; margin-bottom: 12px; padding: 9px 14px; border-radius: 14px;
+    background: linear-gradient(90deg, rgba(174,82,255,0.2), rgba(255,142,219,0.14));
+    border: 1px solid rgba(255,142,219,0.32); color: #f4e6ff;
+    font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left;
+    transition: all 0.2s ease;
+  }
+  .market-ticker:hover {
+    border-color: rgba(255,142,219,0.65);
+    background: linear-gradient(90deg, rgba(174,82,255,0.3), rgba(255,142,219,0.22));
+  }
+  .ticker-left {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ticker-cta {
+    color: #ff8edb; font-weight: 800; white-space: nowrap; flex-shrink: 0; font-size: 0.76rem;
+  }
+  .podium-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .podium-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .podium-card:hover { transform: translateY(-2px); border-color: rgba(255,142,219,0.55); }
+  .podium-card.rank-1 {
+    background: linear-gradient(180deg, rgba(255,215,100,0.16), rgba(174,82,255,0.12));
+    border-color: rgba(255,215,100,0.5);
+  }
+  .podium-card.rank-2 { border-color: rgba(210,220,235,0.42); }
+  .podium-card.rank-3 { border-color: rgba(235,165,110,0.42); }
+  .podium-medal { font-size: 1.05rem; line-height: 1; }
+  .podium-emoji { font-size: 1.3rem; line-height: 1.1; }
+  .podium-name { font-size: 0.8rem; font-weight: 800; color: #fff; }
+  .podium-tvl { font-size: 0.74rem; font-weight: 700; color: #b8ffd9; }
+  .podium-share { font-size: 0.68rem; color: #cfb6e2; }
+  .elem-box {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 13px; padding: 10px 11px; margin-bottom: 12px;
+  }
+  .elem-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 0.76rem; font-weight: 700; color: #ffb3e6; margin-bottom: 7px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .elem-bar {
+    display: flex; height: 9px; border-radius: 999px; overflow: hidden;
+    background: rgba(255,255,255,0.08); margin-bottom: 8px;
+  }
+  .elem-seg { height: 100%; transition: width 0.35s ease; }
+  .elem-seg.fire { background: linear-gradient(90deg, #ff6b4a, #ff9944); }
+  .elem-seg.earth { background: linear-gradient(90deg, #5fd47f, #9be15d); }
+  .elem-seg.air { background: linear-gradient(90deg, #74c0fc, #b197fc); }
+  .elem-seg.water { background: linear-gradient(90deg, #3bc9db, #5c7cfa); }
+  .elem-chips {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+  }
+  .elem-chip {
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+    border-radius: 9px; padding: 5px 4px; color: #e9d9f7; cursor: pointer;
+    font-size: 0.71rem; font-weight: 700; text-align: center; transition: all 0.2s ease;
+  }
+  .elem-chip:hover, .elem-chip.active {
+    border-color: rgba(255,142,219,0.6); background: rgba(174,82,255,0.28); color: #fff;
+  }
+  .elem-chip small { display: block; font-size: 0.66rem; color: #bfa4d6; font-weight: 600; }
+  .rank-controls {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;
+  }
+  .chip-btn {
+    padding: 5px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+    color: #d8b9e8; font-size: 0.74rem; font-weight: 700; transition: all 0.2s ease;
+  }
+  .chip-btn.active, .chip-btn:hover {
+    background: rgba(174,82,255,0.34); color: #fff; border-color: rgba(255,142,219,0.55);
+  }
+  .rank-row {
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 13px; padding: 10px 12px; transition: border-color 0.2s ease;
+  }
+  .rank-row:hover { border-color: rgba(255,142,219,0.45); }
+  .rank-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
+  }
+  .rank-id {
+    display: flex; align-items: center; gap: 7px; min-width: 0;
+  }
+  .rank-num {
+    min-width: 24px; text-align: center; font-size: 0.76rem; font-weight: 800;
+    color: #ff8edb; background: rgba(255,142,219,0.14); border-radius: 8px; padding: 2px 5px;
+  }
+  .elem-tag {
+    font-size: 0.64rem; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.09); color: #e2ccf5; white-space: nowrap;
+  }
+  .rank-bar-track {
+    height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08);
+    overflow: hidden; margin-bottom: 7px;
+  }
+  .rank-bar-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #ae52ff, #ff8edb);
+  }
+  .rank-metrics {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    font-size: 0.76rem; color: #d8b9e8; margin-bottom: 8px;
+  }
+  .delta-pos { color: #b8ffd9; font-weight: 700; }
+  .delta-neg { color: #ffb0b0; font-weight: 700; }
+
+  /* Modal Analytics da Pool */
+  .kpi-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+  }
+  .kpi-card {
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px; padding: 9px 10px;
+  }
+  .kpi-label { font-size: 0.7rem; color: #bfa4d6; margin-bottom: 3px; }
+  .kpi-val { font-size: 0.92rem; font-weight: 800; color: #fff; }
+  .kpi-sub { font-size: 0.7rem; color: #b8ffd9; margin-top: 2px; }
+  .chart-card {
+    background: rgba(15,0,28,0.62); border: 1px solid rgba(255,142,219,0.26);
+    border-radius: 13px; padding: 10px 11px; margin-bottom: 12px;
+  }
+  .chart-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    flex-wrap: wrap; margin-bottom: 8px; font-size: 0.76rem; color: #d8b9e8;
+  }
+  .chart-ranges { display: flex; gap: 4px; }
+  .chart-meta {
+    display: flex; justify-content: space-between; font-size: 0.71rem; color: #bfa4d6;
+    margin-top: 6px; flex-wrap: wrap; gap: 6px;
+  }
+  .sim-box {
+    background: rgba(174,82,255,0.1); border: 1px solid rgba(255,142,219,0.25);
+    border-radius: 12px; padding: 9px 11px; margin-bottom: 12px; font-size: 0.78rem; color: #e9d9f7;
+  }
+  .sim-box input[type="number"] {
+    font-size: 0.84rem; padding: 6px 9px; border-radius: 9px; max-width: 120px;
+  }
   @media (max-width: 500px) {
     .farm-controls { grid-template-columns: 1fr; }
     .tabs { gap: 4px; }
     .tab { font-size: 0.7rem; padding: 8px 2px; }
+    .elem-chips { grid-template-columns: repeat(2, 1fr); }
+    .podium-grid { gap: 5px; }
+    .podium-card { padding: 8px 5px; }
   }
   footer {
     margin-top: 20px; text-align: center; font-size: 0.76rem; color: #9c88b0; line-height: 1.6;
@@ -477,6 +628,11 @@
         <button class="wallet" id="connectBtn" type="button">Conectar carteira</button>
       </div>
     </header>
+
+    <button class="market-ticker" id="marketTicker" type="button" hidden>
+      <span class="ticker-left" id="tickerText">🏆 …</span>
+      <span class="ticker-cta" id="tickerCta">Ranking ↗</span>
+    </button>
 
     <div class="card">
       <div class="setup-warn" id="setupWarn" hidden></div>
@@ -633,6 +789,11 @@
       </section>
 
       <section id="panel-pools" hidden>
+        <div class="subtabs">
+          <button class="subtab active" data-pooltab="list" id="subPoolList" type="button">💧 Pools</button>
+          <button class="subtab" data-pooltab="ranking" id="subPoolRanking" type="button">🏆 Batalha dos Signos</button>
+        </div>
+
         <div class="pools-summary">
           <div class="summary-metrics">
             <span class="summary-tvl" id="totalTvlText">Carregando mercado…</span>
@@ -641,16 +802,45 @@
           <button class="mini" id="refreshPoolsBtn" type="button" style="padding: 8px 12px;">↻ Atualizar</button>
         </div>
 
-        <div class="pools-toolbar">
-          <input type="text" id="poolSearch" placeholder="Filtrar signo (ex.: Áries, SING)..." />
-          <label class="check-row" style="margin-bottom:0; white-space:nowrap;">
-            <input type="checkbox" id="onlyMyPools" />
-            <span id="lblOnlyMyPools">Só minhas</span>
-          </label>
+        <div id="pools-view-list">
+          <div class="pools-toolbar">
+            <input type="text" id="poolSearch" placeholder="Filtrar signo (ex.: Áries, SING)..." />
+            <label class="check-row" style="margin-bottom:0; white-space:nowrap;">
+              <input type="checkbox" id="onlyMyPools" />
+              <span id="lblOnlyMyPools">Só minhas</span>
+            </label>
+          </div>
+
+          <div class="pools-list" id="poolsList">
+            <div class="pool-box">Carregando pools na Polygon…</div>
+          </div>
         </div>
 
-        <div class="pools-list" id="poolsList">
-          <div class="pool-box">Carregando pools na Polygon…</div>
+        <div id="pools-view-ranking" hidden>
+          <div class="podium-grid" id="rankingPodium"></div>
+
+          <div class="elem-box" id="elementBattleBox">
+            <div class="elem-head">
+              <span id="elemBattleTitle">⚡ Batalha dos Elementos</span>
+              <span id="elemBattleSub">TVL dos 12 Signos</span>
+            </div>
+            <div class="elem-bar" id="elemBar"></div>
+            <div class="elem-chips" id="elemChips"></div>
+          </div>
+
+          <div class="rank-controls">
+            <button class="chip-btn active" data-rankscope="zodiac" id="scopeZodiac" type="button">♈ 12 Signos</button>
+            <button class="chip-btn" data-rankscope="all" id="scopeAll" type="button">🌐 Todos</button>
+            <span style="flex:1;"></span>
+            <button class="chip-btn active" data-ranksort="tvl" id="sortTvl" type="button">TVL</button>
+            <button class="chip-btn" data-ranksort="price" id="sortPrice" type="button">Preço</button>
+            <button class="chip-btn" data-ranksort="vol" id="sortVol" type="button">Volume</button>
+            <button class="chip-btn" id="scanVolBtn" type="button" title="Escanear volume recente on-chain">📊 Vol. ao vivo</button>
+          </div>
+
+          <div class="pools-list" id="rankingList">
+            <div class="pool-box">Carregando ranking dos signos…</div>
+          </div>
         </div>
       </section>
 
@@ -769,11 +959,46 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="analyticsModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="analyticsModalTitle">
+      <div class="modal-head">
+        <h2 id="analyticsModalTitle">📈 Analytics da Pool</h2>
+        <button class="modal-close" id="analyticsModalClose" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div style="overflow-y:auto; padding-right:2px;">
+        <div class="kpi-grid" id="analyticsKpis"></div>
+        <div class="chart-card">
+          <div class="chart-head">
+            <span id="analyticsChartTitle">Preço on-chain</span>
+            <div class="chart-ranges">
+              <button class="chip-btn active" data-chartspan="10000" type="button">10k bl.</button>
+              <button class="chip-btn" data-chartspan="30000" type="button">30k bl.</button>
+              <button class="chip-btn" data-chartspan="50000" type="button">50k bl.</button>
+            </div>
+          </div>
+          <div id="analyticsChartSvg" style="min-height:110px; display:flex; align-items:center; justify-content:center; color:#bfa4d6; font-size:0.8rem;"></div>
+          <div class="chart-meta" id="analyticsChartMeta"></div>
+        </div>
+        <div class="sim-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong id="simLpTitle">🧮 Simulador de Liquidez (LP)</strong>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <input type="number" id="simLpPol" value="10" min="0.1" step="any" />
+              <span style="font-weight:700; color:#ff8edb;">POL</span>
+            </div>
+          </div>
+          <div id="simLpResult" style="font-size:0.76rem; color:#d8b9e8; line-height:1.45;"></div>
+        </div>
+        <div class="pool-actions" id="analyticsActions"></div>
+      </div>
+    </div>
+  </div>
+
   <script
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="config.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
