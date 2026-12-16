@@ -3561,10 +3561,10 @@
 
       const count = Number(poolLen);
       const withUser = Boolean(state.account && state.chainOk);
-      const pools = [];
+      const infos = await Promise.all(Array.from({ length: count }, (_, pid) => farm.poolInfo(pid)));
+      if (seq !== state.farmSeq) return;
 
-      for (let pid = 0; pid < count; pid++) {
-        const info = await farm.poolInfo(pid);
+      const pools = await Promise.all(infos.map(async (info, pid) => {
         const stakeAddr = info.stakeToken;
         const lower = stakeAddr.toLowerCase();
 
@@ -3623,7 +3623,7 @@
           walletBal = wBal || 0n;
         }
 
-        pools.push({
+        return {
           pid,
           stakeAddr,
           label,
@@ -3637,8 +3637,8 @@
           walletBal,
           pairKeyA,
           pairKeyB
-        });
-      }
+        };
+      }));
 
       if (seq !== state.farmSeq) return;
       state.farmData = {
@@ -3748,10 +3748,16 @@
       card.className = "pool-item";
 
       let aprStr = "APR —";
-      if (activeEmission && fd.totalAllocPoint > 0n && p.allocPoint > 0n && p.stakedPolVal > 0 && singPricePol > 0) {
-        const singPerYear = Number(ethers.formatUnits(fd.rewardPerSec * 31536000n, 18)) * (Number(p.allocPoint) / Number(fd.totalAllocPoint));
-        const apr = ((singPerYear * singPricePol) / p.stakedPolVal) * 100;
-        aprStr = `APR ${fmtNum(apr, 1)}%`;
+      if (activeEmission && fd.totalAllocPoint > 0n && p.allocPoint > 0n) {
+        const poolShare = Number(p.allocPoint) / Number(fd.totalAllocPoint);
+        if (p.stakedPolVal > 0 && singPricePol > 0) {
+          const singPerYear = Number(ethers.formatUnits(fd.rewardPerSec * 31536000n, 18)) * poolShare;
+          const apr = ((singPerYear * singPricePol) / p.stakedPolVal) * 100;
+          aprStr = `APR ${fmtNum(apr, 1)}%`;
+        } else {
+          const poolPerDay = singPerDay * poolShare;
+          aprStr = `⚡ ${fmtNum(poolPerDay, 0)} SING/d`;
+        }
       } else if (!activeEmission) {
         aprStr = "APR 0%";
       }
