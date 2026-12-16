@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.signoswap.dex",
+      "sha256_cert_fingerprints": [
+        "9A:B8:76:9D:C4:0D:71:1A:3A:8E:33:F5:4F:4E:ED:6A:DB:D0:FE:6E:74:1B:44:8B:B4:23:50:BB:83:F3:FF:B6"
+      ]
+    }
+  }
+]

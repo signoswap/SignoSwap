@@ -67,3 +67,13 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# Android TWA secrets and build outputs (NEVER commit keystore or passwords!)
+android-app/*.jks
+android-app/*.keystore
+android-app/keystore.properties
+android-app/local.properties
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/release/
