@@ -49,6 +49,9 @@
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
   .brand .logo { color: #ff8edb; text-shadow: 0 0 12px #ff8edb; }
+  .header-right {
+    display: flex; align-items: center; gap: 8px;
+  }
   .badge {
     font-size: 0.7rem; font-weight: 600; padding: 4px 9px; border-radius: 999px;
     border: 1px solid rgba(174,82,255,0.6); color: #d8b9e8; background: rgba(174,82,255,0.12);
@@ -59,8 +62,14 @@
     cursor: pointer;
   }
   .badge.warn:hover { background: rgba(255,92,92,0.28); }
+  .lang-btn {
+    font-weight: 700; font-size: 0.78rem; padding: 8px 10px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.07); color: #e9d9f7;
+    cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+  }
+  .lang-btn:hover { background: rgba(174,82,255,0.28); border-color: rgba(255,142,219,0.5); }
   .wallet {
-    font-weight: 700; font-size: 0.9rem; padding: 10px 16px; border-radius: 14px;
+    font-weight: 700; font-size: 0.9rem; padding: 10px 14px; border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff;
     cursor: pointer; transition: all 0.25s ease; white-space: nowrap;
   }
@@ -92,7 +101,7 @@
   .subtabs { display: flex; gap: 6px; margin-bottom: 14px; }
   .subtab {
     flex: 1; padding: 8px 10px; border-radius: 10px; cursor: pointer;
-    background: rgba(255,255,255,0.05); color: #bfa4d6; font-weight: 600; font-size: 0.85rem;
+    background: rgba(255,255,255,0.05); color: #bfa4d6; font-weight: 600; font-size: 0.84rem;
     border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s ease;
   }
   .subtab.active {
@@ -222,17 +231,52 @@
   .status a { color: #ffb3e6; }
   .desc {
     margin-top: 18px; font-size: 0.92rem; font-style: italic; text-align: center;
-    color: #d8b9e8; min-height: 40px; line-height: 1.45;
+    color: #d8b9e8; min-height: 36px; line-height: 1.45;
+  }
+
+  /* Atividade (Minhas trocas + Ao vivo on-chain) */
+  .activity-wrap {
+    margin-top: 16px;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: inset 0 0 8px rgba(255,100,255,0.18);
+  }
+  .activity-wrap .subtabs { margin-bottom: 10px; }
+  .live-bar {
+    display: flex; gap: 6px; align-items: center; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .live-bar select {
+    flex: 1; min-width: 150px; font-size: 0.84rem; padding: 7px 10px;
+  }
+  .live-meta {
+    font-size: 0.75rem; color: #bfa4d6; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .spark-wrap {
+    background: rgba(20,0,36,0.55); border: 1px solid rgba(255,142,219,0.22);
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
+  }
+  .spark-head {
+    display: flex; justify-content: space-between; font-size: 0.74rem; color: #d8b9e8; margin-bottom: 4px;
   }
   .history {
-    margin-top: 16px; max-height: 165px; overflow-y: auto; padding: 14px;
-    font-size: 0.85rem; color: #ffb3e6;
-    background: rgba(255,255,255,0.06); border-radius: 15px;
-    box-shadow: inset 0 0 8px rgba(255,100,255,0.3);
+    max-height: 190px; overflow-y: auto; padding-right: 4px;
+    font-size: 0.83rem; color: #ffb3e6;
     scrollbar-width: thin; scrollbar-color: rgba(255,142,219,0.45) transparent;
   }
-  .history p { margin-bottom: 8px; line-height: 1.4; }
+  .history p { margin-bottom: 8px; line-height: 1.45; }
   .history a { color: #d8b9e8; }
+  .feed-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    padding: 6px 8px; border-radius: 9px; background: rgba(255,255,255,0.04);
+    margin-bottom: 6px; font-size: 0.8rem; color: #f0defa;
+  }
+  .feed-row a { color: #ff8edb; white-space: nowrap; text-decoration: none; font-weight: 700; }
+  .feed-row a:hover { text-decoration: underline; }
+  .feed-sub { display: block; font-size: 0.72rem; color: #bfa4d6; }
+
   .hint { font-size: 0.8rem; color: #bfa4d6; margin-top: 10px; line-height: 1.4; }
   .liq-empty { font-size: 0.85rem; color: #ffe3a3; margin-bottom: 12px; }
 
@@ -254,12 +298,12 @@
     max-height: 460px; overflow-y: auto; padding-right: 4px;
     scrollbar-width: thin; scrollbar-color: rgba(255,142,219,0.45) transparent;
   }
-  .pools-list::-webkit-scrollbar, .history::-webkit-scrollbar { width: 6px; }
-  .pools-list::-webkit-scrollbar-track, .history::-webkit-scrollbar-track { background: transparent; }
-  .pools-list::-webkit-scrollbar-thumb, .history::-webkit-scrollbar-thumb {
+  .pools-list::-webkit-scrollbar, .history::-webkit-scrollbar, .contracts-list::-webkit-scrollbar { width: 6px; }
+  .pools-list::-webkit-scrollbar-track, .history::-webkit-scrollbar-track, .contracts-list::-webkit-scrollbar-track { background: transparent; }
+  .pools-list::-webkit-scrollbar-thumb, .history::-webkit-scrollbar-thumb, .contracts-list::-webkit-scrollbar-thumb {
     background: rgba(255,142,219,0.38); border-radius: 999px;
   }
-  .pools-list::-webkit-scrollbar-thumb:hover, .history::-webkit-scrollbar-thumb:hover {
+  .pools-list::-webkit-scrollbar-thumb:hover, .history::-webkit-scrollbar-thumb:hover, .contracts-list::-webkit-scrollbar-thumb:hover {
     background: rgba(255,142,219,0.65);
   }
   .pool-item {
@@ -284,7 +328,7 @@
   }
   .pool-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .pill-btn {
-    flex: 1; min-width: 74px; padding: 7px 9px; border-radius: 9px; cursor: pointer;
+    flex: 1; min-width: 70px; padding: 7px 9px; border-radius: 9px; cursor: pointer;
     border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
     color: #fff; font-size: 0.78rem; font-weight: 700; transition: all 0.2s ease;
     text-align: center; text-decoration: none;
@@ -299,27 +343,31 @@
     font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
     color: #ffb3e6; margin: 10px 0 8px;
   }
+  .footer-btns {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px;
+  }
   .install-btn {
-    margin-top: 8px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
     border: 1px solid rgba(255,142,219,0.45); background: rgba(174,82,255,0.18);
     color: #fff; font-size: 0.76rem; font-weight: 700;
   }
   .install-btn:hover { background: rgba(255,142,219,0.32); }
 
-  /* Modal carteiras */
+  /* Modais */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 50;
-    background: rgba(8, 0, 18, 0.78); backdrop-filter: blur(6px);
+    background: rgba(8, 0, 18, 0.8); backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-backdrop[hidden] { display: none; }
   .modal {
-    width: 100%; max-width: 380px;
+    width: 100%; max-width: 420px; max-height: 86vh; display: flex; flex-direction: column;
     background: #1b092b; border: 1px solid rgba(255,142,219,0.35);
     border-radius: 20px; padding: 20px; box-shadow: 0 0 36px rgba(174,82,255,0.35);
   }
+  .modal.wide { max-width: 500px; }
   .modal-head {
-    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
   }
   .modal-head h2 { font-size: 1.05rem; color: #fff; }
   .modal-close {
@@ -337,6 +385,24 @@
   }
   .wallet-opt:hover { background: rgba(174,82,255,0.25); border-color: rgba(255,142,219,0.55); }
   .wallet-opt img { width: 28px; height: 28px; border-radius: 8px; object-fit: contain; }
+  .contracts-note {
+    font-size: 0.78rem; color: #cfb6e2; line-height: 1.45; margin-bottom: 12px;
+    background: rgba(174,82,255,0.12); border: 1px solid rgba(255,142,219,0.25);
+    border-radius: 10px; padding: 9px 10px;
+  }
+  .contracts-list {
+    overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 7px;
+    scrollbar-width: thin; scrollbar-color: rgba(255,142,219,0.45) transparent;
+  }
+  .contract-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 11px; padding: 8px 10px;
+  }
+  .contract-info { min-width: 0; }
+  .contract-name { font-size: 0.84rem; font-weight: 700; color: #fff; }
+  .contract-addr { font-size: 0.73rem; color: #bfa4d6; font-family: monospace; }
+  .contract-acts { display: flex; gap: 5px; flex-shrink: 0; }
 
   footer {
     margin-top: 20px; text-align: center; font-size: 0.76rem; color: #9c88b0; line-height: 1.6;
@@ -346,14 +412,15 @@
   @media (max-width: 600px) {
     .page { padding: 16px 12px 36px; }
     .brand { font-size: 1.1rem; }
-    .wallet { font-size: 0.8rem; padding: 8px 12px; }
+    .wallet { font-size: 0.8rem; padding: 8px 11px; }
     .card { padding: 18px 14px 22px; }
     .tab { font-size: 0.8rem; padding: 9px 4px; }
   }
-  @media (max-width: 380px) {
+  @media (max-width: 400px) {
     header { flex-direction: column; align-items: stretch; }
     .brand { justify-content: space-between; }
-    .wallet { width: 100%; text-align: center; }
+    .header-right { width: 100%; }
+    .wallet { flex: 1; text-align: center; }
   }
 </style>
 </head>
@@ -363,23 +430,26 @@
   <div class="page">
     <header>
       <div class="brand"><span class="logo">✦</span> SignoSwap <span class="badge" id="networkBadge">…</span></div>
-      <button class="wallet" id="connectBtn">Conectar carteira</button>
+      <div class="header-right">
+        <button class="lang-btn" id="langBtn" type="button" title="Switch language / Trocar idioma">PT</button>
+        <button class="wallet" id="connectBtn" type="button">Conectar carteira</button>
+      </div>
     </header>
 
     <div class="card">
       <div class="setup-warn" id="setupWarn" hidden></div>
 
       <div class="tabs">
-        <button class="tab active" data-tab="swap" type="button">Trocar</button>
-        <button class="tab" data-tab="liq" type="button">Liquidez</button>
-        <button class="tab" data-tab="pools" type="button">Pools</button>
-        <button class="tab" data-tab="portfolio" type="button">Portfólio</button>
+        <button class="tab active" data-tab="swap" id="tabSwap" type="button">Trocar</button>
+        <button class="tab" data-tab="liq" id="tabLiq" type="button">Liquidez</button>
+        <button class="tab" data-tab="pools" id="tabPools" type="button">Pools</button>
+        <button class="tab" data-tab="portfolio" id="tabPortfolio" type="button">Portfólio</button>
       </div>
 
       <section id="panel-swap">
         <div class="swap-box">
           <div class="label-row">
-            <label for="fromToken">De:</label>
+            <label for="fromToken" id="lblFrom">De:</label>
             <span class="mode-tag" id="inModeTag"></span>
           </div>
           <div class="field" style="margin-bottom: 10px;">
@@ -401,7 +471,7 @@
 
         <div class="swap-box" style="margin-bottom: 14px;">
           <div class="label-row">
-            <label for="toToken">Para:</label>
+            <label for="toToken" id="lblTo">Para:</label>
             <span class="mode-tag" id="outModeTag"></span>
           </div>
           <div class="field" style="margin-bottom: 10px;">
@@ -417,7 +487,7 @@
         </div>
 
         <div class="field">
-          <label for="slippageCustom">Slippage:</label>
+          <label for="slippageCustom" id="lblSlippage">Slippage:</label>
           <div class="slip-row">
             <button class="slip-btn" data-bps="50" type="button">0,5%</button>
             <button class="slip-btn active" data-bps="100" type="button">1%</button>
@@ -430,7 +500,7 @@
 
         <label class="check-row">
           <input type="checkbox" id="exactApprove" checked />
-          <span>Aprovar apenas o valor exato da operação (mais seguro)</span>
+          <span id="lblExactApprove">Aprovar apenas o valor exato da operação (mais seguro)</span>
         </label>
 
         <div class="quote" id="quoteBox">Informe um valor acima ou abaixo para ver a cotação ao vivo.</div>
@@ -438,8 +508,8 @@
         <div class="route-card" id="routeCard" hidden>
           <div class="route-path" id="routePath"></div>
           <div class="route-grid">
-            <span>Taxa LP: <strong id="lpFeeText">0,30%</strong></span>
-            <span>Gas est.: <strong id="gasEstText">—</strong></span>
+            <span><span id="lblLpFee">Taxa LP:</span> <strong id="lpFeeText">0,30%</strong></span>
+            <span><span id="lblGasEst">Gas est.:</span> <strong id="gasEstText">—</strong></span>
           </div>
         </div>
 
@@ -447,15 +517,15 @@
       </section>
 
       <section id="panel-liq" hidden>
-        <p class="liq-empty" hidden>Nenhum token de signo configurado ainda — complete o deploy e o config.js.</p>
+        <p class="liq-empty" id="liqEmptyWarn" hidden>Nenhum token de signo configurado ainda — complete o deploy e o config.js.</p>
 
         <div class="subtabs">
-          <button class="subtab active" data-liqtab="add" type="button">Adicionar</button>
-          <button class="subtab" data-liqtab="remove" type="button">Remover</button>
+          <button class="subtab active" data-liqtab="add" id="subAdd" type="button">Adicionar</button>
+          <button class="subtab" data-liqtab="remove" id="subRemove" type="button">Remover</button>
         </div>
 
         <div class="field">
-          <label for="liqToken">Token (par com POL):</label>
+          <label for="liqToken" id="lblLiqToken">Token (par com POL):</label>
           <select id="liqToken"></select>
         </div>
 
@@ -463,7 +533,7 @@
 
         <div id="liq-add">
           <div class="field">
-            <label for="liqTokenAmount">Quantidade de tokens:</label>
+            <label for="liqTokenAmount" id="lblLiqTokAmt">Quantidade de tokens:</label>
             <div class="row">
               <input type="number" id="liqTokenAmount" placeholder="ex.: 10000" min="0" step="any" />
               <button class="mini" id="liqTokMaxBtn" type="button">MAX</button>
@@ -472,7 +542,7 @@
           </div>
 
           <div class="field">
-            <label for="liqPolAmount">Quantidade de POL:</label>
+            <label for="liqPolAmount" id="lblLiqPolAmt">Quantidade de POL:</label>
             <div class="row">
               <input type="number" id="liqPolAmount" placeholder="ex.: 10" min="0" step="any" />
               <button class="mini" id="liqPolMaxBtn" type="button">MAX</button>
@@ -483,12 +553,12 @@
           <div class="hint" id="liqPriceHint">O primeiro depósito define o preço inicial do par.</div>
 
           <button class="btn" id="addLiqBtn" type="button" style="margin-top: 14px;">Adicionar liquidez</button>
-          <div class="hint">Cria (ou reforça) o par SIGNO/POL. Sem liquidez, não há como trocar aquele token.</div>
+          <div class="hint" id="liqAddHint">Cria (ou reforça) o par SIGNO/POL. Sem liquidez, não há como trocar aquele token.</div>
         </div>
 
         <div id="liq-remove" hidden>
           <div class="field">
-            <label for="removePctRange">Porcentagem a remover: <strong id="removePctLabel">50%</strong></label>
+            <label for="removePctRange"><span id="lblRemovePct">Porcentagem a remover:</span> <strong id="removePctLabel">50%</strong></label>
             <div class="pct-row">
               <button class="pct-btn" data-pct="25" type="button">25%</button>
               <button class="pct-btn active" data-pct="50" type="button">50%</button>
@@ -501,7 +571,7 @@
           <div class="quote" id="removePreview">Conecte a carteira para ver sua liquidez disponível.</div>
 
           <button class="btn secondary" id="removeLiqBtn" type="button">Remover liquidez</button>
-          <div class="hint">Queima seus LP tokens e devolve os tokens + POL direto para sua carteira.</div>
+          <div class="hint" id="liqRemoveHint">Queima seus LP tokens e devolve os tokens + POL direto para sua carteira.</div>
         </div>
       </section>
 
@@ -518,7 +588,7 @@
           <input type="text" id="poolSearch" placeholder="Filtrar signo (ex.: Áries, SING)..." />
           <label class="check-row" style="margin-bottom:0; white-space:nowrap;">
             <input type="checkbox" id="onlyMyPools" />
-            <span>Só minhas</span>
+            <span id="lblOnlyMyPools">Só minhas</span>
           </label>
         </div>
 
@@ -543,16 +613,47 @@
 
       <div class="desc" id="descSigno">Escolha um signo para ver sua descrição mística.</div>
 
-      <div class="history" id="historyLog">
-        <p><em>Histórico de swaps aparecerá aqui...</em></p>
+      <div class="activity-wrap">
+        <div class="subtabs">
+          <button class="subtab active" data-acttab="local" id="actLocalTab" type="button">Minhas trocas</button>
+          <button class="subtab" data-acttab="onchain" id="actLiveTab" type="button">Ao vivo na DEX</button>
+        </div>
+
+        <div id="act-local">
+          <div class="history" id="historyLog">
+            <p><em>Histórico de swaps aparecerá aqui...</em></p>
+          </div>
+        </div>
+
+        <div id="act-onchain" hidden>
+          <div class="live-bar">
+            <select id="livePairFilter"></select>
+            <button class="mini" id="liveRefreshBtn" type="button" style="padding: 7px 10px;">↻</button>
+          </div>
+          <div class="live-meta">
+            <span id="liveRangeInfo"></span>
+            <button class="pill-btn icon-only" id="liveOlderBtn" type="button" style="padding: 4px 8px; font-size: 0.72rem;">+10k blocos</button>
+          </div>
+          <div class="spark-wrap" id="sparkWrap" hidden>
+            <div class="spark-head">
+              <span id="sparkTitle"></span>
+              <span id="sparkDelta"></span>
+            </div>
+            <div id="sparkSvg"></div>
+          </div>
+          <div class="history" id="liveFeedLog"></div>
+        </div>
       </div>
     </div>
 
     <footer id="footerInfo">
-      SignoSwap é uma DEX na rede Polygon baseada no Uniswap V2.<br />
+      <span id="footerLine1">SignoSwap é uma DEX na rede Polygon baseada no Uniswap V2.</span><br />
       <span id="contractLinks"></span><br />
-      Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.<br />
-      <button class="install-btn" id="installAppBtn" type="button" hidden>📲 Instalar SignoSwap como App</button>
+      <span id="footerLine2">Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.</span>
+      <div class="footer-btns">
+        <button class="install-btn" id="openContractsBtn" type="button">🛡️ Contratos oficiais</button>
+        <button class="install-btn" id="installAppBtn" type="button" hidden>📲 Instalar SignoSwap como App</button>
+      </div>
     </footer>
   </div>
 
@@ -566,11 +667,22 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="contractsModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="contractsModalTitle">
+      <div class="modal-head">
+        <h2 id="contractsModalTitle">🛡️ Contratos Oficiais & Transparência</h2>
+        <button class="modal-close" id="contractsModalClose" type="button" aria-label="Fechar">×</button>
+      </div>
+      <div class="contracts-note" id="contractsNote"></div>
+      <div class="contracts-list" id="contractsList"></div>
+    </div>
+  </div>
+
   <script
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="config.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

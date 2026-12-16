@@ -24,7 +24,10 @@
     "function totalSupply() view returns (uint256)",
     "function balanceOf(address) view returns (uint256)",
     "function allowance(address,address) view returns (uint256)",
-    "function approve(address,uint256) returns (bool)"
+    "function approve(address,uint256) returns (bool)",
+    "event Swap(address indexed sender, uint amount0In, uint amount1In, uint amount0Out, uint amount1Out, address indexed to)",
+    "event Mint(address indexed sender, uint amount0, uint amount1)",
+    "event Burn(address indexed sender, uint amount0, uint amount1, address indexed to)"
   ];
 
   const ROUTER_ABI = [
@@ -49,9 +52,278 @@
     "function aggregate3(tuple(address target, bool allowFailure, bytes callData)[] calls) view returns (tuple(bool success, bytes returnData)[])"
   ];
 
+  const SWAP_TOPIC = ethers.id("Swap(address,uint256,uint256,uint256,uint256,address)");
+  const MINT_TOPIC = ethers.id("Mint(address,uint256,uint256)");
+  const BURN_TOPIC = ethers.id("Burn(address,uint256,uint256,address)");
+  const LOG_SPAN = 10000;
+
   const NATIVE = { key: "pol", nome: "POL", symbol: "POL", emoji: "◈", native: true };
   const HISTORY_KEY = "signoswap_history_v1";
   const WALLET_PREF_KEY = "signoswap_wallet_rdns_v1";
+  const LANG_KEY = "signoswap_lang_v1";
+
+  const SIGNOS_EN = {
+    aries: { nome: "Aries", desc: "Aries is bold, energetic, and fearless — a natural pioneer ready for every challenge." },
+    touro: { nome: "Taurus", desc: "Taurus is steady, loyal, and determined, valuing security and lasting foundations." },
+    gemeos: { nome: "Gemini", desc: "Gemini is curious, expressive, and agile, always adapting with a sharp mind." },
+    cancer: { nome: "Cancer", desc: "Cancer is intuitive, protective, and deeply connected to trust and community." },
+    leao: { nome: "Leo", desc: "Leo is confident, creative, and charismatic, born to shine at the center." },
+    virgem: { nome: "Virgo", desc: "Virgo is analytical, precise, and detail-driven, constantly refining perfection." },
+    libra: { nome: "Libra", desc: "Libra is diplomatic, balanced, and harmonious, seeking equilibrium in every trade." },
+    escorpiao: { nome: "Scorpio", desc: "Scorpio is intense, strategic, and relentless, powered by deep inner strength." },
+    sagitario: { nome: "Sagittarius", desc: "Sagittarius is adventurous, optimistic, and visionary, always exploring new horizons." },
+    capricornio: { nome: "Capricorn", desc: "Capricorn is disciplined, ambitious, and resilient, focused on long-term mastery." },
+    aquario: { nome: "Aquarius", desc: "Aquarius is innovative, independent, and forward-thinking, building the future." },
+    peixes: { nome: "Pisces", desc: "Pisces is imaginative, empathetic, and fluid, flowing effortlessly with the cosmos." },
+    sing: { nome: "SignoSwap", desc: "SING is the native token of SignoSwap — powering this zodiac DEX on Polygon." }
+  };
+
+  const I18N = {
+    pt: {
+      connectWallet: "Conectar carteira",
+      wrongNet: "rede errada",
+      tabSwap: "Trocar",
+      tabLiq: "Liquidez",
+      tabPools: "Pools",
+      tabPortfolio: "Portfólio",
+      lblFrom: "De:",
+      lblTo: "Para:",
+      phAmountIn: "Valor a enviar...",
+      phAmountOut: "Valor a receber (opcional)...",
+      balance: "Saldo",
+      lblSlippage: "Slippage:",
+      phCustomSlip: "Outro %",
+      lblExactApprove: "Aprovar apenas o valor exato da operação (mais seguro)",
+      quoteDefault: "Informe um valor acima ou abaixo para ver a cotação ao vivo.",
+      quoteLoading: "Buscando cotação na Polygon…",
+      quoteInvalid: "Valor inválido.",
+      quoteGtZero: "Informe um valor maior que zero.",
+      quoteNoLiq: "Sem liquidez para este par. Adicione liquidez primeiro.",
+      quoteTooBig: "Valor maior do que a liquidez disponível na pool.",
+      lblLpFee: "Taxa LP:",
+      lblGasEst: "Gas est.:",
+      btnSwap: "Trocar",
+      btnSwapExactOut: "Trocar (saída exata)",
+      btnNoLiq: "Sem liquidez suficiente",
+      btnInsufficient: "Saldo insuficiente de {sym}",
+      btnNoCfg: "Contratos não configurados",
+      modeExactIn: "envio exato",
+      modeExactOut: "saída exata",
+      modeEst: "≈ estimado",
+      hops: "{n} saltos",
+      directPair: " (par direto)",
+      viaPol: " (rota via POL)",
+      minRecv: "mínimo {val} ({slip}% slippage)",
+      maxSent: "máx. enviado {val} ({slip}% slippage)",
+      costApprox: "Custo ≈ {val} {sym}{usd}{via}",
+      impactOk: "Impacto no preço: {pi}",
+      impactWarn: "⚠ Impacto no preço elevado: {pi}",
+      impactDanger: "⚠ Impacto no preço muito alto: {pi}",
+      slipHigh: "⚠ Slippage alto ({pct}%): sua troca pode sofrer front-running.",
+      subAdd: "Adicionar",
+      subRemove: "Remover",
+      lblLiqToken: "Token (par com POL):",
+      lblLiqTokAmt: "Quantidade de tokens:",
+      lblLiqPolAmt: "Quantidade de POL:",
+      btnAddLiq: "Adicionar liquidez",
+      liqAddHint: "Cria (ou reforça) o par SIGNO/POL. Sem liquidez, não há como trocar aquele token.",
+      lblRemovePct: "Porcentagem a remover:",
+      btnRemoveLiq: "Remover liquidez",
+      liqRemoveHint: "Queima seus LP tokens e devolve os tokens + POL direto para sua carteira.",
+      btnRefresh: "↻ Atualizar",
+      phPoolSearch: "Filtrar signo (ex.: Áries, SING)...",
+      lblOnlyMyPools: "Só minhas",
+      actLocalTab: "Minhas trocas",
+      actLiveTab: "Ao vivo na DEX",
+      historyEmpty: "Histórico de swaps aparecerá aqui...",
+      allPairs: "Todos os pares",
+      olderBlocks: "+10k blocos",
+      liveScanning: "Buscando eventos na Polygon…",
+      liveRange: "Blocos #{from}–#{to} ({count} eventos)",
+      liveEmpty: "Nenhuma troca ou liquidez nos blocos #{from}–#{to}. Clique em \"+10k blocos\" para buscar mais atrás.",
+      liveError: "Não foi possível ler os logs on-chain agora. Tente novamente.",
+      viewTx: "ver",
+      footer1: "SignoSwap é uma DEX na rede Polygon baseada no Uniswap V2.",
+      footer2: "Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.",
+      btnContracts: "🛡️ Contratos oficiais",
+      btnInstall: "📲 Instalar SignoSwap como App",
+      walletModalTitle: "Escolha sua carteira",
+      contractsModalTitle: "🛡️ Contratos Oficiais & Transparência",
+      contractsNote: "Todos os contratos da SignoSwap seguem o padrão imutável Uniswap V2 na rede {net} (Chain ID {cid}), taxa LP fixa de 0,30% e aprovação exata por padrão.",
+      contractsCoreHead: "Contratos Core & Infraestrutura",
+      contractsTokensHead: "Tokens Oficiais ({n})",
+      descPol: "POL é o combustível da rede Polygon — usado aqui como moeda de troca.",
+      descPools: "Acompanhe preços em POL/USD, liquidez total e importe os tokens dos signos na sua carteira em 1 clique.",
+      descPortfolio: "Veja seu patrimônio consolidado em POL, tokens dos signos e posições de liquidez LP.",
+      poolLoading: "Carregando reservas de {sym}/POL…",
+      poolNoLiq: "Par {sym}/POL ainda sem liquidez.\nO primeiro depósito definirá o preço inicial.",
+      poolAutoProp: "Proporção calculada automaticamente pelas reservas atuais da pool {sym}/POL.",
+      poolFirstHint: "O primeiro depósito define o preço inicial do par.",
+      poolInitPrice: "Preço inicial: 1 POL = {price} {sym}",
+      poolCurPrice: "Preço atual: 1 POL = {price} {sym}",
+      poolMyPos: "Sua posição: {pct}% (≈ {tok} {sym} + {pol} POL)",
+      poolNoLp: "Sua posição: 0 LP neste par.",
+      remConnect: "Conecte a carteira para ver e remover sua liquidez.",
+      remWrongNet: "Troque para a rede {net} para gerenciar sua liquidez.",
+      remNoLp: "Você não possui LP tokens neste par.",
+      remEst: "Você receberá ≈ {tok} {sym} + {pol} POL{usd}",
+      remMin: "Mínimo ({slip}% slippage): {tok} {sym} + {pol} POL",
+      tvlTotal: "TVL Total: {pol} POL{usd}",
+      poolsActive: "{a}/{n} pools ativas",
+      noPoolsMatch: "Nenhuma pool encontrada com esse filtro.",
+      connectToFilter: "Conecte sua carteira para filtrar suas pools e saldos.",
+      noLiqShort: "Sem liquidez",
+      reserves: "Reservas",
+      inWallet: "Na carteira",
+      yourLp: "Sua LP",
+      btnTrade: "Trocar",
+      btnLiq: "Liquidez",
+      btnSellPol: "Vender p/ POL",
+      btnAddLiqShort: "+ Adicionar",
+      btnTradePol: "Trocar POL",
+      portTitle: "Patrimônio na SignoSwap",
+      portConnectSub: "Conecte sua carteira para ver todos os seus signos e posições LP.",
+      portNoneConnected: "Nenhuma carteira conectada no momento.",
+      portWrongNetTitle: "Rede incorreta",
+      portWrongNetSub: "Troque para a rede {net} para consultar seus saldos.",
+      portSwitchBtn: "Trocar para {net}",
+      portTotal: "Total: {pol} POL{usd}",
+      portBreakdown: "Carteira: {w} POL · Liquidez LP: {l} POL",
+      portEmpty: "Você ainda não possui saldos de POL, signos ou posições de liquidez nesta carteira.",
+      portWalletHead: "Saldos na carteira ({n})",
+      portLpHead: "Minhas posições LP ({n})",
+      portUnderlying: "Subjacente",
+      nativeCoin: "Moeda nativa",
+      walletDisconnected: "Carteira desconectada.",
+      noWalletMsg: "Nenhuma carteira Web3 detectada neste navegador. Abra no Chrome/Brave com MetaMask/Rabby instalada ou no celular use:",
+      openInMm: "abrir no app MetaMask",
+      copiedAddr: "Endereço de {sym} copiado: {short}",
+      tokenAdded: "{sym} adicionado à sua carteira!",
+      sparkLabel: "Preço recente ({sym}/POL · {n} swaps)"
+    },
+    en: {
+      connectWallet: "Connect wallet",
+      wrongNet: "wrong network",
+      tabSwap: "Swap",
+      tabLiq: "Liquidity",
+      tabPools: "Pools",
+      tabPortfolio: "Portfolio",
+      lblFrom: "From:",
+      lblTo: "To:",
+      phAmountIn: "Amount to send...",
+      phAmountOut: "Amount to receive (optional)...",
+      balance: "Balance",
+      lblSlippage: "Slippage:",
+      phCustomSlip: "Custom %",
+      lblExactApprove: "Approve exact amount only (safer)",
+      quoteDefault: "Enter an amount above or below to see a live quote.",
+      quoteLoading: "Fetching live quote on Polygon…",
+      quoteInvalid: "Invalid amount.",
+      quoteGtZero: "Enter an amount greater than zero.",
+      quoteNoLiq: "No liquidity for this pair. Add liquidity first.",
+      quoteTooBig: "Amount exceeds available pool liquidity.",
+      lblLpFee: "LP Fee:",
+      lblGasEst: "Est. Gas:",
+      btnSwap: "Swap",
+      btnSwapExactOut: "Swap (exact output)",
+      btnNoLiq: "Insufficient liquidity",
+      btnInsufficient: "Insufficient {sym} balance",
+      btnNoCfg: "Contracts not configured",
+      modeExactIn: "exact input",
+      modeExactOut: "exact output",
+      modeEst: "≈ estimated",
+      hops: "{n} hops",
+      directPair: " (direct pair)",
+      viaPol: " (via POL)",
+      minRecv: "min. received {val} ({slip}% slippage)",
+      maxSent: "max. sent {val} ({slip}% slippage)",
+      costApprox: "Cost ≈ {val} {sym}{usd}{via}",
+      impactOk: "Price impact: {pi}",
+      impactWarn: "⚠ Elevated price impact: {pi}",
+      impactDanger: "⚠ Very high price impact: {pi}",
+      slipHigh: "⚠ High slippage ({pct}%): your swap may be front-run.",
+      subAdd: "Add",
+      subRemove: "Remove",
+      lblLiqToken: "Token (paired with POL):",
+      lblLiqTokAmt: "Token amount:",
+      lblLiqPolAmt: "POL amount:",
+      btnAddLiq: "Add liquidity",
+      liqAddHint: "Creates (or adds to) the SIGN/POL pair. Without liquidity, swaps are unavailable.",
+      lblRemovePct: "Percentage to remove:",
+      btnRemoveLiq: "Remove liquidity",
+      liqRemoveHint: "Burns your LP tokens and returns tokens + POL directly to your wallet.",
+      btnRefresh: "↻ Refresh",
+      phPoolSearch: "Filter sign (e.g. Aries, SING)...",
+      lblOnlyMyPools: "Mine only",
+      actLocalTab: "My trades",
+      actLiveTab: "Live DEX",
+      historyEmpty: "Your swap history will appear here...",
+      allPairs: "All pairs",
+      olderBlocks: "+10k blocks",
+      liveScanning: "Scanning Polygon events…",
+      liveRange: "Blocks #{from}–#{to} ({count} events)",
+      liveEmpty: "No swaps or liquidity events in blocks #{from}–#{to}. Click \"+10k blocks\" to scan older blocks.",
+      liveError: "Unable to read on-chain logs right now. Please try again.",
+      viewTx: "view",
+      footer1: "SignoSwap is a Polygon DEX based on Uniswap V2.",
+      footer2: "Use at your own risk — always verify amounts, slippage, and price impact.",
+      btnContracts: "🛡️ Official contracts",
+      btnInstall: "📲 Install SignoSwap App",
+      walletModalTitle: "Choose your wallet",
+      contractsModalTitle: "🛡️ Official Contracts & Transparency",
+      contractsNote: "All SignoSwap contracts follow the immutable Uniswap V2 standard on {net} (Chain ID {cid}), with a fixed 0.30% LP fee and exact-amount approval by default.",
+      contractsCoreHead: "Core & Infrastructure Contracts",
+      contractsTokensHead: "Official Tokens ({n})",
+      descPol: "POL is the native gas token of the Polygon network — used here as the base trading pair.",
+      descPools: "Track live prices in POL/USD, total TVL, and import zodiac tokens to your wallet in 1 click.",
+      descPortfolio: "View your consolidated net worth in POL, zodiac tokens, and LP liquidity positions.",
+      poolLoading: "Loading {sym}/POL reserves…",
+      poolNoLiq: "{sym}/POL pair has no liquidity yet.\nThe first deposit sets the initial price.",
+      poolAutoProp: "Ratio calculated automatically from current {sym}/POL pool reserves.",
+      poolFirstHint: "The first deposit sets the initial pair price.",
+      poolInitPrice: "Initial price: 1 POL = {price} {sym}",
+      poolCurPrice: "Current price: 1 POL = {price} {sym}",
+      poolMyPos: "Your position: {pct}% (≈ {tok} {sym} + {pol} POL)",
+      poolNoLp: "Your position: 0 LP in this pair.",
+      remConnect: "Connect your wallet to view and remove your liquidity.",
+      remWrongNet: "Switch to {net} to manage your liquidity.",
+      remNoLp: "You have no LP tokens in this pair.",
+      remEst: "You will receive ≈ {tok} {sym} + {pol} POL{usd}",
+      remMin: "Minimum ({slip}% slippage): {tok} {sym} + {pol} POL",
+      tvlTotal: "Total TVL: {pol} POL{usd}",
+      poolsActive: "{a}/{n} active pools",
+      noPoolsMatch: "No pools match this filter.",
+      connectToFilter: "Connect your wallet to filter your pools and balances.",
+      noLiqShort: "No liquidity",
+      reserves: "Reserves",
+      inWallet: "In wallet",
+      yourLp: "Your LP",
+      btnTrade: "Swap",
+      btnLiq: "Liquidity",
+      btnSellPol: "Sell for POL",
+      btnAddLiqShort: "+ Add",
+      btnTradePol: "Swap POL",
+      portTitle: "SignoSwap Portfolio",
+      portConnectSub: "Connect your wallet to view all your zodiac tokens and LP positions.",
+      portNoneConnected: "No wallet connected right now.",
+      portWrongNetTitle: "Wrong network",
+      portWrongNetSub: "Switch to {net} to view your balances.",
+      portSwitchBtn: "Switch to {net}",
+      portTotal: "Total: {pol} POL{usd}",
+      portBreakdown: "Wallet: {w} POL · LP Liquidity: {l} POL",
+      portEmpty: "You don't hold any POL, zodiac tokens, or LP positions in this wallet yet.",
+      portWalletHead: "Wallet balances ({n})",
+      portLpHead: "My LP positions ({n})",
+      portUnderlying: "Underlying",
+      nativeCoin: "Native coin",
+      walletDisconnected: "Wallet disconnected.",
+      noWalletMsg: "No Web3 wallet detected in this browser. Open in Chrome/Brave with MetaMask/Rabby installed, or on mobile:",
+      openInMm: "open in MetaMask app",
+      copiedAddr: "{sym} address copied: {short}",
+      tokenAdded: "{sym} added to your wallet!",
+      sparkLabel: "Recent price ({sym}/POL · {n} swaps)"
+    }
+  };
 
   const readProvider = NET.rpc
     ? new ethers.JsonRpcProvider(NET.rpc, NET.chainId, { staticNetwork: true })
@@ -66,7 +338,16 @@
   const pairAddrCache = new Map();
   const discoveredWallets = [];
 
+  let initialLang = "pt";
+  try {
+    const savedLang = localStorage.getItem(LANG_KEY);
+    if (savedLang === "en" || savedLang === "pt") initialLang = savedLang;
+  } catch (_) {
+    // default pt
+  }
+
   const state = {
+    lang: initialLang,
     rawProvider: null,
     walletName: null,
     provider: null,
@@ -76,9 +357,10 @@
     busy: false,
     activeTab: "swap",
     activeLiqTab: "add",
+    activeActTab: "local",
     prevFrom: "pol",
     prevTo: CFG.signos[0].key,
-    swapMode: "exactIn", // "exactIn" | "exactOut"
+    swapMode: "exactIn",
     slippageBps: 100n,
     fromBalance: null,
     toBalance: null,
@@ -90,14 +372,44 @@
     pool: null,
     poolsData: [],
     poolsMap: new Map(),
+    liveEvents: [],
+    liveFromBlock: null,
+    liveToBlock: null,
+    liveLoading: false,
     lastQuote: null,
     deferredInstallPrompt: null,
     quoteSeq: 0,
     poolSeq: 0,
-    poolsSeq: 0
+    poolsSeq: 0,
+    liveSeq: 0
   };
 
   const $ = (id) => document.getElementById(id);
+
+  function locale() {
+    return state.lang === "en" ? "en-US" : "pt-BR";
+  }
+
+  function t(key, vars = {}) {
+    const dict = I18N[state.lang] || I18N.pt;
+    let str = dict[key] !== undefined ? dict[key] : (I18N.pt[key] || key);
+    for (const [k, v] of Object.entries(vars)) {
+      str = str.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+    }
+    return str;
+  }
+
+  function getSignoName(signo) {
+    if (!signo) return "";
+    if (state.lang === "en" && SIGNOS_EN[signo.key]) return SIGNOS_EN[signo.key].nome;
+    return signo.nome;
+  }
+
+  function getSignoDesc(signo) {
+    if (!signo) return "";
+    if (state.lang === "en" && SIGNOS_EN[signo.key]) return SIGNOS_EN[signo.key].desc;
+    return signo.desc;
+  }
 
   function getReadProvider() {
     if (state.provider && state.chainOk) return state.provider;
@@ -116,7 +428,7 @@
     try {
       const n = Number(ethers.formatUnits(value, decimals));
       if (!Number.isFinite(n)) return "0";
-      return n.toLocaleString("pt-BR", { maximumFractionDigits: maxFrac });
+      return n.toLocaleString(locale(), { maximumFractionDigits: maxFrac });
     } catch (_) {
       return "0";
     }
@@ -124,16 +436,17 @@
 
   function fmtNum(n, maxFrac = 4) {
     if (!Number.isFinite(n)) return "0";
-    return n.toLocaleString("pt-BR", { maximumFractionDigits: maxFrac });
+    return n.toLocaleString(locale(), { maximumFractionDigits: maxFrac });
   }
 
   function fmtUsd(usd) {
     if (usd === null || usd === undefined || !Number.isFinite(usd)) return "";
-    if (usd === 0) return "US$ 0,00";
+    const prefix = state.lang === "en" ? "$" : "US$ ";
+    if (usd === 0) return prefix + (0).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (usd < 0.01) {
-      return "US$ " + usd.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+      return prefix + usd.toLocaleString(locale(), { minimumFractionDigits: 4, maximumFractionDigits: 6 });
     }
-    return "US$ " + usd.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return prefix + usd.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function formatInputAmount(value, decimals = 18, maxDec = 6) {
@@ -168,10 +481,10 @@
       if (NET.tokens[s.key]) {
         list.push({
           key: s.key,
-          nome: s.nome,
+          nome: getSignoName(s),
           symbol: s.symbol,
           emoji: s.emoji,
-          desc: s.desc,
+          desc: getSignoDesc(s),
           address: NET.tokens[s.key]
         });
       }
@@ -203,32 +516,46 @@
       a.href = link;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.textContent = linkText || "ver na explorer";
+      a.textContent = linkText || (state.lang === "en" ? "view on explorer" : "ver na explorer");
       el.appendChild(a);
     }
   }
 
   function friendlyError(err) {
-    if (!err) return "Erro desconhecido.";
-    if (err.code === 4001 || err.code === "ACTION_REJECTED") return "Transação cancelada na carteira.";
+    if (!err) return state.lang === "en" ? "Unknown error." : "Erro desconhecido.";
+    if (err.code === 4001 || err.code === "ACTION_REJECTED") {
+      return state.lang === "en" ? "Transaction cancelled in wallet." : "Transação cancelada na carteira.";
+    }
     const msg = String(err.shortMessage || err.message || err);
     if (/INSUFFICIENT_OUTPUT_AMOUNT/i.test(msg)) {
-      return "Preço mudou além do slippage. Tente de novo ou aumente o slippage.";
+      return state.lang === "en"
+        ? "Price moved beyond slippage. Try again or increase slippage."
+        : "Preço mudou além do slippage. Tente de novo ou aumente o slippage.";
     }
     if (/EXCESSIVE_INPUT_AMOUNT/i.test(msg)) {
-      return "Custo subiu além do slippage máximo. Tente de novo ou aumente o slippage.";
+      return state.lang === "en"
+        ? "Input cost exceeded max slippage. Try again or increase slippage."
+        : "Custo subiu além do slippage máximo. Tente de novo ou aumente o slippage.";
     }
     if (/INSUFFICIENT_A_AMOUNT|INSUFFICIENT_B_AMOUNT/i.test(msg)) {
-      return "Proporção da liquidez mudou além do slippage. Atualize os valores e tente novamente.";
+      return state.lang === "en"
+        ? "Pool ratio shifted beyond slippage. Refresh amounts and try again."
+        : "Proporção da liquidez mudou além do slippage. Atualize os valores e tente novamente.";
     }
     if (/INSUFFICIENT_LIQUIDITY/i.test(msg)) {
-      return "Sem liquidez suficiente para este par ou quantia.";
+      return state.lang === "en"
+        ? "Insufficient liquidity for this pair or amount."
+        : "Sem liquidez suficiente para este par ou quantia.";
     }
     if (/insufficient funds/i.test(msg)) {
-      return "Saldo de POL insuficiente para o valor + taxa de gas.";
+      return state.lang === "en"
+        ? "Insufficient POL balance for value + gas fee."
+        : "Saldo de POL insuficiente para o valor + taxa de gas.";
     }
     if (/reverted/i.test(msg)) {
-      return "Transação revertida pelo contrato. Verifique saldo, liquidez e slippage.";
+      return state.lang === "en"
+        ? "Transaction reverted by contract. Check balance, liquidity, and slippage."
+        : "Transação revertida pelo contrato. Verifique saldo, liquidez e slippage.";
     }
     return msg.length > 160 ? msg.slice(0, 160) + "…" : msg;
   }
@@ -252,7 +579,7 @@
     return 18;
   }
 
-  // ---------- Oráculo Chainlink POL/USD ----------
+  // ---------- Oráculo Chainlink POL/USD + Gas ----------
 
   async function fetchPolUsd(force = false) {
     if (!NET.polUsdFeed) return null;
@@ -319,7 +646,7 @@
     if (NET.wmatic && lower === NET.wmatic.toLowerCase()) {
       return { emoji: NATIVE.emoji, symbol: NATIVE.symbol };
     }
-    const found = configuredSignoTokens().find((t) => t.address.toLowerCase() === lower);
+    const found = configuredSignoTokens().find((tk) => tk.address.toLowerCase() === lower);
     return found ? { emoji: found.emoji, symbol: found.symbol } : { emoji: "•", symbol: shortAddr(addr) };
   }
 
@@ -347,7 +674,9 @@
     });
 
     const hops = quote.path.length - 1;
-    $("lpFeeText").textContent = hops === 1 ? "0,30%" : `${fmtNum(hops * 0.3, 2)}% (${hops} saltos)`;
+    $("lpFeeText").textContent = hops === 1
+      ? (state.lang === "en" ? "0.30%" : "0,30%")
+      : `${fmtNum(hops * 0.3, 2)}% (${t("hops", { n: hops })})`;
     card.hidden = false;
 
     const gasPrice = await fetchGasPriceWei();
@@ -358,7 +687,7 @@
       const usdPart = state.polUsd !== null ? ` (${fmtUsd(costPol * state.polUsd)})` : "";
       $("gasEstText").textContent = `≈ ${fmtNum(costPol, 5)} POL${usdPart}`;
     } else {
-      $("gasEstText").textContent = "≈ 0,005 POL";
+      $("gasEstText").textContent = state.lang === "en" ? "≈ 0.005 POL" : "≈ 0,005 POL";
     }
   }
 
@@ -372,7 +701,7 @@
       if (discoveredWallets.some((w) => w.id === id)) return;
       discoveredWallets.push({
         id,
-        name: detail.info.name || "Carteira Web3",
+        name: detail.info.name || "Web3 Wallet",
         icon: detail.info.icon || "",
         provider: detail.provider
       });
@@ -388,7 +717,7 @@
     if (p.isPhantom) return "Phantom";
     if (p.isOKExWallet || p.isOkxWallet) return "OKX Wallet";
     if (p.isMetaMask) return "MetaMask";
-    return idx === 0 ? "Carteira Web3" : `Carteira Web3 #${idx + 1}`;
+    return idx === 0 ? "Web3 Wallet" : `Web3 Wallet #${idx + 1}`;
   }
 
   function getAvailableWallets() {
@@ -483,11 +812,13 @@
     if (state.account) {
       btn.textContent = shortAddr(state.account);
       btn.classList.add("connected");
-      btn.title = `Conectado (${state.walletName || "Carteira"}) — clique para desconectar`;
+      btn.title = state.lang === "en"
+        ? `Connected (${state.walletName || "Wallet"}) — click to disconnect`
+        : `Conectado (${state.walletName || "Carteira"}) — clique para desconectar`;
     } else {
-      btn.textContent = "Conectar carteira";
+      btn.textContent = t("connectWallet");
       btn.classList.remove("connected");
-      btn.title = "Conectar carteira Web3";
+      btn.title = t("connectWallet");
     }
   }
 
@@ -505,7 +836,7 @@
     try {
       localStorage.removeItem(WALLET_PREF_KEY);
     } catch (_) {
-      // ignore storage errors
+      // ignore
     }
     updateConnectBtn();
     const badge = $("networkBadge");
@@ -513,7 +844,7 @@
     badge.classList.remove("warn");
     badge.title = "";
     refreshAll();
-    if (showMsg) setStatus("Carteira desconectada.");
+    if (showMsg) setStatus(t("walletDisconnected"));
   }
 
   async function connectWithProvider(walletEntry, silent = false) {
@@ -533,7 +864,7 @@
       try {
         localStorage.setItem(WALLET_PREF_KEY, walletEntry.id);
       } catch (_) {
-        // ignore storage errors
+        // ignore
       }
 
       await checkNetwork();
@@ -547,7 +878,11 @@
       await refreshAll();
       if (!silent) {
         setStatus(
-          state.chainOk ? "" : `Conectado, mas a carteira não está na rede ${NET.name}. Clique em "rede errada" no topo para trocar.`,
+          state.chainOk
+            ? ""
+            : (state.lang === "en"
+              ? `Connected, but wallet is not on ${NET.name}. Click "wrong network" above to switch.`
+              : `Conectado, mas a carteira não está na rede ${NET.name}. Clique em "rede errada" no topo para trocar.`),
           state.chainOk ? "" : "err"
         );
       }
@@ -566,10 +901,10 @@
     if (!wallets.length) {
       const dappHost = window.location.host || "signoswap-a7020.web.app";
       setStatus(
-        "Nenhuma carteira Web3 detectada neste navegador. Abra no Chrome/Brave com MetaMask/Rabby instalada ou no celular use:",
+        t("noWalletMsg"),
         "err",
         `https://metamask.app.link/dapp/${dappHost}`,
-        "abrir no app MetaMask"
+        t("openInMm")
       );
       return;
     }
@@ -603,14 +938,14 @@
     const net = await state.provider.getNetwork();
     state.chainOk = Number(net.chainId) === NET.chainId;
     const badge = $("networkBadge");
-    badge.textContent = state.chainOk ? NET.name : "rede errada";
+    badge.textContent = state.chainOk ? NET.name : t("wrongNet");
     badge.classList.toggle("warn", !state.chainOk);
-    badge.title = state.chainOk ? "" : `Clique para trocar para ${NET.name}`;
+    badge.title = state.chainOk ? "" : t("portSwitchBtn", { net: NET.name });
   }
 
   async function switchNetwork() {
     const raw = state.rawProvider || window.ethereum;
-    if (!raw) throw new Error("Carteira não conectada.");
+    if (!raw) throw new Error(state.lang === "en" ? "Wallet not connected." : "Carteira não conectada.");
     try {
       await raw.request({
         method: "wallet_switchEthereumChain",
@@ -639,12 +974,14 @@
     const raw = state.rawProvider || window.ethereum;
     if (!raw) return false;
     try {
-      setStatus(`Pedindo para trocar para a rede ${NET.name} na carteira…`);
+      setStatus(state.lang === "en"
+        ? `Requesting switch to ${NET.name} in wallet…`
+        : `Pedindo para trocar para a rede ${NET.name} na carteira…`);
       await switchNetwork();
       state.provider = new ethers.BrowserProvider(raw);
       await checkNetwork();
       state.signer = await state.provider.getSigner();
-      if (!state.chainOk) throw new Error("Rede não alterada.");
+      if (!state.chainOk) throw new Error(state.lang === "en" ? "Network unchanged." : "Rede não alterada.");
       setStatus("");
       return true;
     } catch (err) {
@@ -656,7 +993,9 @@
   async function watchTokenInWallet(tok) {
     const raw = state.rawProvider || (getAvailableWallets()[0] && getAvailableWallets()[0].provider);
     if (!raw) {
-      setStatus("Abra no navegador com MetaMask/Rabby para adicionar o token à carteira.", "err");
+      setStatus(state.lang === "en"
+        ? "Open in a browser with MetaMask/Rabby to import this token."
+        : "Abra no navegador com MetaMask/Rabby para adicionar o token à carteira.", "err");
       return;
     }
     try {
@@ -673,10 +1012,19 @@
         }
       });
       if (added) {
-        setStatus(`${tok.symbol} adicionado à sua carteira!`, "ok");
+        setStatus(t("tokenAdded", { sym: tok.symbol }), "ok");
       }
     } catch (err) {
       setStatus(friendlyError(err), "err");
+    }
+  }
+
+  async function copyAddress(label, addr) {
+    try {
+      await navigator.clipboard.writeText(addr);
+      setStatus(t("copiedAddr", { sym: label, short: shortAddr(addr) }), "ok");
+    } catch (_) {
+      setStatus(`${label}: ${addr}`);
     }
   }
 
@@ -727,7 +1075,8 @@
         reserveA: 0n,
         reserveB: 0n,
         totalSupply: 0n,
-        lpBalance: 0n
+        lpBalance: 0n,
+        isA0: false
       };
     }
     try {
@@ -748,7 +1097,8 @@
         reserveA: isA0 ? r0 : r1,
         reserveB: isA0 ? r1 : r0,
         totalSupply: includeUserLp ? res[2] : 0n,
-        lpBalance: includeUserLp && res[3] !== undefined ? res[3] : 0n
+        lpBalance: includeUserLp && res[3] !== undefined ? res[3] : 0n,
+        isA0
       };
     } catch (_) {
       return null;
@@ -802,15 +1152,16 @@
   async function refreshBalances() {
     const fromTok = tokenByKey($("fromToken").value);
     const toTok = tokenByKey($("toToken").value);
+    const balLbl = t("balance");
 
     if (!state.account || !state.chainOk) {
       state.fromBalance = null;
       state.toBalance = null;
       state.nativeBalance = null;
-      $("balFrom").textContent = "Saldo: —";
-      $("balTo").textContent = "Saldo: —";
-      $("liqTokBal").textContent = "Saldo: —";
-      $("liqBal").textContent = "Saldo: —";
+      $("balFrom").textContent = `${balLbl}: —`;
+      $("balTo").textContent = `${balLbl}: —`;
+      $("liqTokBal").textContent = `${balLbl}: —`;
+      $("liqBal").textContent = `${balLbl}: —`;
       updateSwapButtonState();
       renderPortfolio();
       return;
@@ -831,11 +1182,11 @@
     state.toBalance = toBal;
     state.nativeBalance = polBal;
 
-    $("balFrom").textContent = fromBal !== null ? "Saldo: " + fmt(fromBal, 4, fromDec) : "Saldo: —";
-    $("balTo").textContent = toBal !== null ? "Saldo: " + fmt(toBal, 4, toDec) : "Saldo: —";
-    $("liqBal").textContent = polBal !== null ? "Saldo: " + fmt(polBal, 4, 18) + " POL" : "Saldo: —";
+    $("balFrom").textContent = fromBal !== null ? `${balLbl}: ${fmt(fromBal, 4, fromDec)}` : `${balLbl}: —`;
+    $("balTo").textContent = toBal !== null ? `${balLbl}: ${fmt(toBal, 4, toDec)}` : `${balLbl}: —`;
+    $("liqBal").textContent = polBal !== null ? `${balLbl}: ${fmt(polBal, 4, 18)} POL` : `${balLbl}: —`;
     $("liqTokBal").textContent =
-      liqTok && liqTokBal !== null ? "Saldo: " + fmt(liqTokBal, 4, liqDec) + " " + liqTok.symbol : "Saldo: —";
+      liqTok && liqTokBal !== null ? `${balLbl}: ${fmt(liqTokBal, 4, liqDec)} ${liqTok.symbol}` : `${balLbl}: —`;
 
     updateSwapButtonState();
     renderPortfolio();
@@ -850,11 +1201,11 @@
       return;
     }
     if (state.swapMode === "exactOut") {
-      $("inModeTag").textContent = "≈ estimado";
-      $("outModeTag").textContent = "saída exata";
+      $("inModeTag").textContent = t("modeEst");
+      $("outModeTag").textContent = t("modeExactOut");
     } else {
-      $("inModeTag").textContent = "envio exato";
-      $("outModeTag").textContent = "≈ estimado";
+      $("inModeTag").textContent = t("modeExactIn");
+      $("outModeTag").textContent = t("modeEst");
     }
   }
 
@@ -869,13 +1220,13 @@
 
     if (!swapReady()) {
       btn.disabled = true;
-      btn.textContent = "Contratos não configurados";
+      btn.textContent = t("btnNoCfg");
       return;
     }
 
-    if ((rawIn || rawOut) && !q && $("quoteBox").classList.contains("warn") && /Sem liquidez|maior do que/i.test($("quoteBox").textContent)) {
+    if ((rawIn || rawOut) && !q && $("quoteBox").classList.contains("warn") && /liquidez|liquidity/i.test($("quoteBox").textContent)) {
       btn.disabled = true;
-      btn.textContent = "Sem liquidez suficiente";
+      btn.textContent = t("btnNoLiq");
       return;
     }
 
@@ -886,13 +1237,13 @@
         : q.amountIn;
       if (requiredIn > state.fromBalance) {
         btn.disabled = true;
-        btn.textContent = `Saldo insuficiente de ${fromTok.symbol}`;
+        btn.textContent = t("btnInsufficient", { sym: fromTok.symbol });
         return;
       }
     }
 
     btn.disabled = false;
-    btn.textContent = state.swapMode === "exactOut" && q ? "Trocar (saída exata)" : "Trocar";
+    btn.textContent = state.swapMode === "exactOut" && q ? t("btnSwapExactOut") : t("btnSwap");
   }
 
   async function refreshQuote(silent = false) {
@@ -913,7 +1264,7 @@
     }
 
     if (!swapReady()) {
-      box.textContent = "Contratos ainda não configurados no config.js.";
+      box.textContent = t("btnNoCfg");
       box.classList.add("warn");
       renderRouteAndGas(null);
       updateSwapButtonState();
@@ -923,7 +1274,7 @@
       if (mode === "exactIn") $("amountOut").value = "";
       else $("amount").value = "";
       state.lastQuote = null;
-      box.textContent = "Informe um valor acima ou abaixo para ver a cotação ao vivo.";
+      box.textContent = t("quoteDefault");
       box.classList.remove("warn", "danger");
       $("inUsd").textContent = "";
       $("outUsd").textContent = "";
@@ -940,21 +1291,23 @@
     try {
       parsedAmt = parseAmount(raw, mode === "exactOut" ? toDec : fromDec);
     } catch (_) {
-      box.textContent = "Valor inválido.";
+      box.textContent = t("quoteInvalid");
       box.classList.add("warn");
       state.lastQuote = null;
+      renderRouteAndGas(null);
       updateSwapButtonState();
       return;
     }
     if (parsedAmt <= 0n) {
-      box.textContent = "Informe um valor maior que zero.";
+      box.textContent = t("quoteGtZero");
       state.lastQuote = null;
+      renderRouteAndGas(null);
       updateSwapButtonState();
       return;
     }
 
     if (!silent) {
-      box.textContent = "Buscando cotação na Polygon…";
+      box.textContent = t("quoteLoading");
     }
 
     const quote = await getQuoteDetails(fromTok, toTok, parsedAmt, mode);
@@ -964,9 +1317,7 @@
       if (mode === "exactIn") $("amountOut").value = "";
       else $("amount").value = "";
       state.lastQuote = null;
-      box.textContent = mode === "exactOut"
-        ? "Valor maior do que a liquidez disponível na pool."
-        : "Sem liquidez para este par. Adicione liquidez primeiro.";
+      box.textContent = mode === "exactOut" ? t("quoteTooBig") : t("quoteNoLiq");
       box.classList.add("warn");
       box.classList.remove("danger");
       renderRouteAndGas(null);
@@ -989,7 +1340,7 @@
     $("outUsd").textContent = outUsd !== null ? `≈ ${fmtUsd(outUsd)}` : "";
 
     const bps = state.slippageBps;
-    const slipPctStr = (Number(bps) / 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+    const slipPctStr = fmtNum(Number(bps) / 100, 2);
     const inNum = Number(ethers.formatUnits(quote.amountIn, fromDec));
     const outNum = Number(ethers.formatUnits(quote.amountOut, toDec));
     const rate = inNum > 0 ? outNum / inNum : 0;
@@ -997,20 +1348,20 @@
     const via = fromTok.native || toTok.native
       ? ""
       : quote.direct
-        ? " (par direto)"
-        : " (rota via POL)";
+        ? t("directPair")
+        : t("viaPol");
 
     let line1, line2;
     if (mode === "exactOut") {
       const maxIn = (quote.amountIn * (10000n + bps)) / 10000n;
       const usdPart = inUsd !== null ? ` (${fmtUsd(inUsd)})` : "";
-      line1 = `Custo ≈ ${fmt(quote.amountIn, 6, fromDec)} ${fromTok.symbol}${usdPart}${via}`;
-      line2 = `1 ${fromTok.symbol} = ${fmtNum(rate, 6)} ${toTok.symbol} · máx. enviado ${fmt(maxIn, 4, fromDec)} (${slipPctStr}% slippage)`;
+      line1 = t("costApprox", { val: fmt(quote.amountIn, 6, fromDec), sym: fromTok.symbol, usd: usdPart, via });
+      line2 = `1 ${fromTok.symbol} = ${fmtNum(rate, 6)} ${toTok.symbol} · ${t("maxSent", { val: fmt(maxIn, 4, fromDec), slip: slipPctStr })}`;
     } else {
       const minOut = (quote.amountOut * (10000n - bps)) / 10000n;
       const usdPart = outUsd !== null ? ` (${fmtUsd(outUsd)})` : "";
       line1 = `≈ ${fmt(quote.amountOut, 6, toDec)} ${toTok.symbol}${usdPart}${via}`;
-      line2 = `1 ${fromTok.symbol} = ${fmtNum(rate, 6)} ${toTok.symbol} · mínimo ${fmt(minOut, 4, toDec)} (${slipPctStr}% slippage)`;
+      line2 = `1 ${fromTok.symbol} = ${fmtNum(rate, 6)} ${toTok.symbol} · ${t("minRecv", { val: fmt(minOut, 4, toDec), slip: slipPctStr })}`;
     }
 
     const lines = [line1, line2];
@@ -1018,16 +1369,16 @@
 
     if (quote.priceImpactPct !== null) {
       const piStr = quote.priceImpactPct < 0.01
-        ? "<0,01%"
+        ? (state.lang === "en" ? "<0.01%" : "<0,01%")
         : fmtNum(quote.priceImpactPct, 2) + "%";
       if (quote.priceImpactPct >= 15) {
-        lines.push(`⚠ Impacto no preço muito alto: ${piStr}`);
+        lines.push(t("impactDanger", { pi: piStr }));
         box.classList.add("danger");
       } else if (quote.priceImpactPct >= 5) {
-        lines.push(`⚠ Impacto no preço elevado: ${piStr}`);
+        lines.push(t("impactWarn", { pi: piStr }));
         box.classList.add("warn");
       } else {
-        lines.push(`Impacto no preço: ${piStr}`);
+        lines.push(t("impactOk", { pi: piStr }));
       }
     }
 
@@ -1051,7 +1402,9 @@
     if (allowance < requiredAmount) {
       const exact = $("exactApprove").checked;
       const approveVal = exact ? requiredAmount : ethers.MaxUint256;
-      setStatus(`Aprovando ${symbol} na carteira${exact ? " (valor exato)" : ""}…`);
+      setStatus(state.lang === "en"
+        ? `Approving ${symbol} in wallet${exact ? " (exact amount)" : ""}…`
+        : `Aprovando ${symbol} na carteira${exact ? " (valor exato)" : ""}…`);
       const approveTx = await token.approve(NET.router, approveVal);
       await approveTx.wait();
     }
@@ -1060,11 +1413,11 @@
   async function doSwap() {
     if (state.busy) return;
     if (!swapReady()) {
-      setStatus("Contratos ainda não configurados no config.js (veja o README).", "err");
+      setStatus(t("btnNoCfg"), "err");
       return;
     }
     if (!state.account) {
-      setStatus("Conecte a carteira primeiro.", "err");
+      setStatus(state.lang === "en" ? "Connect your wallet first." : "Conecte a carteira primeiro.", "err");
       return;
     }
     if (!(await ensureNetwork())) return;
@@ -1072,7 +1425,7 @@
     const fromTok = tokenByKey($("fromToken").value);
     const toTok = tokenByKey($("toToken").value);
     if (!fromTok || !toTok || fromTok.key === toTok.key) {
-      setStatus("Selecione moedas diferentes para trocar.", "err");
+      setStatus(state.lang === "en" ? "Select different tokens." : "Selecione moedas diferentes para trocar.", "err");
       return;
     }
 
@@ -1082,17 +1435,17 @@
     try {
       parsedAmt = parseAmount(mode === "exactOut" ? $("amountOut").value : $("amount").value, mode === "exactOut" ? toDec : fromDec);
     } catch (_) {
-      setStatus("Informe um valor válido.", "err");
+      setStatus(t("quoteInvalid"), "err");
       return;
     }
     if (parsedAmt <= 0n) {
-      setStatus("Informe um valor maior que zero.", "err");
+      setStatus(t("quoteGtZero"), "err");
       return;
     }
 
     const quote = await getQuoteDetails(fromTok, toTok, parsedAmt, mode);
     if (!quote || quote.amountIn === 0n || quote.amountOut === 0n) {
-      setStatus("Sem liquidez suficiente para este par.", "err");
+      setStatus(t("btnNoLiq"), "err");
       return;
     }
 
@@ -1103,16 +1456,16 @@
 
     const currentBal = await balanceOf(fromTok);
     if (currentBal !== null && requiredIn > currentBal) {
-      setStatus(`Saldo insuficiente de ${fromTok.symbol}.`, "err");
+      setStatus(t("btnInsufficient", { sym: fromTok.symbol }), "err");
       return;
     }
 
     if (quote.priceImpactPct !== null && quote.priceImpactPct >= 15) {
       const pi = fmtNum(quote.priceImpactPct, 2);
-      const ok = window.confirm(
-        `Atenção: esta troca tem impacto no preço de ${pi}%. Você receberá bem menos do que o preço de mercado. Deseja continuar mesmo assim?`
-      );
-      if (!ok) return;
+      const confirmMsg = state.lang === "en"
+        ? `Warning: this swap has a ${pi}% price impact. You will receive significantly less than market price. Continue anyway?`
+        : `Atenção: esta troca tem impacto no preço de ${pi}%. Você receberá bem menos do que o preço de mercado. Deseja continuar mesmo assim?`;
+      if (!window.confirm(confirmMsg)) return;
     }
 
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
@@ -1129,11 +1482,11 @@
         const amountOut = quote.amountOut;
         const amountInMax = requiredIn;
         if (fromTok.native) {
-          setStatus("Confirme a troca (saída exata) na carteira…");
+          setStatus(state.lang === "en" ? "Confirm swap (exact output) in wallet…" : "Confirme a troca (saída exata) na carteira…");
           tx = await router.swapETHForExactTokens(amountOut, quote.path, state.account, deadline, { value: amountInMax });
         } else {
           await approveIfNeeded(fromTok.address, fromTok.symbol, amountInMax);
-          setStatus("Confirme a troca (saída exata) na carteira…");
+          setStatus(state.lang === "en" ? "Confirm swap (exact output) in wallet…" : "Confirme a troca (saída exata) na carteira…");
           tx = toTok.native
             ? await router.swapTokensForExactETH(amountOut, amountInMax, quote.path, state.account, deadline)
             : await router.swapTokensForExactTokens(amountOut, amountInMax, quote.path, state.account, deadline);
@@ -1142,25 +1495,25 @@
         const amountIn = quote.amountIn;
         const minOut = (quote.amountOut * (10000n - bps)) / 10000n;
         if (fromTok.native) {
-          setStatus("Confirme a troca na carteira…");
+          setStatus(state.lang === "en" ? "Confirm swap in wallet…" : "Confirme a troca na carteira…");
           tx = await router.swapExactETHForTokens(minOut, quote.path, state.account, deadline, { value: amountIn });
         } else {
           await approveIfNeeded(fromTok.address, fromTok.symbol, amountIn);
-          setStatus("Confirme a troca na carteira…");
+          setStatus(state.lang === "en" ? "Confirm swap in wallet…" : "Confirme a troca na carteira…");
           tx = toTok.native
             ? await router.swapExactTokensForETH(amountIn, minOut, quote.path, state.account, deadline)
             : await router.swapExactTokensForTokens(amountIn, minOut, quote.path, state.account, deadline);
         }
       }
 
-      setStatus("Transação enviada, aguardando confirmação…");
+      setStatus(state.lang === "en" ? "Transaction sent, waiting for confirmation…" : "Transação enviada, aguardando confirmação…");
       const receipt = await tx.wait();
 
       addHistory(
         `${fromTok.emoji} ${fmt(quote.amountIn, 6, fromDec)} ${fromTok.symbol} → ${toTok.emoji} ${fmt(quote.amountOut, 6, toDec)} ${toTok.symbol}`,
         receipt.hash
       );
-      setStatus("Troca concluída!", "ok", NET.explorer + "/tx/" + receipt.hash);
+      setStatus(state.lang === "en" ? "Swap confirmed!" : "Troca concluída!", "ok", NET.explorer + "/tx/" + receipt.hash);
       $("amount").value = "";
       $("amountOut").value = "";
       state.lastQuote = null;
@@ -1186,13 +1539,13 @@
     state.pool = null;
 
     if (!signo || !addr || !NET.factory) {
-      box.textContent = "Configure os endereços dos contratos e tokens no config.js.";
+      box.textContent = t("btnNoCfg");
       box.classList.add("warn");
       updateRemovePreview();
       return;
     }
 
-    box.textContent = `Carregando reservas de ${signo.symbol}/POL…`;
+    box.textContent = t("poolLoading", { sym: signo.symbol });
 
     const [decimals, info] = await Promise.all([
       getDecimals({ address: addr }),
@@ -1202,7 +1555,7 @@
     if (seq !== state.poolSeq) return;
 
     if (!info) {
-      box.textContent = "Não foi possível ler as reservas da pool agora.";
+      box.textContent = state.lang === "en" ? "Could not load pool reserves right now." : "Não foi possível ler as reservas da pool agora.";
       box.classList.add("warn");
       updateRemovePreview();
       return;
@@ -1228,7 +1581,7 @@
 
       const lines = [
         `Pool ${signo.symbol}/POL: ${fmt(info.reserveA, 2, decimals)} ${signo.symbol} + ${fmt(info.reserveB, 4, 18)} POL · TVL ${fmtNum(polNum * 2, 2)} POL${tvlUsd}`,
-        `Preço atual: 1 POL = ${fmtNum(price, 4)} ${signo.symbol}`
+        t("poolCurPrice", { price: fmtNum(price, 4), sym: signo.symbol })
       ];
 
       if (state.account && state.chainOk) {
@@ -1236,16 +1589,19 @@
           const sharePct = (Number(info.lpBalance) / Number(info.totalSupply)) * 100;
           const myTok = (info.lpBalance * info.reserveA) / info.totalSupply;
           const myPol = (info.lpBalance * info.reserveB) / info.totalSupply;
-          lines.push(
-            `Sua posição: ${fmtNum(sharePct, 2)}% (≈ ${fmt(myTok, 2, decimals)} ${signo.symbol} + ${fmt(myPol, 4, 18)} POL)`
-          );
+          lines.push(t("poolMyPos", {
+            pct: fmtNum(sharePct, 2),
+            tok: fmt(myTok, 2, decimals),
+            sym: signo.symbol,
+            pol: fmt(myPol, 4, 18)
+          }));
         } else {
-          lines.push("Sua posição: 0 LP neste par.");
+          lines.push(t("poolNoLp"));
         }
       }
       box.textContent = lines.join("\n");
     } else {
-      box.textContent = `Par ${signo.symbol}/POL ainda sem liquidez.\nO primeiro depósito definirá o preço inicial.`;
+      box.textContent = t("poolNoLiq", { sym: signo.symbol });
       box.classList.add("warn");
     }
 
@@ -1270,7 +1626,7 @@
             $("liqPolAmount").value = formatInputAmount(polAmt, 18, 6);
           }
         } catch (_) {
-          // ignore partial input
+          // ignore
         }
       }
     }
@@ -1290,7 +1646,7 @@
             $("liqTokenAmount").value = formatInputAmount(tokAmt, state.pool.decimals, 6);
           }
         } catch (_) {
-          // ignore partial input
+          // ignore
         }
       }
     }
@@ -1306,23 +1662,23 @@
     }
 
     if (hasActiveReserves()) {
-      hint.textContent = `Proporção calculada automaticamente pelas reservas atuais da pool ${signo.symbol}/POL.`;
+      hint.textContent = t("poolAutoProp", { sym: signo.symbol });
       return;
     }
 
     const tokAmount = Number($("liqTokenAmount").value);
     const polAmount = Number($("liqPolAmount").value);
     if (tokAmount > 0 && polAmount > 0) {
-      hint.textContent = `Preço inicial: 1 POL = ${fmtNum(tokAmount / polAmount, 4)} ${signo.symbol}`;
+      hint.textContent = t("poolInitPrice", { price: fmtNum(tokAmount / polAmount, 4), sym: signo.symbol });
     } else {
-      hint.textContent = "O primeiro depósito define o preço inicial do par.";
+      hint.textContent = t("poolFirstHint");
     }
   }
 
   async function addLiquidity() {
     if (state.busy) return;
     if (!state.account) {
-      setStatus("Conecte a carteira primeiro.", "err");
+      setStatus(state.lang === "en" ? "Connect your wallet first." : "Conecte a carteira primeiro.", "err");
       return;
     }
     if (!(await ensureNetwork())) return;
@@ -1331,7 +1687,7 @@
     const addr = NET.tokens[key];
     const signo = signoByKey(key);
     if (!NET.router || !addr || !signo) {
-      setStatus("Configure os endereços dos contratos e dos tokens no config.js.", "err");
+      setStatus(t("btnNoCfg"), "err");
       return;
     }
 
@@ -1341,11 +1697,11 @@
       tokenAmount = parseAmount($("liqTokenAmount").value, decimals);
       polAmount = parseAmount($("liqPolAmount").value, 18);
     } catch (_) {
-      setStatus("Informe os dois valores.", "err");
+      setStatus(state.lang === "en" ? "Enter both amounts." : "Informe os dois valores.", "err");
       return;
     }
     if (tokenAmount <= 0n || polAmount <= 0n) {
-      setStatus("Informe os dois valores maiores que zero.", "err");
+      setStatus(t("quoteGtZero"), "err");
       return;
     }
 
@@ -1359,16 +1715,16 @@
     try {
       await approveIfNeeded(addr, signo.symbol, tokenAmount);
 
-      setStatus("Confirme a liquidez na carteira…");
+      setStatus(state.lang === "en" ? "Confirm liquidity in wallet…" : "Confirme a liquidez na carteira…");
       const router = new ethers.Contract(NET.router, ROUTER_ABI, state.signer);
       const tx = await router.addLiquidityETH(
         addr, tokenAmount, tokenMin, polMin, state.account, deadline, { value: polAmount }
       );
-      setStatus("Transação enviada, aguardando confirmação…");
+      setStatus(state.lang === "en" ? "Transaction sent, waiting for confirmation…" : "Transação enviada, aguardando confirmação…");
       const receipt = await tx.wait();
 
-      addHistory(`💧 Liquidez: ${fmt(tokenAmount, 4, decimals)} ${signo.symbol} + ${fmt(polAmount, 4, 18)} POL`, receipt.hash);
-      setStatus("Liquidez adicionada!", "ok", NET.explorer + "/tx/" + receipt.hash);
+      addHistory(`💧 ${t("tabLiq")}: ${fmt(tokenAmount, 4, decimals)} ${signo.symbol} + ${fmt(polAmount, 4, 18)} POL`, receipt.hash);
+      setStatus(state.lang === "en" ? "Liquidity added!" : "Liquidez adicionada!", "ok", NET.explorer + "/tx/" + receipt.hash);
       $("liqTokenAmount").value = "";
       $("liqPolAmount").value = "";
       await refreshAll();
@@ -1393,12 +1749,12 @@
     preview.classList.remove("warn", "danger");
 
     if (!state.account) {
-      preview.textContent = "Conecte a carteira para ver e remover sua liquidez.";
+      preview.textContent = t("remConnect");
       btn.disabled = false;
       return;
     }
     if (!state.chainOk) {
-      preview.textContent = "Troque para a rede " + NET.name + " para gerenciar sua liquidez.";
+      preview.textContent = t("remWrongNet", { net: NET.name });
       preview.classList.add("warn");
       btn.disabled = false;
       return;
@@ -1406,7 +1762,7 @@
 
     const p = state.pool;
     if (!p || p.pairAddr === ethers.ZeroAddress || p.lpBalance <= 0n || p.totalSupply <= 0n) {
-      preview.textContent = "Você não possui LP tokens neste par.";
+      preview.textContent = t("remNoLp");
       preview.classList.add("warn");
       btn.disabled = true;
       return;
@@ -1423,8 +1779,8 @@
       : "";
 
     preview.textContent = [
-      `Você receberá ≈ ${fmt(estTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(estPol, 4, 18)} POL${estUsd}`,
-      `Mínimo (${fmtNum(Number(bps) / 100, 2)}% slippage): ${fmt(minTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(minPol, 4, 18)} POL`
+      t("remEst", { tok: fmt(estTok, 4, p.decimals), sym: p.signo.symbol, pol: fmt(estPol, 4, 18), usd: estUsd }),
+      t("remMin", { slip: fmtNum(Number(bps) / 100, 2), tok: fmt(minTok, 4, p.decimals), sym: p.signo.symbol, pol: fmt(minPol, 4, 18) })
     ].join("\n");
     btn.disabled = lpToBurn <= 0n;
   }
@@ -1432,7 +1788,7 @@
   async function removeLiquidity() {
     if (state.busy) return;
     if (!state.account) {
-      setStatus("Conecte a carteira primeiro.", "err");
+      setStatus(state.lang === "en" ? "Connect your wallet first." : "Conecte a carteira primeiro.", "err");
       return;
     }
     if (!(await ensureNetwork())) return;
@@ -1440,14 +1796,14 @@
     await refreshPoolInfo();
     const p = state.pool;
     if (!p || p.pairAddr === ethers.ZeroAddress || p.lpBalance <= 0n || p.totalSupply <= 0n) {
-      setStatus("Você não possui liquidez neste par para remover.", "err");
+      setStatus(t("remNoLp"), "err");
       return;
     }
 
     const pct = Number($("removePctRange").value);
     const lpToBurn = pct === 100 ? p.lpBalance : (p.lpBalance * BigInt(pct)) / 100n;
     if (lpToBurn <= 0n) {
-      setStatus("Quantidade de LP muito pequena para remover.", "err");
+      setStatus(t("quoteGtZero"), "err");
       return;
     }
 
@@ -1463,19 +1819,19 @@
     try {
       await approveIfNeeded(p.pairAddr, `LP ${p.signo.symbol}/POL`, lpToBurn);
 
-      setStatus("Confirme a remoção de liquidez na carteira…");
+      setStatus(state.lang === "en" ? "Confirm liquidity removal in wallet…" : "Confirme a remoção de liquidez na carteira…");
       const router = new ethers.Contract(NET.router, ROUTER_ABI, state.signer);
       const tx = await router.removeLiquidityETH(
         p.tokenAddr, lpToBurn, minTok, minPol, state.account, deadline
       );
-      setStatus("Transação enviada, aguardando confirmação…");
+      setStatus(state.lang === "en" ? "Transaction sent, waiting for confirmation…" : "Transação enviada, aguardando confirmação…");
       const receipt = await tx.wait();
 
       addHistory(
-        `🔥 Removido (${pct}%): ≈ ${fmt(estTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(estPol, 4, 18)} POL`,
+        `🔥 ${t("subRemove")} (${pct}%): ≈ ${fmt(estTok, 4, p.decimals)} ${p.signo.symbol} + ${fmt(estPol, 4, 18)} POL`,
         receipt.hash
       );
-      setStatus("Liquidez removida!", "ok", NET.explorer + "/tx/" + receipt.hash);
+      setStatus(state.lang === "en" ? "Liquidity removed!" : "Liquidez removida!", "ok", NET.explorer + "/tx/" + receipt.hash);
       await refreshAll();
     } catch (err) {
       setStatus(friendlyError(err), "err");
@@ -1496,6 +1852,7 @@
       state.poolsData = [];
       state.poolsMap.clear();
       renderPools();
+      renderPortfolio();
       return;
     }
 
@@ -1507,7 +1864,6 @@
       if (NET.multicall3) {
         const mc = new ethers.Contract(NET.multicall3, MULTICALL3_ABI, prov);
 
-        // Batch 1: Chainlink POL/USD + Factory.getPair + (optional) user token balanceOf
         const calls1 = [];
         let oracleIdx = -1;
         if (NET.polUsdFeed) {
@@ -1519,18 +1875,18 @@
           });
         }
         const pairIdxStart = calls1.length;
-        for (const t of tokens) {
+        for (const tk of tokens) {
           calls1.push({
             target: NET.factory,
             allowFailure: true,
-            callData: factoryIface.encodeFunctionData("getPair", [t.address, NET.wmatic])
+            callData: factoryIface.encodeFunctionData("getPair", [tk.address, NET.wmatic])
           });
         }
         const balIdxStart = calls1.length;
         if (withUser) {
-          for (const t of tokens) {
+          for (const tk of tokens) {
             calls1.push({
-              target: t.address,
+              target: tk.address,
               allowFailure: true,
               callData: erc20Iface.encodeFunctionData("balanceOf", [state.account])
             });
@@ -1553,13 +1909,13 @@
           }
         }
 
-        const pairAddrs = tokens.map((t, i) => {
+        const pairAddrs = tokens.map((tk, i) => {
           const item = res1[pairIdxStart + i];
           if (!item || !item.success) return ethers.ZeroAddress;
           try {
             const [addr] = factoryIface.decodeFunctionResult("getPair", item.returnData);
             if (addr && addr !== ethers.ZeroAddress) {
-              pairAddrCache.set(pairKey(t.address, NET.wmatic), addr);
+              pairAddrCache.set(pairKey(tk.address, NET.wmatic), addr);
             }
             return addr || ethers.ZeroAddress;
           } catch (_) {
@@ -1578,7 +1934,6 @@
           }
         });
 
-        // Batch 2: Pair token0, getReserves, totalSupply, (+ user LP balanceOf)
         const calls2 = [];
         const callMap = [];
         pairAddrs.forEach((pAddr, i) => {
@@ -1606,13 +1961,14 @@
           let reservePol = 0n;
           let totalSupply = 0n;
           let lpBalance = 0n;
+          let token0IsSigno = false;
           try {
             if (rTok0.success && rRes.success) {
               const [t0] = pairIface.decodeFunctionResult("token0", rTok0.returnData);
               const [r0, r1] = pairIface.decodeFunctionResult("getReserves", rRes.returnData);
-              const isTok0 = t0.toLowerCase() === tokens[entry.idx].address.toLowerCase();
-              reserveToken = isTok0 ? r0 : r1;
-              reservePol = isTok0 ? r1 : r0;
+              token0IsSigno = t0.toLowerCase() === tokens[entry.idx].address.toLowerCase();
+              reserveToken = token0IsSigno ? r0 : r1;
+              reservePol = token0IsSigno ? r1 : r0;
             }
             if (rSup.success) {
               totalSupply = pairIface.decodeFunctionResult("totalSupply", rSup.returnData)[0];
@@ -1623,16 +1979,17 @@
           } catch (_) {
             // keep zeros
           }
-          detailsByIdx.set(entry.idx, { reserveToken, reservePol, totalSupply, lpBalance });
+          detailsByIdx.set(entry.idx, { reserveToken, reservePol, totalSupply, lpBalance, token0IsSigno });
         }
 
         rows = tokens.map((tok, i) => {
-          const d = detailsByIdx.get(i) || { reserveToken: 0n, reservePol: 0n, totalSupply: 0n, lpBalance: 0n };
+          const d = detailsByIdx.get(i) || { reserveToken: 0n, reservePol: 0n, totalSupply: 0n, lpBalance: 0n, token0IsSigno: false };
           const dec = decimalsCache.get(tok.address.toLowerCase()) || 18;
           return {
             tok,
             decimals: dec,
             pairAddr: pairAddrs[i],
+            token0IsSigno: d.token0IsSigno,
             reserveToken: d.reserveToken,
             reservePol: d.reservePol,
             totalSupply: d.totalSupply,
@@ -1652,6 +2009,7 @@
             tok,
             decimals: dec,
             pairAddr: info ? info.pairAddr : ethers.ZeroAddress,
+            token0IsSigno: info ? info.isA0 : false,
             reserveToken: info ? info.reserveA : 0n,
             reservePol: info ? info.reserveB : 0n,
             totalSupply: info ? info.totalSupply : 0n,
@@ -1669,12 +2027,12 @@
       renderPortfolio();
     } catch (_) {
       if (seq !== state.poolsSeq) return;
-      $("totalTvlText").textContent = "Não foi possível carregar as pools agora.";
+      $("totalTvlText").textContent = state.lang === "en" ? "Could not load pools right now." : "Não foi possível carregar as pools agora.";
     }
   }
 
   function switchLiqSubtab(subtab) {
-    document.querySelectorAll(".subtab").forEach((b) => {
+    document.querySelectorAll("[data-liqtab]").forEach((b) => {
       b.classList.toggle("active", b.dataset.liqtab === subtab);
     });
     const isAdd = subtab === "add";
@@ -1682,6 +2040,19 @@
     $("liq-add").hidden = !isAdd;
     $("liq-remove").hidden = isAdd;
     if (!isAdd) updateRemovePreview();
+  }
+
+  function switchActSubtab(subtab) {
+    document.querySelectorAll("[data-acttab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.acttab === subtab);
+    });
+    const isLocal = subtab === "local";
+    state.activeActTab = subtab;
+    $("act-local").hidden = !isLocal;
+    $("act-onchain").hidden = isLocal;
+    if (!isLocal && state.liveFromBlock === null) {
+      loadLiveActivity(false);
+    }
   }
 
   function switchTab(tabName) {
@@ -1708,21 +2079,207 @@
     }
   }
 
+  function renderPools() {
+    const listEl = $("poolsList");
+    const rows = state.poolsData;
+
+    const totalPol = rows.reduce((acc, r) => acc + Number(ethers.formatUnits(r.reservePol, 18)) * 2, 0);
+    const activeCount = rows.filter((r) => r.reservePol > 0n && r.reserveToken > 0n).length;
+    const tvlUsdStr = state.polUsd !== null ? ` (≈ ${fmtUsd(totalPol * state.polUsd)})` : "";
+
+    $("totalTvlText").textContent = rows.length
+      ? t("tvlTotal", { pol: fmtNum(totalPol, 2), usd: tvlUsdStr })
+      : t("noPoolsMatch");
+
+    const polPrefix = state.lang === "en" ? "$" : "US$ ";
+    $("polOracleText").textContent = state.polUsd !== null
+      ? `POL: ${polPrefix}${state.polUsd.toLocaleString(locale(), { minimumFractionDigits: 4, maximumFractionDigits: 4 })} (Chainlink) · ${t("poolsActive", { a: activeCount, n: rows.length })}`
+      : `${t("poolsActive", { a: activeCount, n: rows.length })} · ${NET.name}`;
+
+    const q = String($("poolSearch").value || "").trim().toLowerCase();
+    const onlyMine = $("onlyMyPools").checked;
+
+    const filtered = rows.filter((r) => {
+      if (onlyMine && r.lpBalance <= 0n && r.tokenBalance <= 0n) return false;
+      if (!q) return true;
+      const locName = getSignoName(r.tok).toLowerCase();
+      return (
+        locName.includes(q) ||
+        r.tok.symbol.toLowerCase().includes(q) ||
+        r.tok.key.toLowerCase().includes(q) ||
+        r.tok.address.toLowerCase().includes(q)
+      );
+    });
+
+    listEl.textContent = "";
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "pool-box";
+      empty.textContent = onlyMine && !state.account ? t("connectToFilter") : t("noPoolsMatch");
+      listEl.appendChild(empty);
+      return;
+    }
+
+    for (const r of filtered) {
+      const card = document.createElement("div");
+      card.className = "pool-item";
+
+      const hasLiq = r.reservePol > 0n && r.reserveToken > 0n;
+      const polResNum = Number(ethers.formatUnits(r.reservePol, 18));
+      const tokResNum = Number(ethers.formatUnits(r.reserveToken, r.decimals));
+      const tvlPol = polResNum * 2;
+      const tvlUsd = state.polUsd !== null ? fmtUsd(tvlPol * state.polUsd) : "";
+
+      const top = document.createElement("div");
+      top.className = "pool-top";
+
+      const title = document.createElement("div");
+      title.className = "pool-title";
+      title.textContent = `${r.tok.emoji} ${getSignoName(r.tok)} `;
+      const sym = document.createElement("span");
+      sym.className = "pool-sym";
+      sym.textContent = `(${r.tok.symbol})`;
+      title.appendChild(sym);
+
+      const tvl = document.createElement("div");
+      tvl.className = "pool-tvl";
+      tvl.textContent = hasLiq ? `TVL ${fmtNum(tvlPol, 2)} POL` : t("noLiqShort");
+      if (hasLiq && tvlUsd) {
+        const sm = document.createElement("small");
+        sm.textContent = `≈ ${tvlUsd}`;
+        tvl.appendChild(sm);
+      }
+
+      top.appendChild(title);
+      top.appendChild(tvl);
+      card.appendChild(top);
+
+      const stats = document.createElement("div");
+      stats.className = "pool-stats";
+      if (hasLiq) {
+        const tokPerPol = tokResNum / polResNum;
+        const polPerTok = polResNum / tokResNum;
+        const tokUsd = state.polUsd !== null ? ` · ≈ ${fmtUsd(polPerTok * state.polUsd)}` : "";
+        stats.textContent =
+          `1 ${r.tok.symbol} = ${fmtNum(polPerTok, 6)} POL${tokUsd}\n` +
+          `1 POL = ${fmtNum(tokPerPol, 2)} ${r.tok.symbol} · ${t("reserves")}: ${fmt(r.reserveToken, 2, r.decimals)} ${r.tok.symbol} + ${fmt(r.reservePol, 2, 18)} POL`;
+        stats.style.whiteSpace = "pre-line";
+      } else {
+        stats.textContent = t("noLiqShort");
+      }
+      card.appendChild(stats);
+
+      if (state.account && state.chainOk && (r.lpBalance > 0n || r.tokenBalance > 0n)) {
+        const my = document.createElement("div");
+        my.className = "pool-my";
+        const myLines = [];
+        if (r.tokenBalance > 0n) {
+          const balUsd = estimateTokenUsd(r.tok, r.tokenBalance, r.decimals);
+          const balUsdStr = balUsd !== null ? ` (≈ ${fmtUsd(balUsd)})` : "";
+          myLines.push(`${t("inWallet")}: ${fmt(r.tokenBalance, 4, r.decimals)} ${r.tok.symbol}${balUsdStr}`);
+        }
+        if (r.lpBalance > 0n && r.totalSupply > 0n && hasLiq) {
+          const share = (Number(r.lpBalance) / Number(r.totalSupply)) * 100;
+          const myPol = (r.lpBalance * r.reservePol) / r.totalSupply;
+          const myTok = (r.lpBalance * r.reserveToken) / r.totalSupply;
+          myLines.push(`${t("yourLp")}: ${fmtNum(share, 2)}% (≈ ${fmt(myTok, 2, r.decimals)} ${r.tok.symbol} + ${fmt(myPol, 3, 18)} POL)`);
+        }
+        my.textContent = myLines.join("\n");
+        my.style.whiteSpace = "pre-line";
+        card.appendChild(my);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "pool-actions";
+
+      const swapBtn = document.createElement("button");
+      swapBtn.type = "button";
+      swapBtn.className = "pill-btn primary";
+      swapBtn.textContent = t("btnTrade");
+      swapBtn.addEventListener("click", () => {
+        $("fromToken").value = "pol";
+        $("toToken").value = r.tok.key;
+        state.prevFrom = "pol";
+        state.prevTo = r.tok.key;
+        state.swapMode = "exactIn";
+        $("amount").value = "";
+        $("amountOut").value = "";
+        switchTab("swap");
+        refreshBalances();
+        refreshQuote(false);
+      });
+
+      const liqBtn = document.createElement("button");
+      liqBtn.type = "button";
+      liqBtn.className = "pill-btn";
+      liqBtn.textContent = t("btnLiq");
+      liqBtn.addEventListener("click", () => {
+        $("liqToken").value = r.tok.key;
+        $("liqTokenAmount").value = "";
+        $("liqPolAmount").value = "";
+        switchTab("liq");
+      });
+
+      const mmBtn = document.createElement("button");
+      mmBtn.type = "button";
+      mmBtn.className = "pill-btn";
+      mmBtn.textContent = "+ MetaMask";
+      mmBtn.addEventListener("click", () => watchTokenInWallet(r.tok));
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "pill-btn icon-only";
+      copyBtn.textContent = "📋";
+      copyBtn.title = r.tok.address;
+      copyBtn.addEventListener("click", () => copyAddress(r.tok.symbol, r.tok.address));
+
+      const expLink = document.createElement("a");
+      expLink.className = "pill-btn icon-only";
+      expLink.href = `${NET.explorer}/token/${r.tok.address}`;
+      expLink.target = "_blank";
+      expLink.rel = "noopener noreferrer";
+      expLink.textContent = "↗";
+      expLink.title = "Polygonscan";
+
+      actions.appendChild(swapBtn);
+      actions.appendChild(liqBtn);
+      actions.appendChild(mmBtn);
+      actions.appendChild(copyBtn);
+      actions.appendChild(expLink);
+
+      if (NET.chainId === 137 && r.pairAddr && r.pairAddr !== ethers.ZeroAddress) {
+        const dexLink = document.createElement("a");
+        dexLink.className = "pill-btn icon-only";
+        dexLink.href = `https://dexscreener.com/polygon/${r.pairAddr}`;
+        dexLink.target = "_blank";
+        dexLink.rel = "noopener noreferrer";
+        dexLink.textContent = "📊";
+        dexLink.title = "DexScreener";
+        actions.appendChild(dexLink);
+      }
+
+      card.appendChild(actions);
+      listEl.appendChild(card);
+    }
+  }
+
+  // ---------- Portfólio ----------
+
   function renderPortfolio() {
     const body = $("portfolioBody");
     if (!body) return;
     body.textContent = "";
 
     if (!state.account) {
-      $("portTotalText").textContent = "Patrimônio na SignoSwap";
-      $("portSubText").textContent = "Conecte sua carteira para ver todos os seus signos e posições LP.";
+      $("portTotalText").textContent = t("portTitle");
+      $("portSubText").textContent = t("portConnectSub");
       const box = document.createElement("div");
       box.className = "pool-box";
-      box.textContent = "Nenhuma carteira conectada no momento.";
+      box.textContent = t("portNoneConnected");
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn";
-      btn.textContent = "Conectar carteira";
+      btn.textContent = t("connectWallet");
       btn.addEventListener("click", connectWallet);
       body.appendChild(box);
       body.appendChild(btn);
@@ -1730,12 +2287,12 @@
     }
 
     if (!state.chainOk) {
-      $("portTotalText").textContent = "Rede incorreta";
-      $("portSubText").textContent = `Troque para a rede ${NET.name} para consultar seus saldos.`;
+      $("portTotalText").textContent = t("portWrongNetTitle");
+      $("portSubText").textContent = t("portWrongNetSub", { net: NET.name });
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn";
-      btn.textContent = `Trocar para ${NET.name}`;
+      btn.textContent = t("portSwitchBtn", { net: NET.name });
       btn.addEventListener("click", async () => {
         if (await ensureNetwork()) await refreshAll();
       });
@@ -1749,12 +2306,7 @@
     if (state.nativeBalance !== null && state.nativeBalance > 0n) {
       const polQty = Number(ethers.formatUnits(state.nativeBalance, 18));
       walletPolTotal += polQty;
-      walletItems.push({
-        tok: NATIVE,
-        balance: state.nativeBalance,
-        decimals: 18,
-        polVal: polQty
-      });
+      walletItems.push({ tok: NATIVE, balance: state.nativeBalance, decimals: 18, polVal: polQty });
     }
 
     const lpItems = [];
@@ -1764,12 +2316,7 @@
       if (r.tokenBalance > 0n) {
         const polVal = estimateTokenPolValue(r.tok, r.tokenBalance, r.decimals) || 0;
         walletPolTotal += polVal;
-        walletItems.push({
-          tok: r.tok,
-          balance: r.tokenBalance,
-          decimals: r.decimals,
-          polVal
-        });
+        walletItems.push({ tok: r.tok, balance: r.tokenBalance, decimals: r.decimals, polVal });
       }
       if (r.lpBalance > 0n && r.totalSupply > 0n && r.reservePol > 0n && r.reserveToken > 0n) {
         const sharePct = (Number(r.lpBalance) / Number(r.totalSupply)) * 100;
@@ -1777,13 +2324,7 @@
         const myTok = (r.lpBalance * r.reserveToken) / r.totalSupply;
         const posPolVal = Number(ethers.formatUnits(myPol, 18)) * 2;
         lpPolTotal += posPolVal;
-        lpItems.push({
-          row: r,
-          sharePct,
-          myPol,
-          myTok,
-          posPolVal
-        });
+        lpItems.push({ row: r, sharePct, myPol, myTok, posPolVal });
       }
     }
 
@@ -1792,13 +2333,13 @@
 
     const grandPol = walletPolTotal + lpPolTotal;
     const grandUsd = state.polUsd !== null ? ` (≈ ${fmtUsd(grandPol * state.polUsd)})` : "";
-    $("portTotalText").textContent = `Total: ${fmtNum(grandPol, 3)} POL${grandUsd}`;
-    $("portSubText").textContent = `Carteira: ${fmtNum(walletPolTotal, 3)} POL · Liquidez LP: ${fmtNum(lpPolTotal, 3)} POL`;
+    $("portTotalText").textContent = t("portTotal", { pol: fmtNum(grandPol, 3), usd: grandUsd });
+    $("portSubText").textContent = t("portBreakdown", { w: fmtNum(walletPolTotal, 3), l: fmtNum(lpPolTotal, 3) });
 
     if (!walletItems.length && !lpItems.length) {
       const empty = document.createElement("div");
       empty.className = "pool-box";
-      empty.textContent = "Você ainda não possui saldos de POL, signos ou posições de liquidez nesta carteira.";
+      empty.textContent = t("portEmpty");
       body.appendChild(empty);
       return;
     }
@@ -1806,7 +2347,7 @@
     if (walletItems.length) {
       const h = document.createElement("div");
       h.className = "section-head";
-      h.textContent = `Saldos na carteira (${walletItems.length})`;
+      h.textContent = t("portWalletHead", { n: walletItems.length });
       body.appendChild(h);
 
       const list = document.createElement("div");
@@ -1821,7 +2362,7 @@
         top.className = "pool-top";
         const title = document.createElement("div");
         title.className = "pool-title";
-        title.textContent = `${item.tok.emoji} ${item.tok.nome} `;
+        title.textContent = `${item.tok.emoji} ${item.tok.native ? item.tok.nome : getSignoName(item.tok)} `;
         const sym = document.createElement("span");
         sym.className = "pool-sym";
         sym.textContent = `(${item.tok.symbol})`;
@@ -1833,7 +2374,7 @@
         const sub = document.createElement("small");
         const usdStr = state.polUsd !== null && item.polVal > 0 ? ` · ≈ ${fmtUsd(item.polVal * state.polUsd)}` : "";
         sub.textContent = item.tok.native
-          ? (state.polUsd !== null ? `≈ ${fmtUsd(item.polVal * state.polUsd)}` : "Moeda nativa")
+          ? (state.polUsd !== null ? `≈ ${fmtUsd(item.polVal * state.polUsd)}` : t("nativeCoin"))
           : `≈ ${fmtNum(item.polVal, 4)} POL${usdStr}`;
         right.appendChild(sub);
 
@@ -1848,7 +2389,7 @@
           const buyBtn = document.createElement("button");
           buyBtn.type = "button";
           buyBtn.className = "pill-btn primary";
-          buyBtn.textContent = "Trocar POL";
+          buyBtn.textContent = t("btnTradePol");
           buyBtn.addEventListener("click", () => {
             $("fromToken").value = "pol";
             state.prevFrom = "pol";
@@ -1861,7 +2402,7 @@
           const sellBtn = document.createElement("button");
           sellBtn.type = "button";
           sellBtn.className = "pill-btn primary";
-          sellBtn.textContent = "Vender p/ POL";
+          sellBtn.textContent = t("btnSellPol");
           sellBtn.addEventListener("click", () => {
             $("fromToken").value = item.tok.key;
             $("toToken").value = "pol";
@@ -1878,7 +2419,7 @@
           const liqBtn = document.createElement("button");
           liqBtn.type = "button";
           liqBtn.className = "pill-btn";
-          liqBtn.textContent = "Add Liquidez";
+          liqBtn.textContent = t("btnAddLiqShort");
           liqBtn.addEventListener("click", () => {
             $("liqToken").value = item.tok.key;
             switchLiqSubtab("add");
@@ -1905,7 +2446,7 @@
     if (lpItems.length) {
       const h = document.createElement("div");
       h.className = "section-head";
-      h.textContent = `Minhas posições LP (${lpItems.length})`;
+      h.textContent = t("portLpHead", { n: lpItems.length });
       body.appendChild(h);
 
       const list = document.createElement("div");
@@ -1941,7 +2482,7 @@
 
         const stats = document.createElement("div");
         stats.className = "pool-stats";
-        stats.textContent = `Subjacente: ${fmt(lp.myTok, 2, r.decimals)} ${r.tok.symbol} + ${fmt(lp.myPol, 4, 18)} POL`;
+        stats.textContent = `${t("portUnderlying")}: ${fmt(lp.myTok, 2, r.decimals)} ${r.tok.symbol} + ${fmt(lp.myPol, 4, 18)} POL`;
         card.appendChild(stats);
 
         const actions = document.createElement("div");
@@ -1950,7 +2491,7 @@
         const addBtn = document.createElement("button");
         addBtn.type = "button";
         addBtn.className = "pill-btn primary";
-        addBtn.textContent = "+ Adicionar";
+        addBtn.textContent = t("btnAddLiqShort");
         addBtn.addEventListener("click", () => {
           $("liqToken").value = r.tok.key;
           switchLiqSubtab("add");
@@ -1960,7 +2501,7 @@
         const remBtn = document.createElement("button");
         remBtn.type = "button";
         remBtn.className = "pill-btn";
-        remBtn.textContent = "Remover";
+        remBtn.textContent = t("subRemove");
         remBtn.addEventListener("click", () => {
           $("liqToken").value = r.tok.key;
           switchLiqSubtab("remove");
@@ -1976,185 +2517,358 @@
     }
   }
 
-  function renderPools() {
-    const listEl = $("poolsList");
-    const rows = state.poolsData;
+  // ---------- Atividade On-Chain ao Vivo (eth_getLogs + Sparkline) ----------
 
-    const totalPol = rows.reduce((acc, r) => acc + Number(ethers.formatUnits(r.reservePol, 18)) * 2, 0);
-    const activeCount = rows.filter((r) => r.reservePol > 0n && r.reserveToken > 0n).length;
-    const tvlUsdStr = state.polUsd !== null ? ` (≈ ${fmtUsd(totalPol * state.polUsd)})` : "";
+  async function loadLiveActivity(loadOlder = false) {
+    const seq = ++state.liveSeq;
+    const prov = getReadProvider();
+    const logBox = $("liveFeedLog");
+    const rangeEl = $("liveRangeInfo");
+    const olderBtn = $("liveOlderBtn");
 
-    $("totalTvlText").textContent = rows.length
-      ? `TVL Total: ${fmtNum(totalPol, 2)} POL${tvlUsdStr}`
-      : "Nenhuma pool configurada";
+    if (!prov) return;
 
-    $("polOracleText").textContent = state.polUsd !== null
-      ? `POL: US$ ${state.polUsd.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} (Chainlink) · ${activeCount}/${rows.length} pools ativas`
-      : `${activeCount}/${rows.length} pools ativas na ${NET.name}`;
+    state.liveLoading = true;
+    olderBtn.disabled = true;
+    if (!loadOlder) {
+      state.liveEvents = [];
+      logBox.textContent = t("liveScanning");
+      rangeEl.textContent = "";
+      $("sparkWrap").hidden = true;
+    }
 
-    const q = String($("poolSearch").value || "").trim().toLowerCase();
-    const onlyMine = $("onlyMyPools").checked;
+    try {
+      if (!state.poolsData.length) {
+        await loadAllPools(false);
+        if (seq !== state.liveSeq) return;
+      }
 
-    const filtered = rows.filter((r) => {
-      if (onlyMine && r.lpBalance <= 0n && r.tokenBalance <= 0n) return false;
-      if (!q) return true;
-      return (
-        r.tok.nome.toLowerCase().includes(q) ||
-        r.tok.symbol.toLowerCase().includes(q) ||
-        r.tok.key.toLowerCase().includes(q) ||
-        r.tok.address.toLowerCase().includes(q)
+      const filterKey = $("livePairFilter").value || "all";
+      const targets = state.poolsData.filter(
+        (r) => r.pairAddr && r.pairAddr !== ethers.ZeroAddress && (filterKey === "all" || r.tok.key === filterKey)
       );
-    });
 
-    listEl.textContent = "";
-    if (!filtered.length) {
-      const empty = document.createElement("div");
-      empty.className = "pool-box";
-      empty.textContent = onlyMine && !state.account
-        ? "Conecte sua carteira para filtrar suas pools e saldos."
-        : "Nenhuma pool encontrada com esse filtro.";
-      listEl.appendChild(empty);
+      if (!targets.length) {
+        logBox.textContent = t("noPoolsMatch");
+        return;
+      }
+
+      let toBlock, fromBlock;
+      if (loadOlder && state.liveFromBlock !== null) {
+        toBlock = Math.max(0, state.liveFromBlock - 1);
+        fromBlock = Math.max(0, toBlock - LOG_SPAN + 1);
+      } else {
+        const latest = await prov.getBlockNumber();
+        if (seq !== state.liveSeq) return;
+        toBlock = latest;
+        fromBlock = Math.max(0, latest - LOG_SPAN + 1);
+        state.liveToBlock = toBlock;
+      }
+
+      // Query each pair individually in small batches of 4 (compatible with PublicNode eth_getLogs limits)
+      const fetched = [];
+      const batchSize = 4;
+      for (let i = 0; i < targets.length; i += batchSize) {
+        const chunk = targets.slice(i, i + batchSize);
+        const res = await Promise.all(chunk.map(async (row) => {
+          try {
+            const logs = await prov.getLogs({
+              address: row.pairAddr,
+              topics: [[SWAP_TOPIC, MINT_TOPIC, BURN_TOPIC]],
+              fromBlock,
+              toBlock
+            });
+            return logs.map((lg) => decodePairLog(lg, row)).filter(Boolean);
+          } catch (_) {
+            return [];
+          }
+        }));
+        if (seq !== state.liveSeq) return;
+        for (const arr of res) fetched.push(...arr);
+      }
+
+      state.liveFromBlock = fromBlock;
+      const seen = new Set(state.liveEvents.map((e) => `${e.txHash}_${e.logIndex}`));
+      for (const ev of fetched) {
+        const id = `${ev.txHash}_${ev.logIndex}`;
+        if (!seen.has(id)) {
+          seen.add(id);
+          state.liveEvents.push(ev);
+        }
+      }
+      state.liveEvents.sort((a, b) => (b.blockNumber - a.blockNumber) || (b.logIndex - a.logIndex));
+      renderLiveActivity();
+    } catch (_) {
+      if (seq !== state.liveSeq) return;
+      logBox.textContent = t("liveError");
+    } finally {
+      if (seq === state.liveSeq) {
+        state.liveLoading = false;
+        olderBtn.disabled = false;
+      }
+    }
+  }
+
+  function decodePairLog(lg, row) {
+    try {
+      const parsed = pairIface.parseLog({ topics: lg.topics, data: lg.data });
+      if (!parsed) return null;
+      const isTok0 = row.token0IsSigno;
+      const base = {
+        tok: row.tok,
+        decimals: row.decimals,
+        blockNumber: lg.blockNumber,
+        logIndex: lg.index !== undefined ? lg.index : (lg.logIndex || 0),
+        txHash: lg.transactionHash
+      };
+
+      if (parsed.name === "Swap") {
+        const a0In = parsed.args[1];
+        const a1In = parsed.args[2];
+        const a0Out = parsed.args[3];
+        const a1Out = parsed.args[4];
+        const tokIn = isTok0 ? a0In : a1In;
+        const polIn = isTok0 ? a1In : a0In;
+        const tokOut = isTok0 ? a0Out : a1Out;
+        const polOut = isTok0 ? a1Out : a0Out;
+
+        const isBuy = polIn > 0n && tokOut > 0n;
+        const polAmt = isBuy ? polIn : polOut;
+        const tokAmt = isBuy ? tokOut : tokIn;
+        const polNum = Number(ethers.formatUnits(polAmt, 18));
+        const tokNum = Number(ethers.formatUnits(tokAmt, row.decimals));
+        const pricePolPerTok = tokNum > 0 ? polNum / tokNum : null;
+
+        return { ...base, type: "swap", isBuy, polAmt, tokAmt, pricePolPerTok };
+      }
+      if (parsed.name === "Mint" || parsed.name === "Burn") {
+        const a0 = parsed.args[1];
+        const a1 = parsed.args[2];
+        const tokAmt = isTok0 ? a0 : a1;
+        const polAmt = isTok0 ? a1 : a0;
+        return { ...base, type: parsed.name === "Mint" ? "mint" : "burn", polAmt, tokAmt };
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function renderSparkline(events, filterKey) {
+    const wrap = $("sparkWrap");
+    if (filterKey === "all") {
+      wrap.hidden = true;
+      return;
+    }
+    const swaps = events
+      .filter((e) => e.type === "swap" && e.tok.key === filterKey && e.pricePolPerTok > 0)
+      .slice()
+      .reverse();
+
+    if (swaps.length < 2) {
+      wrap.hidden = true;
       return;
     }
 
-    for (const r of filtered) {
-      const card = document.createElement("div");
-      card.className = "pool-item";
+    const sym = swaps[0].tok.symbol;
+    const prices = swaps.map((s) => s.pricePolPerTok);
+    const minP = Math.min(...prices);
+    const maxP = Math.max(...prices);
+    const span = maxP - minP || maxP * 0.01 || 1;
 
-      const hasLiq = r.reservePol > 0n && r.reserveToken > 0n;
-      const polResNum = Number(ethers.formatUnits(r.reservePol, 18));
-      const tokResNum = Number(ethers.formatUnits(r.reserveToken, r.decimals));
-      const tvlPol = polResNum * 2;
-      const tvlUsd = state.polUsd !== null ? fmtUsd(tvlPol * state.polUsd) : "";
+    const w = 320;
+    const h = 44;
+    const pad = 4;
+    const pts = prices.map((p, i) => {
+      const x = pad + (i / (prices.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((p - minP) / span) * (h - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
 
-      const top = document.createElement("div");
-      top.className = "pool-top";
+    const deltaPct = ((prices[prices.length - 1] - prices[0]) / prices[0]) * 100;
+    $("sparkTitle").textContent = t("sparkLabel", { sym, n: swaps.length });
+    $("sparkDelta").textContent = `${deltaPct >= 0 ? "+" : ""}${fmtNum(deltaPct, 2)}%`;
+    $("sparkDelta").style.color = deltaPct >= 0 ? "#b8ffd9" : "#ffb0b0";
 
-      const title = document.createElement("div");
-      title.className = "pool-title";
-      title.textContent = `${r.tok.emoji} ${r.tok.nome} `;
-      const sym = document.createElement("span");
-      sym.className = "pool-sym";
-      sym.textContent = `(${r.tok.symbol})`;
-      title.appendChild(sym);
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", String(h));
 
-      const tvl = document.createElement("div");
-      tvl.className = "pool-tvl";
-      tvl.textContent = hasLiq ? `TVL ${fmtNum(tvlPol, 2)} POL` : "Sem liquidez";
-      if (hasLiq && tvlUsd) {
-        const sm = document.createElement("small");
-        sm.textContent = `≈ ${tvlUsd}`;
-        tvl.appendChild(sm);
-      }
+    const poly = document.createElementNS(svgNS, "polyline");
+    poly.setAttribute("fill", "none");
+    poly.setAttribute("stroke", "#ff8edb");
+    poly.setAttribute("stroke-width", "2.2");
+    poly.setAttribute("stroke-linecap", "round");
+    poly.setAttribute("stroke-linejoin", "round");
+    poly.setAttribute("points", pts);
+    svg.appendChild(poly);
 
-      top.appendChild(title);
-      top.appendChild(tvl);
-      card.appendChild(top);
+    const host = $("sparkSvg");
+    host.textContent = "";
+    host.appendChild(svg);
+    wrap.hidden = false;
+  }
 
-      const stats = document.createElement("div");
-      stats.className = "pool-stats";
-      if (hasLiq) {
-        const tokPerPol = tokResNum / polResNum;
-        const polPerTok = polResNum / tokResNum;
-        const tokUsd = state.polUsd !== null ? ` · ≈ ${fmtUsd(polPerTok * state.polUsd)}` : "";
-        stats.textContent =
-          `1 ${r.tok.symbol} = ${fmtNum(polPerTok, 6)} POL${tokUsd}\n` +
-          `1 POL = ${fmtNum(tokPerPol, 2)} ${r.tok.symbol} · Reservas: ${fmt(r.reserveToken, 2, r.decimals)} ${r.tok.symbol} + ${fmt(r.reservePol, 2, 18)} POL`;
-        stats.style.whiteSpace = "pre-line";
+  function renderLiveActivity() {
+    const logBox = $("liveFeedLog");
+    const rangeEl = $("liveRangeInfo");
+    const filterKey = $("livePairFilter").value || "all";
+
+    const fromStr = state.liveFromBlock !== null ? state.liveFromBlock.toLocaleString(locale()) : "—";
+    const toStr = state.liveToBlock !== null ? state.liveToBlock.toLocaleString(locale()) : "—";
+
+    const events = state.liveEvents.filter((e) => filterKey === "all" || e.tok.key === filterKey);
+    rangeEl.textContent = state.liveFromBlock !== null
+      ? t("liveRange", { from: fromStr, to: toStr, count: events.length })
+      : "";
+
+    renderSparkline(events, filterKey);
+
+    logBox.textContent = "";
+    if (!events.length) {
+      const p = document.createElement("p");
+      const em = document.createElement("em");
+      em.textContent = t("liveEmpty", { from: fromStr, to: toStr });
+      p.appendChild(em);
+      logBox.appendChild(p);
+      return;
+    }
+
+    for (const ev of events.slice(0, 30)) {
+      const row = document.createElement("div");
+      row.className = "feed-row";
+
+      const left = document.createElement("div");
+      const polNum = Number(ethers.formatUnits(ev.polAmt, 18));
+      const usdVal = state.polUsd !== null
+        ? ` (${fmtUsd(polNum * (ev.type === "swap" ? 1 : 2) * state.polUsd)})`
+        : "";
+
+      let mainTxt = "";
+      if (ev.type === "swap") {
+        mainTxt = ev.isBuy
+          ? `🔄 ${fmt(ev.polAmt, 4, 18)} POL → ${ev.tok.emoji} ${fmt(ev.tokAmt, 3, ev.decimals)} ${ev.tok.symbol}${usdVal}`
+          : `🔄 ${ev.tok.emoji} ${fmt(ev.tokAmt, 3, ev.decimals)} ${ev.tok.symbol} → ${fmt(ev.polAmt, 4, 18)} POL${usdVal}`;
+      } else if (ev.type === "mint") {
+        mainTxt = `💧 +LP: ${fmt(ev.tokAmt, 2, ev.decimals)} ${ev.tok.symbol} + ${fmt(ev.polAmt, 3, 18)} POL${usdVal}`;
       } else {
-        stats.textContent = "Par ainda sem reservas. Adicione liquidez para ativar trocas.";
-      }
-      card.appendChild(stats);
-
-      if (state.account && state.chainOk && (r.lpBalance > 0n || r.tokenBalance > 0n)) {
-        const my = document.createElement("div");
-        my.className = "pool-my";
-        const myLines = [];
-        if (r.tokenBalance > 0n) {
-          const balUsd = estimateTokenUsd(r.tok, r.tokenBalance, r.decimals);
-          const balUsdStr = balUsd !== null ? ` (≈ ${fmtUsd(balUsd)})` : "";
-          myLines.push(`Na carteira: ${fmt(r.tokenBalance, 4, r.decimals)} ${r.tok.symbol}${balUsdStr}`);
-        }
-        if (r.lpBalance > 0n && r.totalSupply > 0n && hasLiq) {
-          const share = (Number(r.lpBalance) / Number(r.totalSupply)) * 100;
-          const myPol = (r.lpBalance * r.reservePol) / r.totalSupply;
-          const myTok = (r.lpBalance * r.reserveToken) / r.totalSupply;
-          myLines.push(`Sua LP: ${fmtNum(share, 2)}% (≈ ${fmt(myTok, 2, r.decimals)} ${r.tok.symbol} + ${fmt(myPol, 3, 18)} POL)`);
-        }
-        my.textContent = myLines.join("\n");
-        my.style.whiteSpace = "pre-line";
-        card.appendChild(my);
+        mainTxt = `🔥 -LP: ${fmt(ev.tokAmt, 2, ev.decimals)} ${ev.tok.symbol} + ${fmt(ev.polAmt, 3, 18)} POL${usdVal}`;
       }
 
-      const actions = document.createElement("div");
-      actions.className = "pool-actions";
+      left.appendChild(document.createTextNode(mainTxt));
+      const sub = document.createElement("span");
+      sub.className = "feed-sub";
+      sub.textContent = `#${ev.blockNumber.toLocaleString(locale())}`;
+      left.appendChild(sub);
 
-      const swapBtn = document.createElement("button");
-      swapBtn.type = "button";
-      swapBtn.className = "pill-btn primary";
-      swapBtn.textContent = "Trocar";
-      swapBtn.addEventListener("click", () => {
-        $("fromToken").value = "pol";
-        $("toToken").value = r.tok.key;
-        state.prevFrom = "pol";
-        state.prevTo = r.tok.key;
-        state.swapMode = "exactIn";
-        $("amount").value = "";
-        $("amountOut").value = "";
-        switchTab("swap");
-        refreshBalances();
-        refreshQuote(false);
-      });
+      const link = document.createElement("a");
+      link.href = `${NET.explorer}/tx/${ev.txHash}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = t("viewTx");
 
-      const liqBtn = document.createElement("button");
-      liqBtn.type = "button";
-      liqBtn.className = "pill-btn";
-      liqBtn.textContent = "Liquidez";
-      liqBtn.addEventListener("click", () => {
-        $("liqToken").value = r.tok.key;
-        $("liqTokenAmount").value = "";
-        $("liqPolAmount").value = "";
-        switchTab("liq");
-      });
+      row.appendChild(left);
+      row.appendChild(link);
+      logBox.appendChild(row);
+    }
+  }
 
+  // ---------- Modal Contratos Oficiais & Transparência ----------
+
+  function openContractsModal() {
+    $("contractsModalTitle").textContent = t("contractsModalTitle");
+    $("contractsNote").textContent = t("contractsNote", { net: NET.name, cid: NET.chainId });
+
+    const list = $("contractsList");
+    list.textContent = "";
+
+    const core = [
+      { label: "UniswapV2Factory", addr: NET.factory },
+      { label: "UniswapV2Router02", addr: NET.router },
+      { label: "WPOL / WMATIC", addr: NET.wmatic },
+      { label: "Chainlink POL/USD", addr: NET.polUsdFeed },
+      { label: "Multicall3", addr: NET.multicall3 }
+    ].filter((c) => c.addr);
+
+    const hCore = document.createElement("div");
+    hCore.className = "section-head";
+    hCore.style.marginTop = "2px";
+    hCore.textContent = t("contractsCoreHead");
+    list.appendChild(hCore);
+
+    for (const c of core) {
+      list.appendChild(buildContractRow(c.label, c.addr, null));
+    }
+
+    const tokens = configuredSignoTokens();
+    const hTok = document.createElement("div");
+    hTok.className = "section-head";
+    hTok.textContent = t("contractsTokensHead", { n: tokens.length });
+    list.appendChild(hTok);
+
+    for (const tk of tokens) {
+      list.appendChild(buildContractRow(`${tk.emoji} ${getSignoName(tk)} (${tk.symbol})`, tk.address, tk));
+    }
+
+    $("contractsModal").hidden = false;
+  }
+
+  function buildContractRow(label, addr, tokenObj) {
+    const row = document.createElement("div");
+    row.className = "contract-row";
+
+    const info = document.createElement("div");
+    info.className = "contract-info";
+    const name = document.createElement("div");
+    name.className = "contract-name";
+    name.textContent = label;
+    const addrEl = document.createElement("div");
+    addrEl.className = "contract-addr";
+    addrEl.textContent = shortAddr(addr);
+    addrEl.title = addr;
+    info.appendChild(name);
+    info.appendChild(addrEl);
+
+    const acts = document.createElement("div");
+    acts.className = "contract-acts";
+
+    if (tokenObj) {
       const mmBtn = document.createElement("button");
       mmBtn.type = "button";
-      mmBtn.className = "pill-btn";
-      mmBtn.textContent = "+ MetaMask";
-      mmBtn.title = `Importar ${r.tok.symbol} na carteira`;
-      mmBtn.addEventListener("click", () => watchTokenInWallet(r.tok));
-
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.className = "pill-btn icon-only";
-      copyBtn.textContent = "📋";
-      copyBtn.title = `Copiar contrato: ${r.tok.address}`;
-      copyBtn.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(r.tok.address);
-          setStatus(`Endereço de ${r.tok.symbol} copiado: ${shortAddr(r.tok.address)}`, "ok");
-        } catch (_) {
-          setStatus(`Contrato ${r.tok.symbol}: ${r.tok.address}`);
-        }
-      });
-
-      const expLink = document.createElement("a");
-      expLink.className = "pill-btn icon-only";
-      expLink.href = `${NET.explorer}/token/${r.tok.address}`;
-      expLink.target = "_blank";
-      expLink.rel = "noopener noreferrer";
-      expLink.textContent = "↗";
-      expLink.title = "Ver token no Polygonscan";
-
-      actions.appendChild(swapBtn);
-      actions.appendChild(liqBtn);
-      actions.appendChild(mmBtn);
-      actions.appendChild(copyBtn);
-      actions.appendChild(expLink);
-      card.appendChild(actions);
-
-      listEl.appendChild(card);
+      mmBtn.className = "pill-btn icon-only";
+      mmBtn.textContent = "+MM";
+      mmBtn.title = "+ MetaMask";
+      mmBtn.addEventListener("click", () => watchTokenInWallet(tokenObj));
+      acts.appendChild(mmBtn);
     }
+
+    const cpBtn = document.createElement("button");
+    cpBtn.type = "button";
+    cpBtn.className = "pill-btn icon-only";
+    cpBtn.textContent = "📋";
+    cpBtn.title = addr;
+    cpBtn.addEventListener("click", () => copyAddress(label, addr));
+
+    const exp = document.createElement("a");
+    exp.className = "pill-btn icon-only";
+    exp.href = `${NET.explorer}/${tokenObj ? "token" : "address"}/${addr}`;
+    exp.target = "_blank";
+    exp.rel = "noopener noreferrer";
+    exp.textContent = "↗";
+    exp.title = "Polygonscan";
+
+    acts.appendChild(cpBtn);
+    acts.appendChild(exp);
+
+    row.appendChild(info);
+    row.appendChild(acts);
+    return row;
+  }
+
+  function closeContractsModal() {
+    $("contractsModal").hidden = true;
   }
 
   // ---------- Slippage ----------
@@ -2167,7 +2881,7 @@
     const warn = $("slipWarn");
     if (bps > 500n) {
       warn.hidden = false;
-      warn.textContent = `⚠ Slippage alto (${fmtNum(Number(bps) / 100, 2)}%): sua troca pode sofrer front-running.`;
+      warn.textContent = t("slipHigh", { pct: fmtNum(Number(bps) / 100, 2) });
     } else {
       warn.hidden = true;
     }
@@ -2176,7 +2890,7 @@
     updateSwapButtonState();
   }
 
-  // ---------- Histórico ----------
+  // ---------- Histórico Local ----------
 
   function loadHistory() {
     try {
@@ -2200,14 +2914,14 @@
     if (!list.length) {
       const p = document.createElement("p");
       const em = document.createElement("em");
-      em.textContent = "Histórico de swaps aparecerá aqui...";
+      em.textContent = t("historyEmpty");
       p.appendChild(em);
       box.appendChild(p);
       return;
     }
     for (const item of list) {
       const p = document.createElement("p");
-      const when = new Date(item.when).toLocaleString("pt-BR", {
+      const when = new Date(item.when).toLocaleString(locale(), {
         day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
       });
       p.textContent = `${when} · ${item.text} `;
@@ -2216,42 +2930,133 @@
         a.href = NET.explorer + "/tx/" + item.hash;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.textContent = "ver";
+        a.textContent = t("viewTx");
         p.appendChild(a);
       }
       box.appendChild(p);
     }
   }
 
-  // ---------- Interface ----------
+  // ---------- Interface & Idioma (PT | EN) ----------
 
   function fillSelect(select, tokens, selectedKey) {
     select.textContent = "";
     for (const tok of tokens) {
       const opt = document.createElement("option");
       opt.value = tok.key;
-      opt.textContent = `${tok.emoji} ${tok.nome} (${tok.symbol})`;
+      opt.textContent = `${tok.emoji} ${tok.native ? tok.nome : getSignoName(tok)} (${tok.symbol})`;
       select.appendChild(opt);
     }
-    if (selectedKey && tokens.some((t) => t.key === selectedKey)) {
+    if (selectedKey && tokens.some((tk) => tk.key === selectedKey)) {
       select.value = selectedKey;
     }
   }
 
+  function fillLivePairFilter(selectedKey) {
+    const sel = $("livePairFilter");
+    sel.textContent = "";
+    const allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = t("allPairs");
+    sel.appendChild(allOpt);
+    for (const tk of configuredSignoTokens()) {
+      const opt = document.createElement("option");
+      opt.value = tk.key;
+      opt.textContent = `${tk.emoji} ${getSignoName(tk)}/POL (${tk.symbol})`;
+      sel.appendChild(opt);
+    }
+    sel.value = selectedKey || "all";
+  }
+
   function updateDesc() {
-    const key = state.activeTab === "liq" ? $("liqToken").value : $("fromToken").value;
-    const signo = signoByKey(key);
     if (state.activeTab === "pools") {
-      $("descSigno").textContent = "Acompanhe preços em POL/USD, liquidez total e importe os tokens dos signos na sua carteira em 1 clique.";
+      $("descSigno").textContent = t("descPools");
       return;
     }
     if (state.activeTab === "portfolio") {
-      $("descSigno").textContent = "Veja seu patrimônio consolidado em POL, tokens dos signos e posições de liquidez LP.";
+      $("descSigno").textContent = t("descPortfolio");
       return;
     }
-    $("descSigno").textContent = signo
-      ? signo.desc
-      : "POL é o combustível da rede Polygon — usado aqui como moeda de troca.";
+    const key = state.activeTab === "liq" ? $("liqToken").value : $("fromToken").value;
+    const signo = signoByKey(key);
+    $("descSigno").textContent = signo ? getSignoDesc(signo) : t("descPol");
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = state.lang === "en" ? "en" : "pt-br";
+    $("langBtn").textContent = state.lang === "en" ? "EN" : "PT";
+
+    $("tabSwap").textContent = t("tabSwap");
+    $("tabLiq").textContent = t("tabLiq");
+    $("tabPools").textContent = t("tabPools");
+    $("tabPortfolio").textContent = t("tabPortfolio");
+
+    $("lblFrom").textContent = t("lblFrom");
+    $("lblTo").textContent = t("lblTo");
+    $("amount").placeholder = t("phAmountIn");
+    $("amountOut").placeholder = t("phAmountOut");
+    $("lblSlippage").textContent = t("lblSlippage");
+    $("slippageCustom").placeholder = t("phCustomSlip");
+    $("lblExactApprove").textContent = t("lblExactApprove");
+    $("lblLpFee").textContent = t("lblLpFee");
+    $("lblGasEst").textContent = t("lblGasEst");
+
+    $("subAdd").textContent = t("subAdd");
+    $("subRemove").textContent = t("subRemove");
+    $("lblLiqToken").textContent = t("lblLiqToken");
+    $("lblLiqTokAmt").textContent = t("lblLiqTokAmt");
+    $("lblLiqPolAmt").textContent = t("lblLiqPolAmt");
+    $("addLiqBtn").textContent = t("btnAddLiq");
+    $("liqAddHint").textContent = t("liqAddHint");
+    $("lblRemovePct").textContent = t("lblRemovePct");
+    $("removeLiqBtn").textContent = t("btnRemoveLiq");
+    $("liqRemoveHint").textContent = t("liqRemoveHint");
+
+    $("refreshPoolsBtn").textContent = t("btnRefresh");
+    $("refreshPortBtn").textContent = t("btnRefresh");
+    $("poolSearch").placeholder = t("phPoolSearch");
+    $("lblOnlyMyPools").textContent = t("lblOnlyMyPools");
+
+    $("actLocalTab").textContent = t("actLocalTab");
+    $("actLiveTab").textContent = t("actLiveTab");
+    $("liveOlderBtn").textContent = t("olderBlocks");
+
+    $("footerLine1").textContent = t("footer1");
+    $("footerLine2").textContent = t("footer2");
+    $("openContractsBtn").textContent = t("btnContracts");
+    $("installAppBtn").textContent = t("btnInstall");
+    $("walletModalTitle").textContent = t("walletModalTitle");
+
+    const fromVal = $("fromToken").value || "pol";
+    const toVal = $("toToken").value || CFG.signos[0].key;
+    const liqVal = $("liqToken").value || CFG.signos[0].key;
+    const liveVal = $("livePairFilter").value || "all";
+
+    fillSelect($("fromToken"), configuredTokens(), fromVal);
+    fillSelect($("toToken"), configuredTokens(), toVal);
+    fillSelect($("liqToken"), configuredSignoTokens(), liqVal);
+    fillLivePairFilter(liveVal);
+
+    updateConnectBtn();
+    if (state.account && !state.chainOk) {
+      $("networkBadge").textContent = t("wrongNet");
+    }
+    if (state.slippageBps > 500n) {
+      $("slipWarn").textContent = t("slipHigh", { pct: fmtNum(Number(state.slippageBps) / 100, 2) });
+    }
+
+    updateDesc();
+    updateSwapModeTags();
+    updateSwapButtonState();
+    refreshBalances();
+    refreshQuote(true);
+    updateLiqPrice();
+    updateRemovePreview();
+    renderPools();
+    renderPortfolio();
+    renderHistory();
+    if (state.liveFromBlock !== null) renderLiveActivity();
+    if (!$("contractsModal").hidden) openContractsModal();
   }
 
   function renderContractLinks() {
@@ -2280,6 +3085,7 @@
     fillSelect($("fromToken"), allTokens, "pol");
     fillSelect($("toToken"), allTokens, signoTokens[0] ? signoTokens[0].key : "pol");
     fillSelect($("liqToken"), signoTokens, signoTokens[0] ? signoTokens[0].key : "");
+    fillLivePairFilter("all");
 
     state.prevFrom = $("fromToken").value;
     state.prevTo = $("toToken").value;
@@ -2290,26 +3096,30 @@
     const warn = $("setupWarn");
     if (!swapReady()) {
       warn.hidden = false;
-      warn.textContent =
-        "⚠ Contratos ainda não configurados no public/config.js. Faça o deploy na " + NET.name +
-        " e cole os endereços (veja README.md).";
+      warn.textContent = t("btnNoCfg");
     } else {
       warn.hidden = true;
     }
 
-    $("panel-liq").querySelector(".liq-empty").hidden = signoTokens.length > 0;
+    $("liqEmptyWarn").hidden = signoTokens.length > 0;
 
     renderContractLinks();
-    renderHistory();
-    updateDesc();
-    updateLiqPrice();
-    updateRemovePreview();
-    updateSwapButtonState();
+    applyLanguage();
     loadAllPools(true);
     refreshPoolInfo();
   }
 
   function bindEvents() {
+    $("langBtn").addEventListener("click", () => {
+      state.lang = state.lang === "pt" ? "en" : "pt";
+      try {
+        localStorage.setItem(LANG_KEY, state.lang);
+      } catch (_) {
+        // ignore
+      }
+      applyLanguage();
+    });
+
     $("connectBtn").addEventListener("click", connectWallet);
     $("swapBtn").addEventListener("click", doSwap);
     $("addLiqBtn").addEventListener("click", addLiquidity);
@@ -2318,9 +3128,7 @@
     $("fromToken").addEventListener("change", () => {
       const fromVal = $("fromToken").value;
       const toVal = $("toToken").value;
-      if (fromVal === toVal) {
-        $("toToken").value = state.prevFrom;
-      }
+      if (fromVal === toVal) $("toToken").value = state.prevFrom;
       state.prevFrom = $("fromToken").value;
       state.prevTo = $("toToken").value;
       updateDesc();
@@ -2331,9 +3139,7 @@
     $("toToken").addEventListener("change", () => {
       const fromVal = $("fromToken").value;
       const toVal = $("toToken").value;
-      if (fromVal === toVal) {
-        $("fromToken").value = state.prevTo;
-      }
+      if (fromVal === toVal) $("fromToken").value = state.prevTo;
       state.prevFrom = $("fromToken").value;
       state.prevTo = $("toToken").value;
       updateDesc();
@@ -2384,8 +3190,7 @@
     $("slippageCustom").addEventListener("input", () => {
       const val = Number(String($("slippageCustom").value || "").replace(",", "."));
       if (Number.isFinite(val) && val >= 0.1 && val <= 49) {
-        const bps = BigInt(Math.round(val * 100));
-        setSlippageBps(bps, true);
+        setSlippageBps(BigInt(Math.round(val * 100)), true);
       }
     });
 
@@ -2447,9 +3252,17 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    document.querySelectorAll(".subtab").forEach((btn) => {
+    document.querySelectorAll("[data-liqtab]").forEach((btn) => {
       btn.addEventListener("click", () => switchLiqSubtab(btn.dataset.liqtab));
     });
+
+    document.querySelectorAll("[data-acttab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchActSubtab(btn.dataset.acttab));
+    });
+
+    $("livePairFilter").addEventListener("change", () => loadLiveActivity(false));
+    $("liveRefreshBtn").addEventListener("click", () => loadLiveActivity(false));
+    $("liveOlderBtn").addEventListener("click", () => loadLiveActivity(true));
 
     $("refreshPoolsBtn").addEventListener("click", () => loadAllPools(true));
     $("refreshPortBtn").addEventListener("click", async () => {
@@ -2458,6 +3271,23 @@
     });
     $("poolSearch").addEventListener("input", renderPools);
     $("onlyMyPools").addEventListener("change", renderPools);
+
+    $("openContractsBtn").addEventListener("click", openContractsModal);
+    $("contractsModalClose").addEventListener("click", closeContractsModal);
+    $("contractsModal").addEventListener("click", (e) => {
+      if (e.target === $("contractsModal")) closeContractsModal();
+    });
+
+    $("networkBadge").addEventListener("click", async () => {
+      if (state.account && !state.chainOk) {
+        if (await ensureNetwork()) await refreshAll();
+      }
+    });
+
+    $("walletModalClose").addEventListener("click", closeWalletModal);
+    $("walletModal").addEventListener("click", (e) => {
+      if (e.target === $("walletModal")) closeWalletModal();
+    });
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -2477,20 +3307,6 @@
       $("installAppBtn").hidden = true;
     });
 
-    $("networkBadge").addEventListener("click", async () => {
-      if (state.account && !state.chainOk) {
-        if (await ensureNetwork()) {
-          await refreshAll();
-        }
-      }
-    });
-
-    $("walletModalClose").addEventListener("click", closeWalletModal);
-    $("walletModal").addEventListener("click", (e) => {
-      if (e.target === $("walletModal")) closeWalletModal();
-    });
-
-    // Atualização automática de cotação a cada 15s
     setInterval(() => {
       if (document.hidden || state.busy) return;
       if (state.activeTab === "swap") {
