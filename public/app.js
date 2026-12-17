@@ -1070,6 +1070,7 @@
   }
 
   let wcModulePromise = null;
+  let activeWcProvider = null;
 
   function isAndroid() {
     return /Android/i.test(navigator.userAgent || "");
@@ -1084,6 +1085,42 @@
       wcModulePromise = import("https://esm.sh/@walletconnect/ethereum-provider@2.17.3");
     }
     return wcModulePromise;
+  }
+
+  function hasSavedWcSession() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("wc@2:client:") && k.includes("session")) {
+          const val = localStorage.getItem(k);
+          if (val && val.length > 10 && val !== "[]") return true;
+        }
+      }
+    } catch (_) {
+      // ignore
+    }
+    return false;
+  }
+
+  async function initWcProvider(showQrModal) {
+    const projectId = String(CFG.walletConnectProjectId || "").trim();
+    if (!projectId) return null;
+    const mod = await loadWcModule();
+    const EthereumProvider = mod.EthereumProvider || (mod.default && mod.default.EthereumProvider) || mod.default;
+    return EthereumProvider.init({
+      projectId,
+      chains: [NET.chainId],
+      optionalChains: [137, 80002],
+      showQrModal,
+      qrModalOptions: { themeMode: "dark" },
+      rpcMap: { [NET.chainId]: NET.rpc },
+      metadata: {
+        name: "SignoSwap",
+        description: "DEX dos Signos na Polygon",
+        url: window.location.origin,
+        icons: [`${window.location.origin}/icon-512.png`]
+      }
+    });
   }
 
   function wcWalletDeepLinks(uri) {
@@ -1187,28 +1224,34 @@
         $("walletModal").hidden = false;
       }
 
-      const mod = await loadWcModule();
-      const EthereumProvider = mod.EthereumProvider || (mod.default && mod.default.EthereumProvider) || mod.default;
-      const wcProvider = await EthereumProvider.init({
-        projectId,
-        chains: [NET.chainId],
-        optionalChains: [137, 80002],
-        showQrModal: !mobile,
-        qrModalOptions: { themeMode: "dark" },
-        rpcMap: { [NET.chainId]: NET.rpc },
-        metadata: {
-          name: "SignoSwap",
-          description: "DEX dos Signos na Polygon",
-          url: window.location.origin,
-          icons: [`${window.location.origin}/icon-512.png`]
-        }
-      });
+      const wcProvider = await initWcProvider(!mobile);
+      if (!wcProvider) return;
+      activeWcProvider = wcProvider;
+
+      // Se já existe sessão ativa em cache, conecta imediatamente sem novo pareamento
+      if (wcProvider.session && Array.isArray(wcProvider.accounts) && wcProvider.accounts.length) {
+        closeWalletModal();
+        await connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wcProvider }, true);
+        return;
+      }
 
       if (mobile) {
         wcProvider.on("display_uri", (uri) => {
+          try {
+            localStorage.setItem(WALLET_PREF_KEY, "walletconnect");
+          } catch (_) {
+            // ignore
+          }
           renderMobileWcPicker(uri);
         });
       }
+
+      wcProvider.on("connect", () => {
+        if (!state.account && Array.isArray(wcProvider.accounts) && wcProvider.accounts.length) {
+          closeWalletModal();
+          connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wcProvider }, true);
+        }
+      });
 
       await wcProvider.connect();
       closeWalletModal();
@@ -1408,6 +1451,7 @@
       }
     }
     unbindProviderListeners(state.rawProvider);
+    activeWcProvider = null;
     state.rawProvider = null;
     state.walletName = null;
     state.provider = null;
@@ -1434,8 +1478,11 @@
   async function connectWithProvider(walletEntry, silent = false) {
     try {
       const raw = walletEntry.provider;
-      const method = silent ? "eth_accounts" : "eth_requestAccounts";
-      const accounts = await raw.request({ method });
+      let accounts = Array.isArray(raw.accounts) && raw.accounts.length ? raw.accounts : null;
+      if (!accounts) {
+        const method = (silent || walletEntry.id === "walletconnect") ? "eth_accounts" : "eth_requestAccounts";
+        accounts = await raw.request({ method });
+      }
       if (!accounts || !accounts.length) return;
 
       unbindProviderListeners(state.rawProvider);
@@ -1451,12 +1498,23 @@
         // ignore
       }
 
+      // Atualiza o botão com o endereço conectado IMEDIATAMENTE (não espera troca de rede)
+      updateConnectBtn();
+
       await checkNetwork();
       if (!silent && !state.chainOk) {
-        await ensureNetwork();
+        try {
+          await ensureNetwork();
+        } catch (_) {
+          // mantém conectado e exibe badge "rede errada"
+        }
       }
       state.provider = new ethers.BrowserProvider(raw);
-      state.signer = await state.provider.getSigner();
+      try {
+        state.signer = await state.provider.getSigner(state.account);
+      } catch (_) {
+        state.signer = await state.provider.getSigner().catch(() => null);
+      }
 
       updateConnectBtn();
       await refreshAll();
@@ -1491,27 +1549,57 @@
     }
   }
 
+  async function resumeWalletConnectSession() {
+    if (state.account) return;
+    if (!String(CFG.walletConnectProjectId || "").trim()) return;
+    try {
+      const wc = activeWcProvider || await initWcProvider(false);
+      if (!wc) return;
+      activeWcProvider = wc;
+      if (wc.session && Array.isArray(wc.accounts) && wc.accounts.length) {
+        closeWalletModal();
+        await connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wc }, true);
+      }
+    } catch (_) {
+      // ignore
+    }
+  }
+
   function tryAutoReconnect() {
     let savedId = null;
     try {
       savedId = localStorage.getItem(WALLET_PREF_KEY);
     } catch (_) {
-      return;
+      // ignore
     }
-    if (!savedId) return;
+    const shouldTryWc = savedId === "walletconnect" || hasSavedWcSession();
+    if (!savedId && !shouldTryWc) return;
+
     setTimeout(() => {
       if (state.account) return;
+      if (shouldTryWc) {
+        resumeWalletConnectSession();
+        return;
+      }
       const wallets = getAvailableWallets();
       if (!wallets.length) return;
       const match = wallets.find((w) => w.id === savedId) || wallets[0];
       connectWithProvider(match, true);
-    }, 200);
+    }, 250);
   }
 
   async function checkNetwork() {
     if (!state.provider) return;
-    const net = await state.provider.getNetwork();
-    state.chainOk = Number(net.chainId) === NET.chainId;
+    let cid = null;
+    try {
+      const net = await state.provider.getNetwork();
+      cid = Number(net.chainId);
+    } catch (_) {
+      if (state.rawProvider && state.rawProvider.chainId) {
+        cid = Number(state.rawProvider.chainId);
+      }
+    }
+    state.chainOk = cid === NET.chainId;
     const badge = $("networkBadge");
     badge.textContent = state.chainOk ? NET.name : t("wrongNet");
     badge.classList.toggle("warn", !state.chainOk);
@@ -5539,6 +5627,15 @@
     $("walletModal").addEventListener("click", (e) => {
       if (e.target === $("walletModal")) closeWalletModal();
     });
+
+    // Quando o usuário volta do app da carteira (MetaMask/Trust) para a SignoSwap no celular
+    const checkResumeWc = () => {
+      if (!document.hidden && !state.account && (activeWcProvider || hasSavedWcSession())) {
+        resumeWalletConnectSession();
+      }
+    };
+    document.addEventListener("visibilitychange", checkResumeWc);
+    window.addEventListener("focus", checkResumeWc);
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
