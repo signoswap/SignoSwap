@@ -184,6 +184,12 @@
         <li><strong>Segurança do Farm:</strong> ReentrancyGuard nativo, reserva segregada (<code>rewardReserve</code>), taxa 0% e transferência de ownership em 2 etapas.</li>
       </ul>
 
+      <h2>🔒 Cofre Anti-Inflação & Queimas Semestrais (SignoTreasuryVault)</h2>
+      <div id="vaultBoxPt" class="feature-box" style="margin-bottom:16px;">
+        <strong>🛡️ Reserva de 90% com Vesting Decrescente + Queima Automática</strong>
+        <p>O contrato auditável <code>SignoTreasuryVault.sol</code> trava 90% da reserva de SING com liberação mensal máxima decrescente (<strong>1,5%/mês</strong> sobre o saldo restante, sem acúmulo) e <strong>queima pública automática de 3% a cada 6 meses</strong> via <code>SING.burn()</code>.</p>
+      </div>
+
       <h2>📋 Token List Oficial (Padrão Uniswap / MetaMask)</h2>
       <p>Use o endereço abaixo para importar todos os 13 tokens oficiais da SignoSwap + moedas HUB em interfaces compatíveis com o padrão Uniswap Token Lists:</p>
       <div class="tokenlist-box">
@@ -247,6 +253,12 @@
         <li><strong>Contract safety:</strong> Built-in ReentrancyGuard, isolated <code>rewardReserve</code>, 0% deposit/withdraw fee, and 2-step ownership transfer.</li>
       </ul>
 
+      <h2>🔒 Anti-Inflation Vault & Semi-Annual Burns (SignoTreasuryVault)</h2>
+      <div id="vaultBoxEn" class="feature-box" style="margin-bottom:16px;">
+        <strong>🛡️ 90% Reserve Lock with Decreasing Release + Scheduled Burns</strong>
+        <p>The auditable <code>SignoTreasuryVault.sol</code> contract locks 90% of the SING reserve with a decreasing monthly cap (<strong>1.5%/month</strong> of remaining balance, non-cumulative) and <strong>publicly callable 3% burns every 6 months</strong> via native <code>SING.burn()</code>.</p>
+      </div>
+
       <h2>📋 Official Token List (Uniswap / MetaMask Standard)</h2>
       <p>Import all 13 official SignoSwap tokens + major Polygon routing hubs in any Uniswap Token Lists compatible interface:</p>
       <div class="tokenlist-box">
@@ -268,7 +280,7 @@
     </footer>
   </div>
 
-  <script src="/config.js?v=17"></script>
+  <script src="/config.js?v=19"></script>
   <script>
     (function () {
       const cfg = window.SIGNOSWAP_CONFIG;
@@ -279,6 +291,65 @@
         if (saved === "en" || saved === "pt") lang = saved;
       } catch (_) {}
 
+      async function loadLiveVault() {
+        if (!net || !net.vault || !net.rpc) return;
+        const pad = (a) => a.slice(2).toLowerCase().padStart(64, "0");
+        const tokenCall = async (data) => {
+          const r = await fetch(net.rpc, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: net.tokens.sing, data }, "latest"] })
+          });
+          const j = await r.json();
+          return j.result || "0x0";
+        };
+        const slot = async (idx) => {
+          const r = await fetch(net.rpc, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getStorageAt", params: [net.vault, "0x" + idx.toString(16), "latest"] })
+          });
+          const j = await r.json();
+          return j.result || "0x0";
+        };
+        try {
+          // Storage layout SignoTreasuryVault:
+          // slot 0: owner | slot 1: pendingOwner | slot 2: beneficiary + releaseBps + burnBps + nextReleaseTime
+          // slot 3: nextBurnTime | slot 4: totalDeposited | slot 5: totalReleased | slot 6: totalBurned
+          const [balHex, s5, s6] = await Promise.all([
+            tokenCall("0x70a08231" + pad(net.vault)),
+            slot(5),
+            slot(6)
+          ]);
+          const fmtSing = (hex, loc) => Math.round(Number(BigInt(hex)) / 1e18).toLocaleString(loc);
+          const renderBox = (id, isEn) => {
+            const box = document.getElementById(id);
+            if (!box) return;
+            const loc = isEn ? "en-US" : "pt-BR";
+            box.textContent = "";
+            const st = document.createElement("strong");
+            st.textContent = isEn ? "🔒 SignoTreasuryVault — LIVE ON POLYGON" : "🔒 SignoTreasuryVault — ATIVO NA POLYGON";
+            const p = document.createElement("p");
+            p.textContent = isEn
+              ? `Locked in Vault: ${fmtSing(balHex, loc)} SING · Total Burned: ${fmtSing(s6, loc)} SING · Total Released: ${fmtSing(s5, loc)} SING`
+              : `Travado no Cofre: ${fmtSing(balHex, loc)} SING · Total Queimado: ${fmtSing(s6, loc)} SING · Total Liberado: ${fmtSing(s5, loc)} SING`;
+            const a = document.createElement("a");
+            a.className = "mini-btn";
+            a.style.display = "inline-block";
+            a.style.marginTop = "8px";
+            a.href = `${net.explorer}/address/${net.vault}`;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = isEn ? "Verify Vault on Polygonscan ↗" : "Ver Cofre no Polygonscan ↗";
+            box.appendChild(st);
+            box.appendChild(p);
+            box.appendChild(a);
+          };
+          renderBox("vaultBoxPt", false);
+          renderBox("vaultBoxEn", true);
+        } catch (_) {}
+      }
+
       function buildRows(container, isEn) {
         if (!container || !net) return;
         container.textContent = "";
@@ -286,6 +357,7 @@
           { label: "UniswapV2Factory", addr: net.factory, badge: "Sourcify" },
           { label: "UniswapV2Router02", addr: net.router, badge: "Sourcify" },
           { label: "SignoFarm (Staking / 14 Pools)", addr: net.farm, badge: "Live" },
+          { label: "SignoTreasuryVault (Lock & Burn)", addr: net.vault, badge: "Vault" },
           { label: "Chainlink POL/USD Feed", addr: net.polUsdFeed, badge: "Oracle" },
           { label: "Multicall3", addr: net.multicall3, badge: "Infra" }
         ];
@@ -373,6 +445,7 @@
       });
 
       apply();
+      loadLiveVault();
     })();
   </script>
 </body>
