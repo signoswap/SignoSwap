@@ -1,0 +1,29 @@
+{
+  "symbol": "SING",
+  "name": "SignoSwap",
+  "chainId": 137,
+  "network": "Polygon PoS",
+  "contract": "0xC127c34e3b974eb58998Ad3E50377b07417d7afD",
+  "decimals": 18,
+  "maxSupply": "10000000000",
+  "totalSupply": "10000000000",
+  "circulatingSupply": "1014150",
+  "breakdown": {
+    "signoFarmSeason1": "1000000",
+    "singPolLiquidityPool": "14150",
+    "treasuryUnallocated": "9998985850"
+  },
+  "contracts": {
+    "factory": "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
+    "router": "0xae47BB3bc94c0Bd166B3a7E2e22d20C0EF3D9351",
+    "farm": "0x041f1dB92359d91eAB5eC028301AEeeFf31e1Ed0",
+    "singPolPair": "0x3a53206978827cec121de45b71e955e77a151eb4",
+    "treasuryAddress": "0x43B7C63e457Aac6f644a14ECdaafAfEe72AEa82B"
+  },
+  "endpoints": {
+    "totalSupplyText": "https://signoswap-a7020.web.app/supply/total.txt",
+    "circulatingSupplyText": "https://signoswap-a7020.web.app/supply/circulating.txt",
+    "tokenList": "https://signoswap-a7020.web.app/tokenlist.json"
+  },
+  "updatedAt": "2026-12-16T22:55:00.000Z"
+}
