@@ -9,9 +9,15 @@
   "totalSupply": "10000000000",
   "circulatingSupply": "1014150",
   "breakdown": {
+    "lockedInTreasuryVault": "9000000000",
     "signoFarmSeason1": "1000000",
     "singPolLiquidityPool": "14150",
-    "treasuryUnallocated": "9998985850"
+    "treasuryWalletReserve": "998985850"
+  },
+  "vaultSchedule": {
+    "releaseCapMonthlyPct": "1.5% (decreasing on remaining balance)",
+    "semiAnnualBurnPct": "3.0% every 180 days (publicly callable)",
+    "firstScheduledBurnDate": "2027-06-15"
   },
   "contracts": {
     "factory": "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
