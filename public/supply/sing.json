@@ -17,6 +17,7 @@
     "factory": "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
     "router": "0xae47BB3bc94c0Bd166B3a7E2e22d20C0EF3D9351",
     "farm": "0x041f1dB92359d91eAB5eC028301AEeeFf31e1Ed0",
+    "treasuryVault": "0x122276979c0752f37a3731d4f445c1a1effa9037",
     "singPolPair": "0x3a53206978827cec121de45b71e955e77a151eb4",
     "treasuryAddress": "0x43B7C63e457Aac6f644a14ECdaafAfEe72AEa82B"
   },
