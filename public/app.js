@@ -1069,18 +1069,131 @@
     }];
   }
 
+  let wcModulePromise = null;
+
+  function isAndroid() {
+    return /Android/i.test(navigator.userAgent || "");
+  }
+
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  }
+
+  function loadWcModule() {
+    if (!wcModulePromise) {
+      wcModulePromise = import("https://esm.sh/@walletconnect/ethereum-provider@2.17.3");
+    }
+    return wcModulePromise;
+  }
+
+  function wcWalletDeepLinks(uri) {
+    const enc = encodeURIComponent(uri);
+    const android = isAndroid();
+    const mmFallback = encodeURIComponent(`https://metamask.app.link/wc?uri=${enc}`);
+    const trustFallback = encodeURIComponent(`https://link.trustwallet.com/wc?uri=${enc}`);
+    const phantomFallback = encodeURIComponent(`https://phantom.app/ul/wc?uri=${enc}`);
+
+    const list = [];
+    if (android) {
+      // Dispara o seletor nativo do Android com todas as carteiras Web3 instaladas
+      list.push({
+        emoji: "📱",
+        name: state.lang === "en" ? "Choose installed wallet (Android)" : "Escolher carteira instalada (Android)",
+        href: uri,
+        primary: true
+      });
+    }
+    list.push(
+      {
+        emoji: "🦊",
+        name: state.lang === "en" ? "Connect with MetaMask" : "Conectar com MetaMask",
+        href: android
+          ? `intent://wc?uri=${enc}#Intent;scheme=metamask;package=io.metamask;S.browser_fallback_url=${mmFallback};end`
+          : `metamask://wc?uri=${enc}`
+      },
+      {
+        emoji: "🛡️",
+        name: state.lang === "en" ? "Connect with Trust Wallet" : "Conectar com Trust Wallet",
+        href: android
+          ? `intent://wc?uri=${enc}#Intent;scheme=trust;package=com.wallet.crypto.trustapp;S.browser_fallback_url=${trustFallback};end`
+          : `trust://wc?uri=${enc}`
+      },
+      {
+        emoji: "👻",
+        name: state.lang === "en" ? "Connect with Phantom" : "Conectar com Phantom",
+        href: android
+          ? `intent://wc?uri=${enc}#Intent;scheme=phantom;package=app.phantom;S.browser_fallback_url=${phantomFallback};end`
+          : `phantom://wc?uri=${enc}`
+      }
+    );
+    return list;
+  }
+
+  function renderMobileWcPicker(uri) {
+    const list = $("walletList");
+    list.textContent = "";
+
+    const note = document.createElement("div");
+    note.className = "contracts-note";
+    note.textContent = state.lang === "en"
+      ? "Tap your wallet app below to approve the connection on Polygon, then return to SignoSwap:"
+      : "Toque no aplicativo da sua carteira abaixo para aprovar a conexão na Polygon e depois volte para a SignoSwap:";
+    list.appendChild(note);
+
+    for (const item of wcWalletDeepLinks(uri)) {
+      const a = document.createElement("a");
+      a.className = "wallet-opt";
+      a.style.textDecoration = "none";
+      if (item.primary) {
+        a.style.background = "linear-gradient(90deg, rgba(174,82,255,0.35), rgba(255,142,219,0.3))";
+        a.style.borderColor = "rgba(255,142,219,0.6)";
+      }
+      a.href = item.href;
+      a.textContent = `${item.emoji} ${item.name}`;
+      list.appendChild(a);
+    }
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "wallet-opt";
+    copyBtn.textContent = state.lang === "en" ? "📋 Copy WalletConnect URI" : "📋 Copiar código WalletConnect";
+    copyBtn.addEventListener("click", () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(uri).then(() => {
+          copyBtn.textContent = state.lang === "en" ? "✓ Copied! Paste in wallet" : "✓ Copiado! Cole na carteira";
+        }).catch(() => {});
+      }
+    });
+    list.appendChild(copyBtn);
+
+    $("walletModal").hidden = false;
+  }
+
   async function connectWalletConnect() {
     const projectId = String(CFG.walletConnectProjectId || "").trim();
     if (!projectId) return;
+    const mobile = isMobileDevice();
     try {
       setStatus(state.lang === "en" ? "Loading WalletConnect…" : "Carregando WalletConnect…");
-      const mod = await import("https://esm.sh/@walletconnect/ethereum-provider@2.17.3");
+      if (mobile) {
+        const list = $("walletList");
+        list.textContent = "";
+        const loading = document.createElement("div");
+        loading.className = "contracts-note";
+        loading.textContent = state.lang === "en"
+          ? "⏳ Starting WalletConnect session on Polygon…"
+          : "⏳ Iniciando sessão WalletConnect na Polygon…";
+        list.appendChild(loading);
+        $("walletModal").hidden = false;
+      }
+
+      const mod = await loadWcModule();
       const EthereumProvider = mod.EthereumProvider || (mod.default && mod.default.EthereumProvider) || mod.default;
       const wcProvider = await EthereumProvider.init({
         projectId,
         chains: [NET.chainId],
         optionalChains: [137, 80002],
-        showQrModal: true,
+        showQrModal: !mobile,
         qrModalOptions: { themeMode: "dark" },
         rpcMap: { [NET.chainId]: NET.rpc },
         metadata: {
@@ -1090,9 +1203,18 @@
           icons: [`${window.location.origin}/icon-512.png`]
         }
       });
+
+      if (mobile) {
+        wcProvider.on("display_uri", (uri) => {
+          renderMobileWcPicker(uri);
+        });
+      }
+
       await wcProvider.connect();
+      closeWalletModal();
       await connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wcProvider }, false);
     } catch (err) {
+      closeWalletModal();
       setStatus(friendlyError(err), "err");
     }
   }
@@ -1103,11 +1225,42 @@
       : "signoswap-a7020.web.app";
     const fullUrl = `https://${host}/`;
     const enc = encodeURIComponent(fullUrl);
+    const android = isAndroid();
+
+    const mmUrl = `https://metamask.app.link/dapp/${host}`;
+    const trustUrl = `https://link.trustwallet.com/open_url?coin_id=966&url=${enc}`;
+    const cbUrl = `https://go.cb-w.com/dapp?cb_url=${enc}`;
+    const phantomUrl = `https://phantom.app/ul/browse/${enc}`;
+
     return [
-      { emoji: "🦊", name: "MetaMask", href: `https://metamask.app.link/dapp/${host}` },
-      { emoji: "🛡️", name: "Trust Wallet", href: `https://link.trustwallet.com/open_url?coin_id=966&url=${enc}` },
-      { emoji: "🔵", name: "Coinbase Wallet", href: `https://go.cb-w.com/dapp?cb_url=${enc}` },
-      { emoji: "👻", name: "Phantom", href: `https://phantom.app/ul/browse/${enc}` }
+      {
+        emoji: "🦊",
+        name: "MetaMask",
+        href: android
+          ? `intent://dapp/${host}#Intent;scheme=metamask;package=io.metamask;S.browser_fallback_url=${encodeURIComponent(mmUrl)};end`
+          : mmUrl
+      },
+      {
+        emoji: "🛡️",
+        name: "Trust Wallet",
+        href: android
+          ? `intent://open_url?coin_id=966&url=${enc}#Intent;scheme=trust;package=com.wallet.crypto.trustapp;S.browser_fallback_url=${encodeURIComponent(trustUrl)};end`
+          : trustUrl
+      },
+      {
+        emoji: "🔵",
+        name: "Coinbase Wallet",
+        href: android
+          ? `intent://dapp?cb_url=${enc}#Intent;scheme=cbwallet;package=org.toshi;S.browser_fallback_url=${encodeURIComponent(cbUrl)};end`
+          : cbUrl
+      },
+      {
+        emoji: "👻",
+        name: "Phantom",
+        href: android
+          ? `intent://ul/browse/${enc}#Intent;scheme=phantom;package=app.phantom;S.browser_fallback_url=${encodeURIComponent(phantomUrl)};end`
+          : phantomUrl
+      }
     ];
   }
 
@@ -1135,13 +1288,18 @@
       list.appendChild(btn);
     }
 
-    if (String(CFG.walletConnectProjectId || "").trim()) {
+    const hasWc = Boolean(String(CFG.walletConnectProjectId || "").trim());
+    if (hasWc) {
+      // Pré-carrega o SDK em segundo plano para abrir instantaneamente ao tocar
+      loadWcModule().catch(() => {});
       const wcBtn = document.createElement("button");
       wcBtn.type = "button";
       wcBtn.className = "wallet-opt";
+      wcBtn.style.background = "linear-gradient(90deg, rgba(174,82,255,0.32), rgba(255,142,219,0.26))";
+      wcBtn.style.borderColor = "rgba(255,142,219,0.55)";
       wcBtn.textContent = "🔗 WalletConnect (MetaMask, Trust, 300+)";
       wcBtn.addEventListener("click", () => {
-        closeWalletModal();
+        if (!isMobileDevice()) closeWalletModal();
         connectWalletConnect();
       });
       list.appendChild(wcBtn);
@@ -1151,8 +1309,8 @@
       const note = document.createElement("div");
       note.className = "contracts-note";
       note.textContent = state.lang === "en"
-        ? "No browser extension detected. Tap your mobile wallet below to open SignoSwap directly inside it on Polygon:"
-        : "Nenhuma extensão detectada neste navegador. Toque na sua carteira do celular abaixo para abrir e conectar na Polygon:";
+        ? "Or open SignoSwap directly inside your mobile wallet browser:"
+        : "Ou abra a SignoSwap diretamente dentro do navegador da sua carteira:";
       list.appendChild(note);
 
       for (const m of mobileWalletLinks()) {
@@ -1160,10 +1318,14 @@
         a.className = "wallet-opt";
         a.style.textDecoration = "none";
         a.href = m.href;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        if (!isMobileDevice()) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
         a.textContent = `${m.emoji} ${state.lang === "en" ? "Open in" : "Abrir no"} ${m.name}`;
-        a.addEventListener("click", closeWalletModal);
+        a.addEventListener("click", () => {
+          setTimeout(closeWalletModal, 400);
+        });
         list.appendChild(a);
       }
     }
