@@ -5,7 +5,7 @@
 
 window.SIGNOSWAP_CONFIG = {
   active: "polygon", // "amoy" (teste) ou "polygon" (mainnet)
-  walletConnectProjectId: "", // opcional: cole seu Project ID gratuito de cloud.reown.com para conectar MetaMask/Trust direto dentro do app via WalletConnect v2
+  walletConnectProjectId: "fde6563003a45635621108e60f877a4b",
 
   networks: {
     amoy: {

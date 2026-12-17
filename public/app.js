@@ -1081,6 +1081,7 @@
         chains: [NET.chainId],
         optionalChains: [137, 80002],
         showQrModal: true,
+        qrModalOptions: { themeMode: "dark" },
         rpcMap: { [NET.chainId]: NET.rpc },
         metadata: {
           name: "SignoSwap",
@@ -1201,16 +1202,24 @@
     }).catch(() => {});
   }
 
+  function onProviderDisconnect() {
+    if (state.rawProvider && state.walletName === "WalletConnect") {
+      disconnectWallet(true);
+    }
+  }
+
   function bindProviderListeners(raw) {
     if (!raw || typeof raw.on !== "function") return;
     raw.on("accountsChanged", onProviderAccountsChanged);
     raw.on("chainChanged", onProviderChainChanged);
+    raw.on("disconnect", onProviderDisconnect);
   }
 
   function unbindProviderListeners(raw) {
     if (!raw || typeof raw.removeListener !== "function") return;
     raw.removeListener("accountsChanged", onProviderAccountsChanged);
     raw.removeListener("chainChanged", onProviderChainChanged);
+    raw.removeListener("disconnect", onProviderDisconnect);
   }
 
   function updateConnectBtn() {
