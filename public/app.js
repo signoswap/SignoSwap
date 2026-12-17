@@ -237,6 +237,8 @@
       footer1: "SignoSwap é uma DEX na rede Polygon baseada no Uniswap V2.",
       footer2: "Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.",
       btnContracts: "🛡️ Contratos oficiais",
+      btnAbout: "📖 Sobre & Tokenomics",
+      btnTokenList: "📋 Token List",
       btnPrivacy: "📄 Privacidade",
       btnInstall: "📲 Instalar SignoSwap como App",
       walletModalTitle: "Escolha sua carteira",
@@ -445,6 +447,8 @@
       footer1: "SignoSwap is a Polygon DEX based on Uniswap V2.",
       footer2: "Use at your own risk — always verify amounts, slippage, and price impact.",
       btnContracts: "🛡️ Official contracts",
+      btnAbout: "📖 About & Tokenomics",
+      btnTokenList: "📋 Token List",
       btnPrivacy: "📄 Privacy",
       btnInstall: "📲 Install SignoSwap App",
       walletModalTitle: "Choose your wallet",
@@ -5310,6 +5314,8 @@
     $("footerLine1").textContent = t("footer1");
     $("footerLine2").textContent = t("footer2");
     $("openContractsBtn").textContent = t("btnContracts");
+    $("aboutLink").textContent = t("btnAbout");
+    $("tokenListLink").textContent = t("btnTokenList");
     $("privacyLink").textContent = t("btnPrivacy");
     $("installAppBtn").textContent = t("btnInstall");
     $("walletModalTitle").textContent = t("walletModalTitle");

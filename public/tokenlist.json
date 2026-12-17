@@ -1,0 +1,187 @@
+{
+  "name": "SignoSwap Official Token List",
+  "logoURI": "https://signoswap-a7020.web.app/icon-512.png",
+  "keywords": [
+    "signoswap",
+    "polygon",
+    "zodiac",
+    "dex",
+    "defi",
+    "sing"
+  ],
+  "timestamp": "2026-12-16T22:25:00.000Z",
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "tags": {
+    "native": {
+      "name": "SignoSwap Native",
+      "description": "Native utility and farming reward token of SignoSwap DEX"
+    },
+    "zodiac": {
+      "name": "Zodiac Token",
+      "description": "Official SignoSwap zodiac sign ERC-20 token on Polygon"
+    },
+    "hub": {
+      "name": "Liquidity Hub",
+      "description": "Major Polygon asset used for multi-hop DEX routing"
+    },
+    "stablecoin": {
+      "name": "Stablecoin",
+      "description": "USD-pegged stablecoin on Polygon"
+    }
+  },
+  "tokens": [
+    {
+      "chainId": 137,
+      "address": "0xC127c34e3b974eb58998Ad3E50377b07417d7afD",
+      "name": "SignoSwap",
+      "symbol": "SING",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["native"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x55129255949DCad1672A02DD3Ed47a3576f77AA4",
+      "name": "Aries",
+      "symbol": "ARIES",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x1148571D4d9558112FF8C5f34C0e619c25D8C6C3",
+      "name": "Taurus",
+      "symbol": "TAURUS",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x182444254F64a566ebb906B349AF5a348023504f",
+      "name": "Gemini",
+      "symbol": "GEMINI",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0xE76987a5895844CDb35d43dC2BB390250AeBA5BF",
+      "name": "Cancer",
+      "symbol": "CANCER",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x7a72aBf7802496B014fe75eF06CE8bb7a750A611",
+      "name": "Leo",
+      "symbol": "LEO",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x9b07997544Ba11aE3efd3fDdFdEe39A2E821987f",
+      "name": "Virgo",
+      "symbol": "VIRGO",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x9084C2d17aaA9285782DFC0d21F8b46b615200D2",
+      "name": "Libra",
+      "symbol": "LIBRA",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x6D08bf761B5E174F6dED47B6491471d7F7308964",
+      "name": "Scorpio",
+      "symbol": "SCORPIO",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x3E3dC0383f0503F8A5c88aEb0CA3F23F6e787C77",
+      "name": "Sagittarius",
+      "symbol": "SAGI",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x945CAE8fDeE48B6112E917De30153243e4Da3F3c",
+      "name": "Capricorn",
+      "symbol": "CAPRI",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x8A03f5E82fcea763cd7E0D8Aeb781B77dD8C5A01",
+      "name": "Aquarius",
+      "symbol": "AQUA",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x26c2c9fE8273D4BadCAC2882Dd8a2B60FF7Bd05d",
+      "name": "Pisces",
+      "symbol": "PISCES",
+      "decimals": 18,
+      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "tags": ["zodiac"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+      "name": "USD Coin",
+      "symbol": "USDC",
+      "decimals": 6,
+      "tags": ["hub", "stablecoin"]
+    },
+    {
+      "chainId": 137,
+      "address": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+      "name": "Tether USD",
+      "symbol": "USDT",
+      "decimals": 6,
+      "tags": ["hub", "stablecoin"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
+      "name": "Wrapped Ether",
+      "symbol": "WETH",
+      "decimals": 18,
+      "tags": ["hub"]
+    },
+    {
+      "chainId": 137,
+      "address": "0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6",
+      "name": "Wrapped BTC",
+      "symbol": "WBTC",
+      "decimals": 8,
+      "tags": ["hub"]
+    }
+  ]
+}

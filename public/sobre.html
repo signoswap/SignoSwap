@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sobre & Tokenomics — SignoSwap DEX na Polygon</title>
+<meta name="description" content="Conheça a SignoSwap: DEX descentralizada na Polygon com os 12 tokens dos signos + SING, Farm ao vivo, Batalha dos Signos, contratos verificados e Token List oficial." />
+<meta name="theme-color" content="#1a002b" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://signoswap-a7020.web.app/sobre.html" />
+<meta property="og:title" content="SignoSwap — Sobre, Tokenomics & Contratos Verificados" />
+<meta property="og:description" content="DEX Uniswap V2 na Polygon com 12 signos + SING, Farm com 1.000.000 SING em recompensas, contratos verificados no Sourcify e Token List oficial." />
+<meta property="og:image" content="https://signoswap-a7020.web.app/og-image.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1f0036, #070010 70%, #000);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #eee;
+    padding: 28px 16px 60px;
+    line-height: 1.65;
+  }
+  .wrap {
+    max-width: 860px; margin: 0 auto;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px; padding: 28px 24px 32px;
+    box-shadow: 0 0 36px rgba(174,82,255,0.2);
+    backdrop-filter: blur(12px);
+  }
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 22px;
+  }
+  .brand { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: #ff8edb; text-shadow: 0 0 12px #ff8edb; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 8px 13px; border-radius: 12px; font-weight: 700; font-size: 0.84rem;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+    color: #fff; text-decoration: none; cursor: pointer; transition: all 0.2s ease;
+  }
+  .pill:hover { background: rgba(174,82,255,0.32); border-color: rgba(255,142,219,0.55); }
+  .pill.primary {
+    background: linear-gradient(90deg, #ae52ff, #ff8edb);
+    color: #14001f; border-color: transparent;
+  }
+  .hero {
+    background: linear-gradient(135deg, rgba(174,82,255,0.2), rgba(255,142,219,0.14));
+    border: 1px solid rgba(255,142,219,0.32);
+    border-radius: 18px; padding: 22px 20px; margin-bottom: 22px;
+  }
+  .hero h1 { font-size: 1.65rem; color: #fff; margin-bottom: 8px; line-height: 1.25; }
+  .hero p { font-size: 0.94rem; color: #e9d9f7; margin-bottom: 14px; }
+  .cta-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 13px 12px; text-align: center;
+  }
+  .stat-val { font-size: 1.15rem; font-weight: 800; color: #ff8edb; }
+  .stat-lbl { font-size: 0.76rem; color: #cfb6e2; margin-top: 3px; }
+  h2 {
+    font-size: 1.12rem; color: #ff8edb; margin: 22px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  p, li { font-size: 0.91rem; color: #e2d4ef; margin-bottom: 9px; }
+  ul { padding-left: 20px; margin-bottom: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .feature-box {
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 14px; padding: 14px;
+  }
+  .feature-box strong { display: block; color: #fff; margin-bottom: 5px; font-size: 0.94rem; }
+  .feature-box p { margin-bottom: 0; font-size: 0.84rem; color: #d8b9e8; }
+  .tokenlist-box {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: rgba(120,255,180,0.08); border: 1px solid rgba(120,255,180,0.3);
+    border-radius: 14px; padding: 12px 14px; margin: 12px 0 18px;
+  }
+  .tokenlist-box code {
+    font-size: 0.82rem; color: #b8ffd9; word-break: break-all;
+  }
+  .contracts-grid {
+    display: flex; flex-direction: column; gap: 7px; margin-top: 8px;
+  }
+  .c-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 11px; padding: 9px 12px;
+  }
+  .c-name { font-weight: 700; font-size: 0.86rem; color: #fff; }
+  .c-addr { font-family: monospace; font-size: 0.76rem; color: #bfa4d6; word-break: break-all; }
+  .c-acts { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-btn {
+    padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08); color: #fff; font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; text-decoration: none;
+  }
+  .mini-btn:hover { background: rgba(174,82,255,0.34); border-color: rgba(255,142,219,0.55); }
+  .badge-ok {
+    display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 2px 7px;
+    border-radius: 999px; background: rgba(120,255,180,0.16); color: #b8ffd9;
+    border: 1px solid rgba(120,255,180,0.4); margin-left: 6px;
+  }
+  footer {
+    margin-top: 28px; text-align: center; font-size: 0.78rem; color: #9c88b0;
+    border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px;
+  }
+  footer a { color: #ffb3e6; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 680px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .wrap { padding: 20px 15px 26px; }
+    .hero h1 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span>✦</span> SignoSwap</div>
+      <div class="controls">
+        <button class="pill" id="langToggle" type="button">English</button>
+        <a class="pill primary" href="/" id="openDexTop">Abrir DEX →</a>
+      </div>
+    </div>
+
+    <div id="view-pt">
+      <section class="hero">
+        <h1>A DEX dos 12 Signos & SING na rede Polygon</h1>
+        <p>
+          A <strong>SignoSwap</strong> é uma corretora descentralizada (DEX) 100% não custodial baseada no padrão imutável
+          <strong>Uniswap V2</strong> na blockchain Polygon PoS (Chain ID 137). Troque os 12 tokens dos signos e o token nativo
+          <strong>SING</strong>, acompanhe a <strong>Batalha dos Signos</strong> ao vivo e ganhe recompensas no <strong>SignoFarm</strong>.
+        </p>
+        <div class="cta-row">
+          <a class="pill primary" href="/">✦ Trocar & Farm agora</a>
+          <a class="pill" href="/tokenlist.json" target="_blank" rel="noopener noreferrer">📋 Token List JSON</a>
+          <a class="pill" href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">💻 GitHub (Open Source)</a>
+          <a class="pill" href="/privacidade.html">📄 Privacidade</a>
+        </div>
+      </section>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val">0,30%</div><div class="stat-lbl">Taxa fixa p/ LPs</div></div>
+        <div class="stat-card"><div class="stat-val">14 Pools</div><div class="stat-lbl">Farm de SING ao vivo</div></div>
+        <div class="stat-card"><div class="stat-val">1.000.000</div><div class="stat-lbl">SING na Temporada 1 (90d)</div></div>
+        <div class="stat-card"><div class="stat-val">100%</div><div class="stat-lbl">Não custodial · Polygon</div></div>
+      </div>
+
+      <h2>✦ Principais Recursos da DEX</h2>
+      <div class="grid-2">
+        <div class="feature-box">
+          <strong>🔄 Swap Multi-Hop Inteligente</strong>
+          <p>Compara rotas diretas e multi-hop (POL, USDC, USDT), suporta entrada ou saída exata, exibe impacto no preço, gas em tempo real e aprovação exata por padrão.</p>
+        </div>
+        <div class="feature-box">
+          <strong>🌾 SignoFarm (Staking & Farming)</strong>
+          <p>Contrato pré-financiado em SING (sem função mint no Farm), taxa 0% de depósito/saque, proteção de principal e colheita a qualquer momento.</p>
+        </div>
+        <div class="feature-box">
+          <strong>🏆 Batalha dos Signos & Elementos</strong>
+          <p>Ranking ao vivo dos 12 signos (Fogo, Terra, Ar, Água) por TVL, preço via Chainlink POL/USD, gráficos SVG on-chain e simulador de liquidez LP.</p>
+        </div>
+        <div class="feature-box">
+          <strong>📱 Web, PWA & App Android</strong>
+          <p>Compatível com MetaMask, Trust Wallet, Rabby, Phantom e +300 carteiras via EIP-6963 e WalletConnect v2.</p>
+        </div>
+      </div>
+
+      <h2>💎 Tokenomics do SING & Temporada 1 do Farm</h2>
+      <ul>
+        <li><strong>Supply total de SING:</strong> 10.000.000.000 SING (18 decimais, ERC-20 padrão na Polygon).</li>
+        <li><strong>Temporada 1 do SignoFarm:</strong> <strong>1.000.000 SING</strong> já depositados e travados em reserva no contrato auditável <code>SignoFarm.sol</code>, distribuídos automaticamente por segundo durante <strong>90 dias</strong> (~11.111,1 SING/dia).</li>
+        <li><strong>Distribuição dos pesos:</strong> <code>SING/POL LP</code> (peso 300 — 3x), <code>SING Staking</code> (peso 150 — 1,5x) e todos os <strong>12 pares Signos/POL LP</strong> (peso 100 cada).</li>
+        <li><strong>Segurança do Farm:</strong> ReentrancyGuard nativo, reserva segregada (<code>rewardReserve</code>), taxa 0% e transferência de ownership em 2 etapas.</li>
+      </ul>
+
+      <h2>📋 Token List Oficial (Padrão Uniswap / MetaMask)</h2>
+      <p>Use o endereço abaixo para importar todos os 13 tokens oficiais da SignoSwap + moedas HUB em interfaces compatíveis com o padrão Uniswap Token Lists:</p>
+      <div class="tokenlist-box">
+        <code id="tlUrlPt">https://signoswap-a7020.web.app/tokenlist.json</code>
+        <button class="mini-btn" type="button" data-copy-tl>📋 Copiar URL</button>
+      </div>
+
+      <h2>🛡️ Contratos Oficiais & Transparência</h2>
+      <p>Todos os contratos Core e tokens da SignoSwap são públicos na Polygon Mainnet (Chain ID 137) e verificados no Sourcify / Polygonscan:</p>
+      <div class="contracts-grid" id="contractsPt"></div>
+    </div>
+
+    <div id="view-en" hidden>
+      <section class="hero">
+        <h1>The 12 Zodiacs & SING DEX on Polygon</h1>
+        <p>
+          <strong>SignoSwap</strong> is a 100% non-custodial decentralized exchange (DEX) built on the immutable
+          <strong>Uniswap V2</strong> standard on Polygon PoS (Chain ID 137). Trade the 12 zodiac tokens and the native
+          <strong>SING</strong> token, track the live <strong>Zodiac Battle</strong>, and earn rewards in <strong>SignoFarm</strong>.
+        </p>
+        <div class="cta-row">
+          <a class="pill primary" href="/">✦ Launch DEX & Farm</a>
+          <a class="pill" href="/tokenlist.json" target="_blank" rel="noopener noreferrer">📋 Token List JSON</a>
+          <a class="pill" href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">💻 GitHub (Open Source)</a>
+          <a class="pill" href="/privacidade.html">📄 Privacy</a>
+        </div>
+      </section>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val">0.30%</div><div class="stat-lbl">Fixed LP Swap Fee</div></div>
+        <div class="stat-card"><div class="stat-val">14 Pools</div><div class="stat-lbl">Live SING Farming</div></div>
+        <div class="stat-card"><div class="stat-val">1,000,000</div><div class="stat-lbl">SING Season 1 (90d)</div></div>
+        <div class="stat-card"><div class="stat-val">100%</div><div class="stat-lbl">Non-Custodial · Polygon</div></div>
+      </div>
+
+      <h2>✦ Core DEX Features</h2>
+      <div class="grid-2">
+        <div class="feature-box">
+          <strong>🔄 Smart Multi-Hop Swaps</strong>
+          <p>Compares direct and multi-hop routes (POL, USDC, USDT), supports exact-in and exact-out quotes, live price impact warnings, gas estimates, and exact-amount approvals by default.</p>
+        </div>
+        <div class="feature-box">
+          <strong>🌾 SignoFarm (Staking & LP Farming)</strong>
+          <p>Pre-funded SING reward contract (no mint privilege required), 0% deposit/withdrawal fee, segregated principal protection, and instant harvest anytime.</p>
+        </div>
+        <div class="feature-box">
+          <strong>🏆 Zodiac Battle & Live Analytics</strong>
+          <p>Live ranking of all 12 zodiac signs & 4 elements (Fire, Earth, Air, Water) by TVL, Chainlink POL/USD pricing, interactive SVG price charts, and LP fee simulator.</p>
+        </div>
+        <div class="feature-box">
+          <strong>📱 Web, PWA & Android App</strong>
+          <p>Connect seamlessly with MetaMask, Trust Wallet, Rabby, Phantom, and 300+ wallets via EIP-6963 and WalletConnect v2.</p>
+        </div>
+      </div>
+
+      <h2>💎 SING Tokenomics & Farm Season 1</h2>
+      <ul>
+        <li><strong>Total SING supply:</strong> 10,000,000,000 SING (18 decimals, standard ERC-20 on Polygon).</li>
+        <li><strong>SignoFarm Season 1:</strong> <strong>1,000,000 SING</strong> pre-funded and locked in the auditable <code>SignoFarm.sol</code> contract, streaming automatically per second over <strong>90 days</strong> (~11,111.1 SING/day).</li>
+        <li><strong>Pool weights:</strong> <code>SING/POL LP</code> (weight 300 — 3x), <code>SING Staking</code> (weight 150 — 1.5x), and all <strong>12 Zodiac/POL LP pools</strong> (weight 100 each).</li>
+        <li><strong>Contract safety:</strong> Built-in ReentrancyGuard, isolated <code>rewardReserve</code>, 0% deposit/withdraw fee, and 2-step ownership transfer.</li>
+      </ul>
+
+      <h2>📋 Official Token List (Uniswap / MetaMask Standard)</h2>
+      <p>Import all 13 official SignoSwap tokens + major Polygon routing hubs in any Uniswap Token Lists compatible interface:</p>
+      <div class="tokenlist-box">
+        <code id="tlUrlEn">https://signoswap-a7020.web.app/tokenlist.json</code>
+        <button class="mini-btn" type="button" data-copy-tl>📋 Copy URL</button>
+      </div>
+
+      <h2>🛡️ Official Contracts & Transparency</h2>
+      <p>All SignoSwap core contracts and zodiac tokens are public on Polygon Mainnet (Chain ID 137) and verified on Sourcify / Polygonscan:</p>
+      <div class="contracts-grid" id="contractsEn"></div>
+    </div>
+
+    <footer>
+      SignoSwap DEX · Polygon PoS (Chain ID 137) ·
+      <a href="/">DEX</a> ·
+      <a href="/tokenlist.json" target="_blank" rel="noopener noreferrer">tokenlist.json</a> ·
+      <a href="/privacidade.html">Privacidade / Privacy</a> ·
+      <a href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+
+  <script src="/config.js?v=17"></script>
+  <script>
+    (function () {
+      const cfg = window.SIGNOSWAP_CONFIG;
+      const net = cfg && cfg.networks && cfg.networks.polygon;
+      let lang = "pt";
+      try {
+        const saved = localStorage.getItem("signoswap_lang_v1");
+        if (saved === "en" || saved === "pt") lang = saved;
+      } catch (_) {}
+
+      function buildRows(container, isEn) {
+        if (!container || !net) return;
+        container.textContent = "";
+        const items = [
+          { label: "UniswapV2Factory", addr: net.factory, badge: "Sourcify" },
+          { label: "UniswapV2Router02", addr: net.router, badge: "Sourcify" },
+          { label: "SignoFarm (Staking / 14 Pools)", addr: net.farm, badge: "Live" },
+          { label: "Chainlink POL/USD Feed", addr: net.polUsdFeed, badge: "Oracle" },
+          { label: "Multicall3", addr: net.multicall3, badge: "Infra" }
+        ];
+        for (const s of (cfg.signos || [])) {
+          const addr = net.tokens && net.tokens[s.key];
+          if (addr) {
+            items.push({ label: `${s.emoji} ${s.nome} (${s.symbol})`, addr, badge: "ERC-20", isToken: true });
+          }
+        }
+        for (const it of items) {
+          if (!it.addr) continue;
+          const row = document.createElement("div");
+          row.className = "c-row";
+          const left = document.createElement("div");
+          const nm = document.createElement("div");
+          nm.className = "c-name";
+          nm.textContent = it.label;
+          const b = document.createElement("span");
+          b.className = "badge-ok";
+          b.textContent = it.badge;
+          nm.appendChild(b);
+          const ad = document.createElement("div");
+          ad.className = "c-addr";
+          ad.textContent = it.addr;
+          left.appendChild(nm);
+          left.appendChild(ad);
+
+          const acts = document.createElement("div");
+          acts.className = "c-acts";
+          const cp = document.createElement("button");
+          cp.type = "button";
+          cp.className = "mini-btn";
+          cp.textContent = isEn ? "📋 Copy" : "📋 Copiar";
+          cp.addEventListener("click", () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(it.addr).then(() => {
+                cp.textContent = isEn ? "✓ Copied" : "✓ Copiado";
+                setTimeout(() => { cp.textContent = isEn ? "📋 Copy" : "📋 Copiar"; }, 1600);
+              }).catch(() => {});
+            }
+          });
+          const ex = document.createElement("a");
+          ex.className = "mini-btn";
+          ex.href = `${net.explorer}/${it.isToken ? "token" : "address"}/${it.addr}`;
+          ex.target = "_blank";
+          ex.rel = "noopener noreferrer";
+          ex.textContent = "Polygonscan ↗";
+          acts.appendChild(cp);
+          acts.appendChild(ex);
+          row.appendChild(left);
+          row.appendChild(acts);
+          container.appendChild(row);
+        }
+      }
+
+      function apply() {
+        const isEn = lang === "en";
+        document.documentElement.lang = isEn ? "en" : "pt-br";
+        document.getElementById("view-pt").hidden = isEn;
+        document.getElementById("view-en").hidden = !isEn;
+        document.getElementById("langToggle").textContent = isEn ? "Português" : "English";
+        document.getElementById("openDexTop").textContent = isEn ? "Launch DEX →" : "Abrir DEX →";
+      }
+
+      buildRows(document.getElementById("contractsPt"), false);
+      buildRows(document.getElementById("contractsEn"), true);
+
+      document.getElementById("langToggle").addEventListener("click", () => {
+        lang = lang === "pt" ? "en" : "pt";
+        try { localStorage.setItem("signoswap_lang_v1", lang); } catch (_) {}
+        apply();
+      });
+
+      document.querySelectorAll("[data-copy-tl]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = "https://signoswap-a7020.web.app/tokenlist.json";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => {
+              const old = btn.textContent;
+              btn.textContent = lang === "en" ? "✓ Copied!" : "✓ Copiado!";
+              setTimeout(() => { btn.textContent = old; }, 1600);
+            }).catch(() => {});
+          }
+        });
+      });
+
+      apply();
+    })();
+  </script>
+</body>
+</html>
