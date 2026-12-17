@@ -185,10 +185,11 @@
       </ul>
 
       <h2>🔒 Cofre Anti-Inflação & Queimas Semestrais (SignoTreasuryVault)</h2>
-      <div id="vaultBoxPt" class="feature-box" style="margin-bottom:16px;">
+      <div id="vaultBoxPt" class="feature-box" style="margin-bottom:12px;">
         <strong>🛡️ Reserva de 90% com Vesting Decrescente + Queima Automática</strong>
         <p>O contrato auditável <code>SignoTreasuryVault.sol</code> trava 90% da reserva de SING com liberação mensal máxima decrescente (<strong>1,5%/mês</strong> sobre o saldo restante, sem acúmulo) e <strong>queima pública automática de 3% a cada 6 meses</strong> via <code>SING.burn()</code>.</p>
       </div>
+      <div id="multiVaultBoxPt" class="feature-box" style="margin-bottom:16px;" hidden></div>
 
       <h2>📋 Token List Oficial (Padrão Uniswap / MetaMask)</h2>
       <p>Use o endereço abaixo para importar todos os 13 tokens oficiais da SignoSwap + moedas HUB em interfaces compatíveis com o padrão Uniswap Token Lists:</p>
@@ -254,10 +255,11 @@
       </ul>
 
       <h2>🔒 Anti-Inflation Vault & Semi-Annual Burns (SignoTreasuryVault)</h2>
-      <div id="vaultBoxEn" class="feature-box" style="margin-bottom:16px;">
+      <div id="vaultBoxEn" class="feature-box" style="margin-bottom:12px;">
         <strong>🛡️ 90% Reserve Lock with Decreasing Release + Scheduled Burns</strong>
         <p>The auditable <code>SignoTreasuryVault.sol</code> contract locks 90% of the SING reserve with a decreasing monthly cap (<strong>1.5%/month</strong> of remaining balance, non-cumulative) and <strong>publicly callable 3% burns every 6 months</strong> via native <code>SING.burn()</code>.</p>
       </div>
+      <div id="multiVaultBoxEn" class="feature-box" style="margin-bottom:16px;" hidden></div>
 
       <h2>📋 Official Token List (Uniswap / MetaMask Standard)</h2>
       <p>Import all 13 official SignoSwap tokens + major Polygon routing hubs in any Uniswap Token Lists compatible interface:</p>
@@ -280,7 +282,11 @@
     </footer>
   </div>
 
-  <script src="/config.js?v=20"></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
+    integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
+    crossorigin="anonymous"></script>
+  <script src="/config.js?v=21"></script>
   <script>
     (function () {
       const cfg = window.SIGNOSWAP_CONFIG;
@@ -357,7 +363,8 @@
           { label: "UniswapV2Factory", addr: net.factory, badge: "Sourcify" },
           { label: "UniswapV2Router02", addr: net.router, badge: "Sourcify" },
           { label: "SignoFarm (Staking / 14 Pools)", addr: net.farm, badge: "Live" },
-          { label: "SignoTreasuryVault (Lock & Burn)", addr: net.vault, badge: "Vault" },
+          { label: "SignoTreasuryVault (SING Lock & Burn)", addr: net.vault, badge: "Vault" },
+          { label: "SignoMultiVault (12 Signos Lock & Burn)", addr: net.multiVault, badge: "12 Signos" },
           { label: "Chainlink POL/USD Feed", addr: net.polUsdFeed, badge: "Oracle" },
           { label: "Multicall3", addr: net.multicall3, badge: "Infra" }
         ];
@@ -444,8 +451,156 @@
         });
       });
 
+      async function loadLiveMultiVault() {
+        if (!net || !net.multiVault || !net.rpc || !window.ethers) return;
+        const zodiacs = (cfg.signos || []).filter((s) => s.key !== "sing" && net.tokens && net.tokens[s.key]);
+        if (!zodiacs.length) return;
+        const pad = (a) => a.slice(2).toLowerCase().padStart(64, "0");
+        const balOf = async (tokAddr) => {
+          const r = await fetch(net.rpc, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: tokAddr, data: "0x70a08231" + pad(net.multiVault) }, "latest"] })
+          });
+          const j = await r.json();
+          return BigInt(j.result || "0x0");
+        };
+        try {
+          const bals = await Promise.all(zodiacs.map((z) => balOf(net.tokens[z.key])));
+          let lockedCount = 0;
+          let totalLocked = 0;
+          const items = zodiacs.map((z, i) => {
+            const qty = Math.round(Number(bals[i]) / 1e18);
+            if (qty > 0) lockedCount++;
+            totalLocked += qty;
+            return { ...z, addr: net.tokens[z.key], qty };
+          });
+
+          const renderMulti = (id, isEn) => {
+            const box = document.getElementById(id);
+            if (!box) return;
+            const loc = isEn ? "en-US" : "pt-BR";
+            box.hidden = false;
+            box.textContent = "";
+
+            const title = document.createElement("strong");
+            title.textContent = isEn
+              ? `🔒 SignoMultiVault (12 Zodiacs) — ${lockedCount}/12 Locked (${totalLocked.toLocaleString(loc)} tokens)`
+              : `🔒 SignoMultiVault (12 Signos) — ${lockedCount}/12 Trancados (${totalLocked.toLocaleString(loc)} tokens)`;
+            box.appendChild(title);
+
+            const sub = document.createElement("p");
+            sub.style.marginBottom = "10px";
+            sub.textContent = isEn
+              ? "90% of each zodiac sign locked with 1.5%/mo decreasing cap + 3% public burn every 6 months."
+              : "90% de cada signo trancados com teto decrescente de 1,5%/mês + queima pública de 3% a cada 6 meses.";
+            box.appendChild(sub);
+
+            const grid = document.createElement("div");
+            grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-bottom:10px;";
+            for (const it of items) {
+              const cell = document.createElement("div");
+              cell.style.cssText = "background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:6px 8px;font-size:0.75rem;";
+              cell.textContent = `${it.emoji} ${it.symbol}: ${it.qty > 0 ? it.qty.toLocaleString(loc) : (isEn ? "Pending" : "Pendente")}`;
+              grid.appendChild(cell);
+            }
+            box.appendChild(grid);
+
+            const bar = document.createElement("div");
+            bar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;";
+            const link = document.createElement("a");
+            link.className = "mini-btn";
+            link.href = `${net.explorer}/address/${net.multiVault}`;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = isEn ? "Verify MultiVault on Polygonscan ↗" : "Ver MultiVault no Polygonscan ↗";
+            bar.appendChild(link);
+
+            // Botão guiado de 1 clique para o dono trancar os signos pendentes sem copiar 12 endereços no Remix!
+            const pending = items.filter((it) => it.qty === 0);
+            if (pending.length > 0) {
+              const lockBtn = document.createElement("button");
+              lockBtn.type = "button";
+              lockBtn.className = "mini-btn";
+              lockBtn.style.background = "linear-gradient(90deg, rgba(174,82,255,0.45), rgba(255,142,219,0.45))";
+              lockBtn.textContent = isEn
+                ? `🔒 Owner: Lock 90% of ${pending.length} pending signs`
+                : `🔒 Owner: Trancar 90% dos ${pending.length} signos pendentes`;
+              const statusEl = document.createElement("div");
+              statusEl.style.cssText = "font-size:0.78rem;color:#b8ffd9;margin-top:8px;width:100%;";
+              lockBtn.addEventListener("click", () => lockAllPendingZodiacs(pending, lockBtn, statusEl, isEn));
+              bar.appendChild(lockBtn);
+              box.appendChild(bar);
+              box.appendChild(statusEl);
+            } else {
+              box.appendChild(bar);
+            }
+          };
+
+          renderMulti("multiVaultBoxPt", false);
+          renderMulti("multiVaultBoxEn", true);
+        } catch (_) {}
+      }
+
+      async function lockAllPendingZodiacs(pending, btn, statusEl, isEn) {
+        if (!window.ethereum) {
+          statusEl.textContent = isEn ? "Open in a browser with Trust/MetaMask extension." : "Abra no Chrome com a extensão Trust/MetaMask conectada.";
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const provider = new ethers.BrowserProvider(window.ethereum);
+          await provider.send("eth_requestAccounts", []);
+          const netInfo = await provider.getNetwork();
+          if (Number(netInfo.chainId) !== 137) {
+            statusEl.textContent = isEn ? "Switch wallet to Polygon Mainnet (137)." : "Troque sua carteira para a rede Polygon Mainnet (137).";
+            btn.disabled = false;
+            return;
+          }
+          const signer = await provider.getSigner();
+          const me = await signer.getAddress();
+          const amount90 = ethers.parseUnits("900000000", 18); // 900.000.000 (90% de 1B)
+          const erc20Abi = [
+            "function allowance(address,address) view returns (uint256)",
+            "function approve(address,uint256) returns (bool)"
+          ];
+          const mvAbi = [
+            "function fundVaultsBatch(address[] _tokens, uint256[] _amounts)"
+          ];
+
+          for (let i = 0; i < pending.length; i++) {
+            const z = pending[i];
+            const tok = new ethers.Contract(z.addr, erc20Abi, signer);
+            const al = await tok.allowance(me, net.multiVault);
+            if (al < amount90) {
+              statusEl.textContent = isEn
+                ? `(${i + 1}/${pending.length}) Approving 900M ${z.symbol} in wallet…`
+                : `(${i + 1}/${pending.length}) Aprovando 900M ${z.symbol} na carteira…`;
+              const tx = await tok.approve(net.multiVault, amount90);
+              await tx.wait();
+            }
+          }
+
+          statusEl.textContent = isEn
+            ? `Final step: confirming batch lock of ${pending.length} zodiac tokens…`
+            : `Passo final: confirme na carteira a trava em lote dos ${pending.length} signos…`;
+          const mv = new ethers.Contract(net.multiVault, mvAbi, signer);
+          const batchTx = await mv.fundVaultsBatch(
+            pending.map((z) => z.addr),
+            pending.map(() => amount90)
+          );
+          await batchTx.wait();
+          statusEl.textContent = isEn ? "✅ All 12 zodiac tokens locked 90% on-chain!" : "✅ Todos os 12 signos foram trancados (90%) on-chain!";
+          loadLiveMultiVault();
+        } catch (err) {
+          statusEl.textContent = (err && (err.shortMessage || err.message)) || "Erro na transação.";
+          btn.disabled = false;
+        }
+      }
+
       apply();
       loadLiveVault();
+      loadLiveMultiVault();
     })();
   </script>
 </body>

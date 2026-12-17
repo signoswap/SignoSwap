@@ -4831,7 +4831,8 @@
       { label: "UniswapV2Factory", addr: NET.factory },
       { label: "UniswapV2Router02", addr: NET.router },
       { label: "SignoFarm (Staking)", addr: NET.farm },
-      { label: "SignoTreasuryVault (Lock & Burn)", addr: NET.vault },
+      { label: "SignoTreasuryVault (SING Lock & Burn)", addr: NET.vault },
+      { label: "SignoMultiVault (12 Signos Lock & Burn)", addr: NET.multiVault },
       { label: "WPOL / WMATIC", addr: NET.wmatic },
       { label: "Chainlink POL/USD", addr: NET.polUsdFeed },
       { label: "Multicall3", addr: NET.multicall3 }
