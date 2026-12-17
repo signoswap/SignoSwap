@@ -1102,15 +1102,39 @@
     return false;
   }
 
+  function extractProviderAccounts(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw.accounts) && raw.accounts.length) return raw.accounts;
+    const ns = raw.session && raw.session.namespaces && raw.session.namespaces.eip155;
+    if (ns && Array.isArray(ns.accounts) && ns.accounts.length) {
+      return ns.accounts
+        .map((s) => String(s).split(":").pop())
+        .filter((a) => /^0x[0-9a-fA-F]{40}$/.test(a));
+    }
+    return [];
+  }
+
+  async function wakeWcRelayer(wc) {
+    try {
+      const relayer = wc && wc.signer && wc.signer.client && wc.signer.client.core && wc.signer.client.core.relayer;
+      if (relayer && typeof relayer.transportOpen === "function") {
+        await relayer.transportOpen();
+      }
+    } catch (_) {
+      // ignore if already open
+    }
+  }
+
   async function initWcProvider(showQrModal) {
     const projectId = String(CFG.walletConnectProjectId || "").trim();
     if (!projectId) return null;
     const mod = await loadWcModule();
     const EthereumProvider = mod.EthereumProvider || (mod.default && mod.default.EthereumProvider) || mod.default;
+    const isLocal = /^(localhost|127\.0\.0\.1)/i.test(window.location.host || "");
+    const universalUrl = isLocal ? "https://signoswap-a7020.web.app" : window.location.origin;
     return EthereumProvider.init({
       projectId,
-      chains: [NET.chainId],
-      optionalChains: [137, 80002],
+      optionalChains: [NET.chainId, 1],
       showQrModal,
       qrModalOptions: { themeMode: "dark" },
       rpcMap: { [NET.chainId]: NET.rpc },
@@ -1118,7 +1142,10 @@
         name: "SignoSwap",
         description: "DEX dos Signos na Polygon",
         url: window.location.origin,
-        icons: [`${window.location.origin}/icon-512.png`]
+        icons: [`${universalUrl}/icon-512.png`],
+        redirect: {
+          universal: universalUrl
+        }
       }
     });
   }
@@ -1203,6 +1230,20 @@
     });
     list.appendChild(copyBtn);
 
+    const syncBtn = document.createElement("button");
+    syncBtn.type = "button";
+    syncBtn.className = "wallet-opt";
+    syncBtn.textContent = state.lang === "en" ? "🔄 Already approved? Sync now" : "🔄 Já aprovei na carteira — sincronizar";
+    syncBtn.addEventListener("click", () => {
+      syncBtn.textContent = state.lang === "en" ? "⏳ Checking wallet session…" : "⏳ Verificando sessão da carteira…";
+      resumeWalletConnectSession(true).finally(() => {
+        if (!state.account) {
+          syncBtn.textContent = state.lang === "en" ? "🔄 Already approved? Sync now" : "🔄 Já aprovei na carteira — sincronizar";
+        }
+      });
+    });
+    list.appendChild(syncBtn);
+
     $("walletModal").hidden = false;
   }
 
@@ -1229,7 +1270,7 @@
       activeWcProvider = wcProvider;
 
       // Se já existe sessão ativa em cache, conecta imediatamente sem novo pareamento
-      if (wcProvider.session && Array.isArray(wcProvider.accounts) && wcProvider.accounts.length) {
+      if (extractProviderAccounts(wcProvider).length) {
         closeWalletModal();
         await connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wcProvider }, true);
         return;
@@ -1246,12 +1287,14 @@
         });
       }
 
-      wcProvider.on("connect", () => {
-        if (!state.account && Array.isArray(wcProvider.accounts) && wcProvider.accounts.length) {
+      const finalizeIfReady = () => {
+        if (!state.account && extractProviderAccounts(wcProvider).length) {
           closeWalletModal();
           connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wcProvider }, true);
         }
-      });
+      };
+      wcProvider.on("connect", finalizeIfReady);
+      wcProvider.on("accountsChanged", finalizeIfReady);
 
       await wcProvider.connect();
       closeWalletModal();
@@ -1478,8 +1521,8 @@
   async function connectWithProvider(walletEntry, silent = false) {
     try {
       const raw = walletEntry.provider;
-      let accounts = Array.isArray(raw.accounts) && raw.accounts.length ? raw.accounts : null;
-      if (!accounts) {
+      let accounts = extractProviderAccounts(raw);
+      if (!accounts.length) {
         const method = (silent || walletEntry.id === "walletconnect") ? "eth_accounts" : "eth_requestAccounts";
         accounts = await raw.request({ method });
       }
@@ -1542,23 +1585,41 @@
     const wallets = getAvailableWallets();
     const hasWc = Boolean(String(CFG.walletConnectProjectId || "").trim());
 
-    if (wallets.length === 1 && !hasWc) {
+    // Se já está dentro do navegador da MetaMask/Trust no celular, conecta em 1 toque
+    if ((isMobileDevice() && wallets.length >= 1) || (wallets.length === 1 && !hasWc)) {
       await connectWithProvider(wallets[0], false);
     } else {
       openWalletModal(wallets);
     }
   }
 
-  async function resumeWalletConnectSession() {
+  async function resumeWalletConnectSession(verbose = false) {
     if (state.account) return;
     if (!String(CFG.walletConnectProjectId || "").trim()) return;
     try {
       const wc = activeWcProvider || await initWcProvider(false);
       if (!wc) return;
       activeWcProvider = wc;
-      if (wc.session && Array.isArray(wc.accounts) && wc.accounts.length) {
-        closeWalletModal();
-        await connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wc }, true);
+      await wakeWcRelayer(wc);
+
+      const delays = verbose ? [0, 700, 1800] : [0, 500, 1500, 3000];
+      for (const ms of delays) {
+        if (state.account) return;
+        if (ms > 0) await new Promise((r) => setTimeout(r, ms));
+        const accs = extractProviderAccounts(wc);
+        if (accs.length) {
+          closeWalletModal();
+          await connectWithProvider({ id: "walletconnect", name: "WalletConnect", icon: "", provider: wc }, true);
+          return;
+        }
+      }
+      if (verbose && !state.account) {
+        setStatus(
+          state.lang === "en"
+            ? "Session not approved yet. Approve in MetaMask/Trust or open SignoSwap inside your wallet browser."
+            : "Sessão ainda não recebida. Aprove na MetaMask/Trust ou use \"Abrir no MetaMask/Trust\" abaixo.",
+          "err"
+        );
       }
     } catch (_) {
       // ignore
