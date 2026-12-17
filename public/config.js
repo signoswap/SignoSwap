@@ -57,7 +57,7 @@ window.SIGNOSWAP_CONFIG = {
       factory: "0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE",
       farm: "0x041f1dB92359d91eAB5eC028301AEeeFf31e1Ed0",
       vault: "0x122276979c0752f37a3731d4f445c1a1effa9037",
-      multiVault: "", // cole aqui após o deploy do contracts/SignoMultiVault.sol no Remix
+      multiVault: "0xBD912F5c66ce70f68790340dA0CA69740371deE2",
       tokenFactory: "",
       tokens: {
         usdc: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",

@@ -71,6 +71,7 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 - **Primary DEX Pool (`SING/POL`):** `https://polygonscan.com/address/0x3a53206978827cec121de45b71e955e77a151eb4`
 - **Staking / Farm Contract:** `https://polygonscan.com/address/0x041f1dB92359d91eAB5eC028301AEeeFf31e1Ed0`
 - **Anti-Inflation Treasury Vault (Lock & Burn):** `https://polygonscan.com/address/0x122276979c0752f37a3731d4f445c1a1effa9037`
+- **Zodiac 12-Token MultiVault (Lock & Burn):** `https://polygonscan.com/address/0xBD912F5c66ce70f68790340dA0CA69740371deE2`
 - **Logo (512x512 PNG):** `https://signoswap-a7020.web.app/icon-512.png`
 - **Project Description (EN):**
   > SignoSwap is a 100% non-custodial Uniswap V2-based decentralized exchange (DEX) on Polygon PoS featuring all 12 zodiac sign ERC-20 tokens alongside its native utility and farming token SING. The platform includes multi-hop routing, live Chainlink POL/USD pricing, an interactive Zodiac & Elements Battle analytics dashboard, and SignoFarm (a pre-funded, zero-fee staking contract distributing 1,000,000 SING across 14 liquidity pools in Season 1).
