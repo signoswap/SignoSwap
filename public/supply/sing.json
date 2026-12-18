@@ -25,13 +25,15 @@
     "farm": "0x041f1dB92359d91eAB5eC028301AEeeFf31e1Ed0",
     "treasuryVault": "0x122276979c0752f37a3731d4f445c1a1effa9037",
     "zodiacMultiVault": "0xBD912F5c66ce70f68790340dA0CA69740371deE2",
+    "zodiacNft": "0x18cED74dc2D60F47C662889B8dB99E29a424DFfe",
     "singPolPair": "0x3a53206978827cec121de45b71e955e77a151eb4",
     "treasuryAddress": "0x43B7C63e457Aac6f644a14ECdaafAfEe72AEa82B"
   },
   "endpoints": {
     "totalSupplyText": "https://signoswap-a7020.web.app/supply/total.txt",
     "circulatingSupplyText": "https://signoswap-a7020.web.app/supply/circulating.txt",
-    "tokenList": "https://signoswap-a7020.web.app/tokenlist.json"
+    "tokenList": "https://signoswap-a7020.web.app/tokenlist.json",
+    "nftCollection": "https://signoswap-a7020.web.app/nft/metadata/collection.json"
   },
-  "updatedAt": "2026-12-16T22:55:00.000Z"
+  "updatedAt": "2026-12-18T00:58:00.000Z"
 }
