@@ -192,6 +192,7 @@
         <a class="pill primary" href="/" id="buySingBtn">✦ Comprar $SING na DEX</a>
         <a class="pill" href="/sobre.html" id="aboutBtn">📖 Tokenomics & Cofres</a>
         <a class="pill" id="nftContractLink" href="#" target="_blank" rel="noopener noreferrer" hidden>🔍 Contrato NFT no Polygonscan ↗</a>
+        <button class="pill primary" id="ownerSyncUriBtn" type="button" hidden>🌐 Owner: Atualizar Metadados p/ signoswap.com.br</button>
       </div>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-val" id="statSupply">13 NFTs</div><div class="stat-lbl" id="lblStatSupply">1 Lendário · 12 Signos</div></div>
@@ -241,6 +242,9 @@
         "function totalSingBurned() view returns (uint256)",
         "function burnBps() view returns (uint16)",
         "function mintActive() view returns (bool)",
+        "function owner() view returns (address)",
+        "function baseURI() view returns (string)",
+        "function setBaseURI(string _newBaseURI)",
         "function mint(uint256 id, uint256 qty)"
       ];
 
@@ -289,6 +293,8 @@
         caps: CATALOG.map((c) => c.defCap),
         prices: CATALOG.map((c) => ethers.parseUnits(String(c.defPrice), 18)),
         owned: CATALOG.map(() => 0),
+        nftOwner: "",
+        nftBaseURI: "",
         busy: false
       };
 
@@ -323,11 +329,13 @@
         try {
           if (nftAddr) {
             const nft = new ethers.Contract(nftAddr, NFT_ABI, readProvider);
-            const [stats, burned, bBps, active] = await Promise.all([
+            const [stats, burned, bBps, active, ownerAddr, curBase] = await Promise.all([
               nft.getAllStats(),
               nft.totalSingBurned(),
               nft.burnBps(),
-              nft.mintActive()
+              nft.mintActive(),
+              nft.owner().catch(() => ""),
+              nft.baseURI().catch(() => "")
             ]);
             state.minted = stats.minted.map((v) => Number(v));
             state.caps = stats.caps.map((v) => Number(v));
@@ -335,6 +343,8 @@
             state.totalSingBurned = burned;
             state.burnBps = Number(bBps);
             state.mintActive = Boolean(active);
+            state.nftOwner = String(ownerAddr || "").toLowerCase();
+            state.nftBaseURI = String(curBase || "");
 
             if (state.account) {
               const bals = await nft.getUserBalances(state.account);
@@ -443,6 +453,15 @@
         } else {
           cBtn.textContent = isEn ? "Connect wallet" : "Conectar carteira";
           cBtn.className = "pill primary";
+        }
+
+        const syncBtn = $("ownerSyncUriBtn");
+        if (syncBtn) {
+          const targetUri = "https://signoswap.com.br/nft/metadata/";
+          const isOwner = Boolean(state.account && state.nftOwner && state.account.toLowerCase() === state.nftOwner);
+          const needsUpdate = isOwner && state.nftBaseURI && state.nftBaseURI !== targetUri;
+          syncBtn.hidden = !needsUpdate;
+          syncBtn.disabled = state.busy;
         }
 
         const totalMinted = state.minted.reduce((a, b) => a + b, 0);
@@ -613,6 +632,26 @@
       }
 
       $("connectBtn").addEventListener("click", connect);
+      $("ownerSyncUriBtn").addEventListener("click", async () => {
+        if (!state.signer || !NET.nft || state.busy) return;
+        state.busy = true;
+        render();
+        try {
+          const targetUri = "https://signoswap.com.br/nft/metadata/";
+          setStatus("Confirmando atualização dos metadados NFT para signoswap.com.br na carteira…");
+          const nft = new ethers.Contract(NET.nft, NFT_ABI, state.signer);
+          const tx = await nft.setBaseURI(targetUri);
+          setStatus("Transação enviada, aguardando confirmação na Polygon…");
+          const rec = await tx.wait();
+          setStatus("✅ Metadados NFT atualizados on-chain para https://signoswap.com.br/nft/metadata/!", "ok", `${NET.explorer}/tx/${rec.hash}`);
+          await loadOnChain();
+        } catch (err) {
+          setStatus((err && (err.shortMessage || err.message)) || "Erro ao atualizar baseURI.", "err");
+        } finally {
+          state.busy = false;
+          render();
+        }
+      });
       $("langBtn").addEventListener("click", () => {
         state.lang = state.lang === "pt" ? "en" : "pt";
         try { localStorage.setItem("signoswap_lang_v1", state.lang); } catch (_) {}
