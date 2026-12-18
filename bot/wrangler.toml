@@ -1,0 +1,14 @@
+name = "signoswap-guardian-bot"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Roda o anunciador on-chain (Mints NFT com 50% Burn + Compras de $SING) a cada 1 minuto
+[triggers]
+crons = ["* * * * *"]
+
+# Opcional (recomendado para persistir ranking de convites e strikes entre reinícios):
+# Crie com: npx wrangler kv namespace create GUARDIAN_KV
+# e descomente as 3 linhas abaixo colando o id gerado:
+# [[kv_namespaces]]
+# binding = "GUARDIAN_KV"
+# id = "COLE_O_ID_DO_KV_AQUI"
