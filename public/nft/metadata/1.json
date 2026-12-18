@@ -1,0 +1,33 @@
+{
+  "name": "Zodiac Guardian #1 — Aries",
+  "description": "Official Aries ($ARIES) Fire-element Zodiac Guardian NFT on SignoSwap Polygon DEX. 50% of minting $SING is permanently burned.",
+  "image": "https://signoswap-a7020.web.app/nft/images/1.jpg",
+  "external_url": "https://signoswap-a7020.web.app/nfts.html",
+  "attributes": [
+    {
+      "trait_type": "Zodiac",
+      "value": "Áries"
+    },
+    {
+      "trait_type": "Token",
+      "value": "$ARIES"
+    },
+    {
+      "trait_type": "Element",
+      "value": "Fire"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Epic"
+    },
+    {
+      "trait_type": "Edition Cap",
+      "display_type": "number",
+      "value": 100
+    },
+    {
+      "trait_type": "Network",
+      "value": "Polygon PoS"
+    }
+  ]
+}

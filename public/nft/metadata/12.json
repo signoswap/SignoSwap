@@ -1,0 +1,33 @@
+{
+  "name": "Zodiac Guardian #12 — Pisces",
+  "description": "Official Pisces ($PISCES) Water-element Zodiac Guardian NFT on SignoSwap Polygon DEX. 50% of minting $SING is permanently burned.",
+  "image": "https://signoswap-a7020.web.app/nft/images/12.jpg",
+  "external_url": "https://signoswap-a7020.web.app/nfts.html",
+  "attributes": [
+    {
+      "trait_type": "Zodiac",
+      "value": "Peixes"
+    },
+    {
+      "trait_type": "Token",
+      "value": "$PISCES"
+    },
+    {
+      "trait_type": "Element",
+      "value": "Water"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Epic"
+    },
+    {
+      "trait_type": "Edition Cap",
+      "display_type": "number",
+      "value": 100
+    },
+    {
+      "trait_type": "Network",
+      "value": "Polygon PoS"
+    }
+  ]
+}

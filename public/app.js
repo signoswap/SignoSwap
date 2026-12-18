@@ -237,6 +237,7 @@
       footer1: "SignoSwap é uma DEX na rede Polygon baseada no Uniswap V2.",
       footer2: "Use por sua conta e risco — confira sempre valores, slippage e impacto no preço.",
       btnContracts: "🛡️ Contratos oficiais",
+      btnNfts: "🎴 NFTs",
       btnAbout: "📖 Sobre & Tokenomics",
       btnTokenList: "📋 Token List",
       btnPrivacy: "📄 Privacidade",
@@ -447,6 +448,7 @@
       footer1: "SignoSwap is a Polygon DEX based on Uniswap V2.",
       footer2: "Use at your own risk — always verify amounts, slippage, and price impact.",
       btnContracts: "🛡️ Official contracts",
+      btnNfts: "🎴 NFTs",
       btnAbout: "📖 About & Tokenomics",
       btnTokenList: "📋 Token List",
       btnPrivacy: "📄 Privacy",
@@ -4833,6 +4835,7 @@
       { label: "SignoFarm (Staking)", addr: NET.farm },
       { label: "SignoTreasuryVault (SING Lock & Burn)", addr: NET.vault },
       { label: "SignoMultiVault (12 Signos Lock & Burn)", addr: NET.multiVault },
+      { label: "SignoZodiacNFT (ERC-1155)", addr: NET.nft },
       { label: "WPOL / WMATIC", addr: NET.wmatic },
       { label: "Chainlink POL/USD", addr: NET.polUsdFeed },
       { label: "Multicall3", addr: NET.multicall3 }
@@ -5316,6 +5319,7 @@
     $("footerLine1").textContent = t("footer1");
     $("footerLine2").textContent = t("footer2");
     $("openContractsBtn").textContent = t("btnContracts");
+    if ($("nftsLink")) $("nftsLink").textContent = t("btnNfts");
     $("aboutLink").textContent = t("btnAbout");
     $("tokenListLink").textContent = t("btnTokenList");
     $("privacyLink").textContent = t("btnPrivacy");

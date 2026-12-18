@@ -1,0 +1,33 @@
+{
+  "name": "Zodiac Guardian #10 — Capricorn",
+  "description": "Official Capricorn ($CAPRI) Earth-element Zodiac Guardian NFT on SignoSwap Polygon DEX. 50% of minting $SING is permanently burned.",
+  "image": "https://signoswap-a7020.web.app/nft/images/10.jpg",
+  "external_url": "https://signoswap-a7020.web.app/nfts.html",
+  "attributes": [
+    {
+      "trait_type": "Zodiac",
+      "value": "Capricórnio"
+    },
+    {
+      "trait_type": "Token",
+      "value": "$CAPRI"
+    },
+    {
+      "trait_type": "Element",
+      "value": "Earth"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Epic"
+    },
+    {
+      "trait_type": "Edition Cap",
+      "display_type": "number",
+      "value": 100
+    },
+    {
+      "trait_type": "Network",
+      "value": "Polygon PoS"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Zodiac Guardian #5 — Leo",
+  "description": "Official Leo ($LEO) Fire-element Zodiac Guardian NFT on SignoSwap Polygon DEX. 50% of minting $SING is permanently burned.",
+  "image": "https://signoswap-a7020.web.app/nft/images/5.jpg",
+  "external_url": "https://signoswap-a7020.web.app/nfts.html",
+  "attributes": [
+    {
+      "trait_type": "Zodiac",
+      "value": "Leão"
+    },
+    {
+      "trait_type": "Token",
+      "value": "$LEO"
+    },
+    {
+      "trait_type": "Element",
+      "value": "Fire"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Epic"
+    },
+    {
+      "trait_type": "Edition Cap",
+      "display_type": "number",
+      "value": 100
+    },
+    {
+      "trait_type": "Network",
+      "value": "Polygon PoS"
+    }
+  ]
+}

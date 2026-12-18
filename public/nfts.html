@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SignoSwap Zodiac Guardians — NFTs Oficiais na Polygon</title>
+<meta name="description" content="Coleção oficial ERC-1155 dos 12 Signos + Guardião SING na Polygon. Cunhe com $SING com queima automática de 50% on-chain." />
+<meta name="theme-color" content="#1a002b" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://signoswap-a7020.web.app/nfts.html" />
+<meta property="og:title" content="SignoSwap Zodiac Guardians — Coleção NFT na Polygon" />
+<meta property="og:description" content="12 Guardiões dos Signos + Guardião SING Lendário. Mint pago em $SING com 50% de queima automática na Polygon!" />
+<meta property="og:image" content="https://signoswap-a7020.web.app/nft/images/0.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #21003a, #080012 72%, #000);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #eee;
+    padding: 24px 16px 60px;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+  }
+  .brand { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: #ff8edb; text-shadow: 0 0 12px #ff8edb; }
+  .badge {
+    font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid rgba(174,82,255,0.6); color: #e2ccf5; background: rgba(174,82,255,0.16);
+  }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    padding: 8px 13px; border-radius: 12px; font-weight: 700; font-size: 0.84rem;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+    color: #fff; text-decoration: none; cursor: pointer; transition: all 0.2s ease;
+  }
+  .pill:hover { background: rgba(174,82,255,0.34); border-color: rgba(255,142,219,0.55); }
+  .pill.primary {
+    background: linear-gradient(90deg, #ae52ff, #ff8edb);
+    color: #14001f; border-color: transparent;
+  }
+  .pill.connected { border-color: rgba(120,255,180,0.55); color: #b8ffd9; }
+
+  .hero {
+    background: linear-gradient(135deg, rgba(174,82,255,0.22), rgba(255,142,219,0.12));
+    border: 1px solid rgba(255,142,219,0.34);
+    border-radius: 22px; padding: 24px 22px; margin-bottom: 18px;
+    box-shadow: 0 0 36px rgba(174,82,255,0.18);
+  }
+  .hero h1 { font-size: 1.65rem; color: #fff; margin-bottom: 8px; }
+  .hero p { font-size: 0.93rem; color: #e8daf7; max-width: 780px; margin-bottom: 14px; }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px;
+  }
+  .stat-card {
+    background: rgba(12,0,24,0.55); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 12px; text-align: center;
+  }
+  .stat-val { font-size: 1.05rem; font-weight: 800; color: #ff8edb; }
+  .stat-lbl { font-size: 0.74rem; color: #cfb6e2; margin-top: 3px; }
+
+  .status-bar {
+    min-height: 22px; margin: 12px 0; font-size: 0.88rem; color: #e2ccf5;
+    padding: 10px 14px; border-radius: 12px; background: rgba(174,82,255,0.14);
+    border: 1px solid rgba(255,142,219,0.28);
+  }
+  .status-bar[hidden] { display: none; }
+  .status-bar.ok { color: #b8ffd9; border-color: rgba(120,255,180,0.45); background: rgba(120,255,180,0.09); }
+  .status-bar.err { color: #ffb0b0; border-color: rgba(255,92,92,0.45); background: rgba(255,92,92,0.1); }
+  .status-bar a { color: #ffb3e6; }
+
+  .filters {
+    display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-bottom: 16px;
+  }
+  .chip {
+    padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+    color: #d8b9e8; font-size: 0.8rem; font-weight: 700; transition: all 0.2s ease;
+  }
+  .chip.active, .chip:hover {
+    background: rgba(174,82,255,0.38); color: #fff; border-color: rgba(255,142,219,0.6);
+  }
+
+  .nft-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .nft-card {
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+  .nft-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,142,219,0.55);
+    box-shadow: 0 10px 28px rgba(174,82,255,0.22);
+  }
+  .nft-card.legendary {
+    border-color: rgba(255,215,100,0.55);
+    background: linear-gradient(180deg, rgba(255,215,100,0.09), rgba(174,82,255,0.08));
+  }
+  .nft-img-wrap {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; background: #10001e; overflow: hidden;
+  }
+  .nft-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .rarity-tag {
+    position: absolute; top: 10px; left: 10px;
+    font-size: 0.68rem; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+    background: rgba(18,0,34,0.84); border: 1px solid rgba(255,142,219,0.55); color: #ffb3e6;
+    backdrop-filter: blur(6px);
+  }
+  .rarity-tag.leg { border-color: rgba(255,215,100,0.8); color: #ffe58f; }
+  .owned-tag {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 0.68rem; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+    background: rgba(10,40,28,0.88); border: 1px solid rgba(120,255,180,0.6); color: #b8ffd9;
+  }
+  .nft-body {
+    padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1;
+  }
+  .nft-top {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+  }
+  .nft-title { font-weight: 800; font-size: 1rem; color: #fff; }
+  .nft-elem { font-size: 0.74rem; color: #cfb6e2; font-weight: 700; }
+  .nft-meta {
+    display: flex; justify-content: space-between; font-size: 0.78rem; color: #d8b9e8;
+  }
+  .nft-meta strong { color: #b8ffd9; }
+  .prog-track {
+    height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%; background: linear-gradient(90deg, #ae52ff, #ff8edb); border-radius: 999px;
+  }
+  .mint-btn {
+    width: 100%; margin-top: auto; padding: 11px 12px; border-radius: 13px; border: none;
+    background: linear-gradient(90deg, #ae52ff, #ff8edb); color: #14001f;
+    font-weight: 800; font-size: 0.88rem; cursor: pointer; transition: opacity 0.2s ease;
+  }
+  .mint-btn:hover:not(:disabled) { opacity: 0.9; }
+  .mint-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .card-links {
+    display: flex; justify-content: space-between; font-size: 0.72rem; color: #bfa4d6;
+  }
+  .card-links a { color: #ffb3e6; text-decoration: none; }
+  .card-links a:hover { text-decoration: underline; }
+
+  footer {
+    margin-top: 32px; text-align: center; font-size: 0.78rem; color: #9c88b0;
+    border-top: 1px solid rgba(255,255,255,0.1); padding-top: 18px;
+  }
+  footer a { color: #ffb3e6; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 860px) {
+    .nft-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 540px) {
+    .nft-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 1.32rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span>✦</span> SignoSwap <span class="badge">NFTs · ERC-1155</span></div>
+      <div class="controls">
+        <button class="pill" id="langBtn" type="button">PT</button>
+        <a class="pill" href="/" id="backDexBtn">← DEX</a>
+        <button class="pill primary" id="connectBtn" type="button">Conectar carteira</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 id="heroTitle">🎴 SignoSwap Zodiac Guardians</h1>
+      <p id="heroSub">
+        Coleção oficial ERC-1155 na rede Polygon: <strong>12 Guardiões dos Signos</strong> (100 un. cada) + <strong>1 Guardião SING Lendário</strong> (50 un.).
+        Todo mint é pago em <strong>$SING</strong> com <strong>50% queimado automaticamente on-chain</strong> via <code>SING.burn()</code>!
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="pill primary" href="/" id="buySingBtn">✦ Comprar $SING na DEX</a>
+        <a class="pill" href="/sobre.html" id="aboutBtn">📖 Tokenomics & Cofres</a>
+        <a class="pill" id="nftContractLink" href="#" target="_blank" rel="noopener noreferrer" hidden>🔍 Contrato NFT no Polygonscan ↗</a>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val" id="statSupply">13 NFTs</div><div class="stat-lbl" id="lblStatSupply">1 Lendário · 12 Signos</div></div>
+        <div class="stat-card"><div class="stat-val" id="statBurnPct">50% Burn 🔥</div><div class="stat-lbl" id="lblStatBurnPct">Queima automática por mint</div></div>
+        <div class="stat-card"><div class="stat-val" id="statBurned">0 SING</div><div class="stat-lbl" id="lblStatBurned">$SING queimados pelos NFTs</div></div>
+        <div class="stat-card"><div class="stat-val" id="statMySing">—</div><div class="stat-lbl" id="lblStatMySing">Seu saldo de $SING</div></div>
+      </div>
+    </section>
+
+    <div class="status-bar" id="statusBar" hidden></div>
+
+    <div class="filters" id="filterBar">
+      <button class="chip active" data-filter="all" id="fAll" type="button">✦ Todos (13)</button>
+      <button class="chip" data-filter="fire" id="fFire" type="button">🔥 Fogo</button>
+      <button class="chip" data-filter="earth" id="fEarth" type="button">🌍 Terra</button>
+      <button class="chip" data-filter="air" id="fAir" type="button">💨 Ar</button>
+      <button class="chip" data-filter="water" id="fWater" type="button">💧 Água</button>
+      <button class="chip" data-filter="mine" id="fMine" type="button">👑 Meus NFTs</button>
+    </div>
+
+    <div class="nft-grid" id="nftGrid"></div>
+
+    <footer>
+      SignoSwap Zodiac Guardians (ERC-1155 · Polygon PoS) ·
+      <a href="/">DEX</a> ·
+      <a href="/sobre.html">Sobre & Cofres</a> ·
+      <a href="/nft/metadata/collection.json" target="_blank" rel="noopener noreferrer">collection.json</a> ·
+      <a href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </footer>
+  </div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
+    integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
+    crossorigin="anonymous"></script>
+  <script src="/config.js?v=23"></script>
+  <script>
+    (function () {
+      "use strict";
+      const CFG = window.SIGNOSWAP_CONFIG;
+      const NET = CFG.networks[CFG.active];
+
+      const NFT_ABI = [
+        "function getAllStats() view returns (uint256[13] minted, uint256[13] caps, uint256[13] prices)",
+        "function getUserBalances(address) view returns (uint256[13])",
+        "function totalSingBurned() view returns (uint256)",
+        "function burnBps() view returns (uint16)",
+        "function mintActive() view returns (bool)",
+        "function mint(uint256 id, uint256 qty)"
+      ];
+
+      const ERC20_ABI = [
+        "function balanceOf(address) view returns (uint256)",
+        "function allowance(address,address) view returns (uint256)",
+        "function approve(address,uint256) returns (bool)"
+      ];
+
+      const CATALOG = [
+        { id: 0, pt: "Guardião SING", en: "SING Guardian", sym: "SING", emoji: "✦", elem: "cosmos", rarity: "legendary", defCap: 50, defPrice: 50000 },
+        { id: 1, pt: "Áries", en: "Aries", sym: "ARIES", emoji: "♈", elem: "fire", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 2, pt: "Touro", en: "Taurus", sym: "TAURUS", emoji: "♉", elem: "earth", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 3, pt: "Gêmeos", en: "Gemini", sym: "GEMINI", emoji: "♊", elem: "air", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 4, pt: "Câncer", en: "Cancer", sym: "CANCER", emoji: "♋", elem: "water", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 5, pt: "Leão", en: "Leo", sym: "LEO", emoji: "♌", elem: "fire", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 6, pt: "Virgem", en: "Virgo", sym: "VIRGO", emoji: "♍", elem: "earth", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 7, pt: "Libra", en: "Libra", sym: "LIBRA", emoji: "♎", elem: "air", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 8, pt: "Escorpião", en: "Scorpio", sym: "SCORPIO", emoji: "♏", elem: "water", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 9, pt: "Sagitário", en: "Sagittarius", sym: "SAGI", emoji: "♐", elem: "fire", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 10, pt: "Capricórnio", en: "Capricorn", sym: "CAPRI", emoji: "♑", elem: "earth", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 11, pt: "Aquário", en: "Aquarius", sym: "AQUA", emoji: "♒", elem: "air", rarity: "epic", defCap: 100, defPrice: 10000 },
+        { id: 12, pt: "Peixes", en: "Pisces", sym: "PISCES", emoji: "♓", elem: "water", rarity: "epic", defCap: 100, defPrice: 10000 }
+      ];
+
+      const ELEM_LABEL = {
+        cosmos: { pt: "✦ Cosmos", en: "✦ Cosmos" },
+        fire: { pt: "🔥 Fogo", en: "🔥 Fire" },
+        earth: { pt: "🌍 Terra", en: "🌍 Earth" },
+        air: { pt: "💨 Ar", en: "💨 Air" },
+        water: { pt: "💧 Água", en: "💧 Water" }
+      };
+
+      const readProvider = new ethers.JsonRpcProvider(NET.rpc, NET.chainId, { staticNetwork: true });
+      const state = {
+        lang: (localStorage.getItem("signoswap_lang_v1") === "en") ? "en" : "pt",
+        filter: "all",
+        provider: null,
+        signer: null,
+        account: null,
+        singBal: null,
+        burnBps: 5000,
+        mintActive: true,
+        totalSingBurned: 0n,
+        minted: CATALOG.map(() => 0),
+        caps: CATALOG.map((c) => c.defCap),
+        prices: CATALOG.map((c) => ethers.parseUnits(String(c.defPrice), 18)),
+        owned: CATALOG.map(() => 0),
+        busy: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const loc = () => state.lang === "en" ? "en-US" : "pt-BR";
+      const fmtInt = (n) => Number(n).toLocaleString(loc());
+
+      function setStatus(msg, cls = "", linkUrl = "") {
+        const el = $("statusBar");
+        if (!msg) { el.hidden = true; return; }
+        el.hidden = false;
+        el.className = "status-bar" + (cls ? " " + cls : "");
+        el.textContent = msg;
+        if (linkUrl) {
+          el.appendChild(document.createTextNode(" "));
+          const a = document.createElement("a");
+          a.href = linkUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = state.lang === "en" ? "View on Polygonscan ↗" : "Ver no Polygonscan ↗";
+          el.appendChild(a);
+        }
+      }
+
+      async function loadOnChain() {
+        const nftAddr = NET.nft;
+        if (nftAddr) {
+          const link = $("nftContractLink");
+          link.href = `${NET.explorer}/address/${nftAddr}`;
+          link.hidden = false;
+        }
+        try {
+          if (nftAddr) {
+            const nft = new ethers.Contract(nftAddr, NFT_ABI, readProvider);
+            const [stats, burned, bBps, active] = await Promise.all([
+              nft.getAllStats(),
+              nft.totalSingBurned(),
+              nft.burnBps(),
+              nft.mintActive()
+            ]);
+            state.minted = stats.minted.map((v) => Number(v));
+            state.caps = stats.caps.map((v) => Number(v));
+            state.prices = stats.prices.map((v) => v);
+            state.totalSingBurned = burned;
+            state.burnBps = Number(bBps);
+            state.mintActive = Boolean(active);
+
+            if (state.account) {
+              const bals = await nft.getUserBalances(state.account);
+              state.owned = bals.map((v) => Number(v));
+            }
+          }
+          if (state.account && NET.tokens.sing) {
+            const sing = new ethers.Contract(NET.tokens.sing, ERC20_ABI, readProvider);
+            state.singBal = await sing.balanceOf(state.account);
+          }
+        } catch (_) {
+          // keep defaults
+        }
+        render();
+      }
+
+      async function connect() {
+        if (!window.ethereum) {
+          setStatus(state.lang === "en"
+            ? "Install MetaMask or Trust Wallet extension (or open inside your mobile wallet browser) to mint."
+            : "Abra no navegador com Trust Wallet / MetaMask instalada (ou no navegador interno da carteira no celular).", "err");
+          return;
+        }
+        try {
+          const prov = new ethers.BrowserProvider(window.ethereum);
+          const accs = await prov.send("eth_requestAccounts", []);
+          if (!accs || !accs.length) return;
+          const netInfo = await prov.getNetwork();
+          if (Number(netInfo.chainId) !== NET.chainId) {
+            await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: NET.chainIdHex }] });
+          }
+          state.provider = new ethers.BrowserProvider(window.ethereum);
+          state.signer = await state.provider.getSigner();
+          state.account = accs[0];
+          setStatus("");
+          await loadOnChain();
+        } catch (err) {
+          setStatus((err && (err.shortMessage || err.message)) || "Erro ao conectar carteira.", "err");
+        }
+      }
+
+      async function mintNft(item) {
+        if (state.busy || !NET.nft) return;
+        if (!state.account || !state.signer) {
+          await connect();
+          if (!state.account) return;
+        }
+        const price = state.prices[item.id];
+        if (state.singBal !== null && state.singBal < price) {
+          const need = fmtInt(Math.round(Number(ethers.formatUnits(price, 18))));
+          setStatus(state.lang === "en"
+            ? `Insufficient $SING balance (need ${need} SING). Buy $SING on the SignoSwap DEX first!`
+            : `Saldo insuficiente de $SING (precisa de ${need} SING). Compre $SING na aba Trocar da SignoSwap!`, "err");
+          return;
+        }
+
+        state.busy = true;
+        render();
+        try {
+          const sing = new ethers.Contract(NET.tokens.sing, ERC20_ABI, state.signer);
+          const allowance = await sing.allowance(state.account, NET.nft);
+          if (allowance < price) {
+            setStatus(state.lang === "en" ? "1/2 Approving exact $SING amount in wallet…" : "1/2 Aprovando o valor exato de $SING na carteira…");
+            const apTx = await sing.approve(NET.nft, price);
+            await apTx.wait();
+          }
+          setStatus(state.lang === "en" ? `2/2 Confirming mint of ${item.en} Guardian NFT…` : `2/2 Confirmando cunhagem do NFT ${item.pt} na carteira…`);
+          const nft = new ethers.Contract(NET.nft, NFT_ABI, state.signer);
+          const tx = await nft.mint(item.id, 1);
+          setStatus(state.lang === "en" ? "Mint sent, waiting for Polygon confirmation…" : "Transação enviada, aguardando confirmação na Polygon…");
+          const rec = await tx.wait();
+          setStatus(
+            state.lang === "en"
+              ? `🎉 Minted ${item.en} Guardian NFT! 50% of $SING burned on-chain!`
+              : `🎉 NFT Guardião ${item.pt} cunhado com sucesso! 50% dos $SING queimados na Polygon!`,
+            "ok",
+            `${NET.explorer}/tx/${rec.hash}`
+          );
+          await loadOnChain();
+        } catch (err) {
+          setStatus((err && (err.shortMessage || err.message)) || "Transação cancelada.", "err");
+        } finally {
+          state.busy = false;
+          render();
+        }
+      }
+
+      function render() {
+        const isEn = state.lang === "en";
+        document.documentElement.lang = isEn ? "en" : "pt-br";
+        $("langBtn").textContent = isEn ? "EN" : "PT";
+        $("backDexBtn").textContent = isEn ? "← DEX" : "← DEX";
+        $("buySingBtn").textContent = isEn ? "✦ Buy $SING on DEX" : "✦ Comprar $SING na DEX";
+        $("aboutBtn").textContent = isEn ? "📖 Tokenomics & Vaults" : "📖 Tokenomics & Cofres";
+        $("heroTitle").textContent = "🎴 SignoSwap Zodiac Guardians";
+        $("heroSub").innerHTML = isEn
+          ? "Official ERC-1155 collection on Polygon: <strong>12 Zodiac Guardians</strong> (100 each) + <strong>1 Legendary SING Guardian</strong> (50). Every mint is paid in <strong>$SING</strong> with <strong>50% automatically burned on-chain</strong> via <code>SING.burn()</code>!"
+          : "Coleção oficial ERC-1155 na rede Polygon: <strong>12 Guardiões dos Signos</strong> (100 un. cada) + <strong>1 Guardião SING Lendário</strong> (50 un.). Todo mint é pago em <strong>$SING</strong> com <strong>50% queimado automaticamente on-chain</strong> via <code>SING.burn()</code>!";
+
+        const cBtn = $("connectBtn");
+        if (state.account) {
+          cBtn.textContent = state.account.slice(0, 6) + "…" + state.account.slice(-4);
+          cBtn.className = "pill connected";
+        } else {
+          cBtn.textContent = isEn ? "Connect wallet" : "Conectar carteira";
+          cBtn.className = "pill primary";
+        }
+
+        const totalMinted = state.minted.reduce((a, b) => a + b, 0);
+        const totalCap = state.caps.reduce((a, b) => a + b, 0);
+        $("statSupply").textContent = NET.nft ? `${fmtInt(totalMinted)} / ${fmtInt(totalCap)}` : "13 NFTs";
+        $("lblStatSupply").textContent = NET.nft
+          ? (isEn ? "Minted / Max Supply" : "Cunhados / Supply Máx.")
+          : (isEn ? "1 Legendary · 12 Zodiacs" : "1 Lendário · 12 Signos");
+
+        $("statBurnPct").textContent = `${fmtInt(state.burnBps / 100)}% Burn 🔥`;
+        $("lblStatBurnPct").textContent = isEn ? "Auto-burned on every mint" : "Queima automática por mint";
+
+        const burnedNum = Math.round(Number(ethers.formatUnits(state.totalSingBurned, 18)));
+        $("statBurned").textContent = `${fmtInt(burnedNum)} SING`;
+        $("lblStatBurned").textContent = isEn ? "$SING burned by NFTs" : "$SING queimados pelos NFTs";
+
+        $("statMySing").textContent = state.singBal !== null
+          ? `${fmtInt(Math.round(Number(ethers.formatUnits(state.singBal, 18))))} SING`
+          : "—";
+        $("lblStatMySing").textContent = isEn ? "Your $SING balance" : "Seu saldo de $SING";
+
+        $("fAll").textContent = isEn ? "✦ All (13)" : "✦ Todos (13)";
+        $("fFire").textContent = isEn ? "🔥 Fire" : "🔥 Fogo";
+        $("fEarth").textContent = isEn ? "🌍 Earth" : "🌍 Terra";
+        $("fAir").textContent = isEn ? "💨 Air" : "💨 Ar";
+        $("fWater").textContent = isEn ? "💧 Water" : "💧 Água";
+        $("fMine").textContent = isEn ? "👑 My NFTs" : "👑 Meus NFTs";
+
+        if (!NET.nft && $("statusBar").hidden) {
+          setStatus(isEn
+            ? "Gallery live! Admin: deploy contracts/SignoZodiacNFT.sol in Remix (see contracts/NFT_DEPLOY.md) and paste the address in config.js → nft to enable live $SING minting."
+            : "Galeria oficial no ar! Administrador: faça o deploy de contracts/SignoZodiacNFT.sol no Remix (guia em contracts/NFT_DEPLOY.md) e cole o endereço em config.js → nft para liberar o mint em $SING.");
+        }
+
+        const grid = $("nftGrid");
+        grid.textContent = "";
+        const filtered = CATALOG.filter((item) => {
+          if (state.filter === "all") return true;
+          if (state.filter === "mine") return state.owned[item.id] > 0;
+          return item.elem === state.filter;
+        });
+
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.className = "status-bar";
+          empty.style.gridColumn = "1 / -1";
+          empty.textContent = isEn
+            ? "You don't own any SignoSwap Guardian NFTs in this wallet yet."
+            : "Você ainda não possui nenhum NFT Guardião da SignoSwap nesta carteira.";
+          grid.appendChild(empty);
+          return;
+        }
+
+        for (const item of filtered) {
+          const minted = state.minted[item.id];
+          const cap = state.caps[item.id];
+          const priceSing = Math.round(Number(ethers.formatUnits(state.prices[item.id], 18)));
+          const owned = state.owned[item.id];
+          const soldOut = cap > 0 && minted >= cap;
+          const pct = cap > 0 ? Math.min(100, (minted / cap) * 100) : 0;
+
+          const card = document.createElement("article");
+          card.className = "nft-card" + (item.rarity === "legendary" ? " legendary" : "");
+
+          const imgWrap = document.createElement("div");
+          imgWrap.className = "nft-img-wrap";
+          const img = document.createElement("img");
+          img.src = `/nft/images/${item.id}.jpg`;
+          img.alt = isEn ? item.en : item.pt;
+          img.loading = "lazy";
+          imgWrap.appendChild(img);
+
+          const rTag = document.createElement("span");
+          rTag.className = "rarity-tag" + (item.rarity === "legendary" ? " leg" : "");
+          rTag.textContent = item.rarity === "legendary"
+            ? (isEn ? `👑 LEGENDARY · #0` : `👑 LENDÁRIO · #0`)
+            : (isEn ? `✦ EPIC · #${item.id}` : `✦ ÉPICO · #${item.id}`);
+          imgWrap.appendChild(rTag);
+
+          if (owned > 0) {
+            const oTag = document.createElement("span");
+            oTag.className = "owned-tag";
+            oTag.textContent = isEn ? `Owned: ${owned}` : `Você tem: ${owned}`;
+            imgWrap.appendChild(oTag);
+          }
+
+          card.appendChild(imgWrap);
+
+          const body = document.createElement("div");
+          body.className = "nft-body";
+
+          const top = document.createElement("div");
+          top.className = "nft-top";
+          const title = document.createElement("div");
+          title.className = "nft-title";
+          title.textContent = `${item.emoji} ${isEn ? item.en : item.pt}`;
+          const elem = document.createElement("span");
+          elem.className = "nft-elem";
+          elem.textContent = ELEM_LABEL[item.elem][isEn ? "en" : "pt"];
+          top.appendChild(title);
+          top.appendChild(elem);
+          body.appendChild(top);
+
+          const meta = document.createElement("div");
+          meta.className = "nft-meta";
+          const leftM = document.createElement("span");
+          leftM.textContent = `${isEn ? "Minted" : "Cunhados"}: ${fmtInt(minted)}/${fmtInt(cap)}`;
+          const rightM = document.createElement("strong");
+          rightM.textContent = `${fmtInt(priceSing)} SING`;
+          meta.appendChild(leftM);
+          meta.appendChild(rightM);
+          body.appendChild(meta);
+
+          const track = document.createElement("div");
+          track.className = "prog-track";
+          const fill = document.createElement("div");
+          fill.className = "prog-fill";
+          fill.style.width = `${pct.toFixed(1)}%`;
+          track.appendChild(fill);
+          body.appendChild(track);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mint-btn";
+          if (!NET.nft) {
+            btn.disabled = true;
+            btn.textContent = isEn ? `Soon · ${fmtInt(priceSing)} SING (50% Burn)` : `Em breve · ${fmtInt(priceSing)} SING (50% Burn)`;
+          } else if (soldOut) {
+            btn.disabled = true;
+            btn.textContent = isEn ? "Sold Out" : "Esgotado";
+          } else if (!state.mintActive) {
+            btn.disabled = true;
+            btn.textContent = isEn ? "Mint Paused" : "Mint Pausado";
+          } else {
+            btn.disabled = state.busy;
+            btn.textContent = isEn
+              ? `✦ Mint for ${fmtInt(priceSing)} SING`
+              : `✦ Cunhar por ${fmtInt(priceSing)} SING`;
+            btn.addEventListener("click", () => mintNft(item));
+          }
+          body.appendChild(btn);
+
+          const links = document.createElement("div");
+          links.className = "card-links";
+          const mLink = document.createElement("a");
+          mLink.href = `/nft/metadata/${item.id}.json`;
+          mLink.target = "_blank";
+          mLink.rel = "noopener noreferrer";
+          mLink.textContent = "Metadata JSON ↗";
+          links.appendChild(mLink);
+          if (NET.nft) {
+            const osLink = document.createElement("a");
+            osLink.href = `https://opensea.io/assets/matic/${NET.nft}/${item.id}`;
+            osLink.target = "_blank";
+            osLink.rel = "noopener noreferrer";
+            osLink.textContent = "OpenSea ↗";
+            links.appendChild(osLink);
+          } else {
+            const sp = document.createElement("span");
+            sp.textContent = `$${item.sym} · Polygon`;
+            links.appendChild(sp);
+          }
+          body.appendChild(links);
+
+          card.appendChild(body);
+          grid.appendChild(card);
+        }
+      }
+
+      $("connectBtn").addEventListener("click", connect);
+      $("langBtn").addEventListener("click", () => {
+        state.lang = state.lang === "pt" ? "en" : "pt";
+        try { localStorage.setItem("signoswap_lang_v1", state.lang); } catch (_) {}
+        render();
+      });
+      document.querySelectorAll("[data-filter]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.filter = b.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("active", x.dataset.filter === state.filter));
+          render();
+        });
+      });
+
+      render();
+      loadOnChain();
+    })();
+  </script>
+</body>
+</html>

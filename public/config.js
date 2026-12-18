@@ -22,6 +22,7 @@ window.SIGNOSWAP_CONFIG = {
       farm: "", // endereço do SignoFarm deployado (veja contracts/FARM_DEPLOY.md)
       vault: "", // endereço do SignoTreasuryVault (veja contracts/VAULT_DEPLOY.md)
       multiVault: "", // endereço do SignoMultiVault (12 signos — veja contracts/MULTIVAULT_DEPLOY.md)
+      nft: "", // endereço do SignoZodiacNFT ERC-1155 (veja contracts/NFT_DEPLOY.md)
       tokenFactory: "", // ex.: 0x...
       tokens: {
         usdc: "",
@@ -58,6 +59,7 @@ window.SIGNOSWAP_CONFIG = {
       farm: "0x041f1dB92359d91eAB5eC028301AEeeFf31e1Ed0",
       vault: "0x122276979c0752f37a3731d4f445c1a1effa9037",
       multiVault: "0xBD912F5c66ce70f68790340dA0CA69740371deE2",
+      nft: "", // cole aqui após o deploy do contracts/SignoZodiacNFT.sol no Remix
       tokenFactory: "",
       tokens: {
         usdc: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
