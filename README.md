@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://signoswap-a7020.web.app/"><strong>🚀 Acessar DEX ao vivo</strong></a> ·
-  <a href="https://signoswap-a7020.web.app/privacidade.html"><strong>📄 Privacidade</strong></a> ·
+  <a href="https://signoswap.com.br/"><strong>🚀 Acessar DEX ao vivo</strong></a> ·
+  <a href="https://signoswap.com.br/privacidade.html"><strong>📄 Privacidade</strong></a> ·
   <a href="https://polygonscan.com/address/0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE"><strong>🔍 Factory no Polygonscan</strong></a> ·
   <a href="https://polygonscan.com/address/0xae47BB3bc94c0Bd166B3a7E2e22d20C0EF3D9351"><strong>🔍 Router02 no Polygonscan</strong></a>
 </p>

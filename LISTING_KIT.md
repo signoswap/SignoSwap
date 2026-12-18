@@ -60,12 +60,12 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 - **Blockchain / Network:** `Polygon PoS` (Chain ID `137`)
 - **Contract Address:** `0xC127c34e3b974eb58998Ad3E50377b07417d7afD`
 - **Decimals:** `18`
-- **Website:** `https://signoswap-a7020.web.app/` *(substitua pelo domínio próprio assim que conectar)*
-- **Docs / Tokenomics Page:** `https://signoswap-a7020.web.app/sobre.html`
-- **Official Token List (Uniswap Standard):** `https://signoswap-a7020.web.app/tokenlist.json`
-- **Total Supply API (Plain Text):** `https://signoswap-a7020.web.app/supply/total.txt`
-- **Circulating Supply API (Plain Text):** `https://signoswap-a7020.web.app/supply/circulating.txt`
-- **Full Supply Breakdown JSON:** `https://signoswap-a7020.web.app/supply/sing.json`
+- **Website:** `https://signoswap.com.br/` *(substitua pelo domínio próprio assim que conectar)*
+- **Docs / Tokenomics Page:** `https://signoswap.com.br/sobre.html`
+- **Official Token List (Uniswap Standard):** `https://signoswap.com.br/tokenlist.json`
+- **Total Supply API (Plain Text):** `https://signoswap.com.br/supply/total.txt`
+- **Circulating Supply API (Plain Text):** `https://signoswap.com.br/supply/circulating.txt`
+- **Full Supply Breakdown JSON:** `https://signoswap.com.br/supply/sing.json`
 - **GitHub Repository:** `https://github.com/signoswap/SignoSwap`
 - **Block Explorer:** `https://polygonscan.com/token/0xC127c34e3b974eb58998Ad3E50377b07417d7afD`
 - **Primary DEX Pool (`SING/POL`):** `https://polygonscan.com/address/0x3a53206978827cec121de45b71e955e77a151eb4`
@@ -73,7 +73,7 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 - **Anti-Inflation Treasury Vault (Lock & Burn):** `https://polygonscan.com/address/0x122276979c0752f37a3731d4f445c1a1effa9037`
 - **Zodiac 12-Token MultiVault (Lock & Burn):** `https://polygonscan.com/address/0xBD912F5c66ce70f68790340dA0CA69740371deE2`
 - **Zodiac Guardians NFT (ERC-1155, 50% SING Burn):** `https://polygonscan.com/address/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe`
-- **Logo (512x512 PNG):** `https://signoswap-a7020.web.app/icon-512.png`
+- **Logo (512x512 PNG):** `https://signoswap.com.br/icon-512.png`
 - **Project Description (EN):**
   > SignoSwap is a 100% non-custodial Uniswap V2-based decentralized exchange (DEX) on Polygon PoS featuring all 12 zodiac sign ERC-20 tokens alongside its native utility and farming token SING. The platform includes multi-hop routing, live Chainlink POL/USD pricing, an interactive Zodiac & Elements Battle analytics dashboard, and SignoFarm (a pre-funded, zero-fee staking contract distributing 1,000,000 SING across 14 liquidity pools in Season 1).
 
@@ -101,9 +101,9 @@ Abra um issue em: https://github.com/MetaMask/eth-phishing-detect/issues
 - **Title:** `[False Positive] signoswap-a7020.web.app`
 - **Body (EN):**
   ```markdown
-  Domain: `https://signoswap-a7020.web.app`
+  Domain: `https://signoswap.com.br`
   Repository (open-source): `https://github.com/signoswap/SignoSwap`
-  About & Verified Contracts: `https://signoswap-a7020.web.app/sobre.html`
+  About & Verified Contracts: `https://signoswap.com.br/sobre.html`
 
   SignoSwap is a legitimate non-custodial Uniswap V2 DEX on Polygon Mainnet (Chain ID 137):
   - Factory (verified on Sourcify): `0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE`

@@ -1,6 +1,6 @@
 {
   "name": "SignoSwap Official Token List",
-  "logoURI": "https://signoswap-a7020.web.app/icon-512.png",
+  "logoURI": "https://signoswap.com.br/icon-512.png",
   "keywords": [
     "signoswap",
     "polygon",
@@ -40,7 +40,7 @@
       "name": "SignoSwap",
       "symbol": "SING",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["native"]
     },
     {
@@ -49,7 +49,7 @@
       "name": "Aries",
       "symbol": "ARIES",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -58,7 +58,7 @@
       "name": "Taurus",
       "symbol": "TAURUS",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -67,7 +67,7 @@
       "name": "Gemini",
       "symbol": "GEMINI",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -76,7 +76,7 @@
       "name": "Cancer",
       "symbol": "CANCER",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -85,7 +85,7 @@
       "name": "Leo",
       "symbol": "LEO",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -94,7 +94,7 @@
       "name": "Virgo",
       "symbol": "VIRGO",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -103,7 +103,7 @@
       "name": "Libra",
       "symbol": "LIBRA",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -112,7 +112,7 @@
       "name": "Scorpio",
       "symbol": "SCORPIO",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -121,7 +121,7 @@
       "name": "Sagittarius",
       "symbol": "SAGI",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -130,7 +130,7 @@
       "name": "Capricorn",
       "symbol": "CAPRI",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -139,7 +139,7 @@
       "name": "Aquarius",
       "symbol": "AQUA",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {
@@ -148,7 +148,7 @@
       "name": "Pisces",
       "symbol": "PISCES",
       "decimals": 18,
-      "logoURI": "https://signoswap-a7020.web.app/icon-192.png",
+      "logoURI": "https://signoswap.com.br/icon-192.png",
       "tags": ["zodiac"]
     },
     {

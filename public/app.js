@@ -1137,7 +1137,7 @@
     const mod = await loadWcModule();
     const EthereumProvider = mod.EthereumProvider || (mod.default && mod.default.EthereumProvider) || mod.default;
     const isLocal = /^(localhost|127\.0\.0\.1)/i.test(window.location.host || "");
-    const universalUrl = isLocal ? "https://signoswap-a7020.web.app" : window.location.origin;
+    const universalUrl = isLocal ? "https://signoswap.com.br" : window.location.origin;
     return EthereumProvider.init({
       projectId,
       optionalChains: [NET.chainId, 1],
@@ -1314,7 +1314,7 @@
   function mobileWalletLinks() {
     const host = window.location.host && !/^(localhost|127\.0\.0\.1)/i.test(window.location.host)
       ? window.location.host
-      : "signoswap-a7020.web.app";
+      : "signoswap.com.br";
     const fullUrl = `https://${host}/`;
     const enc = encodeURIComponent(fullUrl);
     const android = isAndroid();

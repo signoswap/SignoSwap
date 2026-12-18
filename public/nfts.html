@@ -9,10 +9,10 @@
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href="/icon-192.png" />
 <meta property="og:type" content="website" />
-<meta property="og:url" content="https://signoswap-a7020.web.app/nfts.html" />
+<meta property="og:url" content="https://signoswap.com.br/nfts.html" />
 <meta property="og:title" content="SignoSwap Zodiac Guardians — Coleção NFT na Polygon" />
 <meta property="og:description" content="12 Guardiões dos Signos + Guardião SING Lendário. Mint pago em $SING com 50% de queima automática na Polygon!" />
-<meta property="og:image" content="https://signoswap-a7020.web.app/nft/images/0.jpg" />
+<meta property="og:image" content="https://signoswap.com.br/nft/images/0.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -219,6 +219,7 @@
       <a href="/">DEX</a> ·
       <a href="/sobre.html">Sobre & Cofres</a> ·
       <a href="/nft/metadata/collection.json" target="_blank" rel="noopener noreferrer">collection.json</a> ·
+      <a href="https://x.com/SignoSwap" target="_blank" rel="noopener noreferrer">𝕏 @SignoSwap</a> ·
       <a href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </div>
@@ -227,7 +228,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="/config.js?v=24"></script>
+  <script src="/config.js?v=25"></script>
   <script>
     (function () {
       "use strict";
@@ -400,15 +401,17 @@
             const apTx = await sing.approve(NET.nft, price);
             await apTx.wait();
           }
-          setStatus(state.lang === "en" ? `2/2 Confirming mint of ${item.en} Guardian NFT…` : `2/2 Confirmando cunhagem do NFT ${item.pt} na carteira…`);
+          const labelEn = item.id === 0 ? item.en : `${item.en} Guardian`;
+          const labelPt = item.id === 0 ? item.pt : `Guardião ${item.pt}`;
+          setStatus(state.lang === "en" ? `2/2 Confirming mint of ${labelEn} NFT…` : `2/2 Confirmando cunhagem do NFT ${labelPt} na carteira…`);
           const nft = new ethers.Contract(NET.nft, NFT_ABI, state.signer);
           const tx = await nft.mint(item.id, 1);
           setStatus(state.lang === "en" ? "Mint sent, waiting for Polygon confirmation…" : "Transação enviada, aguardando confirmação na Polygon…");
           const rec = await tx.wait();
           setStatus(
             state.lang === "en"
-              ? `🎉 Minted ${item.en} Guardian NFT! 50% of $SING burned on-chain!`
-              : `🎉 NFT Guardião ${item.pt} cunhado com sucesso! 50% dos $SING queimados na Polygon!`,
+              ? `🎉 Minted ${labelEn} NFT! 50% of $SING burned on-chain!`
+              : `🎉 NFT ${labelPt} cunhado com sucesso! 50% dos $SING queimados na Polygon!`,
             "ok",
             `${NET.explorer}/tx/${rec.hash}`
           );

@@ -1,6 +1,6 @@
 # 📣 Pacote Oficial de Lançamento & Divulgação — SignoSwap (PT + EN)
 
-> **Nota sobre URLs:** Os textos abaixo usam o link ativo atual (`https://signoswap-a7020.web.app`). Assim que o domínio **`https://signoswap.com.br`** ativar o HTTPS no Firebase, basta trocar pelo domínio novo (faremos isso automaticamente na `v25`).
+> **Domínio Oficial Ativo:** Todos os links abaixo já apontam para **`https://signoswap.com.br`** (com HTTPS verificado!).
 
 ---
 
@@ -27,9 +27,9 @@
 ✦ SignoSwap — A DEX dos 12 Signos + $SING na rede Polygon (Chain ID 137)
 🔄 Swap Multi-Hop · 🌾 SignoFarm (14 Pools) · 🎴 NFTs com 50% Burn automático · 🔒 90% do supply travado on-chain
 
-🌐 DEX: https://signoswap-a7020.web.app/
-🎴 NFTs: https://signoswap-a7020.web.app/nfts.html
-📊 Cofres & Contratos: https://signoswap-a7020.web.app/sobre.html
+🌐 DEX: https://signoswap.com.br/
+🎴 NFTs: https://signoswap.com.br/nfts.html
+📊 Cofres & Contratos: https://signoswap.com.br/sobre.html
 ```
 
 ---
@@ -48,9 +48,9 @@ A 1ª corretora descentralizada (DEX) dos 12 Signos do Zodíaco + token nativo $
 • 🎴 Coleção NFT Zodiac Guardians (ERC-1155): todo mint queima 50% dos $SING automaticamente via SING.burn()! (Primeiros 25.000 $SING já queimados!)
 
 🔗 LINKS OFICIAIS (SALVE E NUNCA CONFIE EM DMs):
-• 🌐 DEX & Farm: https://signoswap-a7020.web.app/
-• 🎴 Galeria & Mint NFT: https://signoswap-a7020.web.app/nfts.html
-• 🛡️ Transparência & Cofres ao vivo: https://signoswap-a7020.web.app/sobre.html
+• 🌐 DEX & Farm: https://signoswap.com.br/
+• 🎴 Galeria & Mint NFT: https://signoswap.com.br/nfts.html
+• 🛡️ Transparência & Cofres ao vivo: https://signoswap.com.br/sobre.html
 • 📈 Gráfico $SING/POL (DexScreener): https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4
 • 🌊 OpenSea (Coleção Oficial): https://opensea.io/assets/matic/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe/0
 • 💻 Código Aberto (GitHub): https://github.com/signoswap/SignoSwap
@@ -97,7 +97,7 @@ Regras on-chain:
 ✅ Teto de liberação: 1,5%/mês (decrescente)
 🔥 Queima pública de 3% a cada 6 meses!
 
-Confira ao vivo: https://signoswap-a7020.web.app/sobre.html
+Confira ao vivo: https://signoswap.com.br/sobre.html
 ```
 
 **Tweet 3/6** *(SignoFarm)*
@@ -112,7 +112,7 @@ Confira ao vivo: https://signoswap-a7020.web.app/sobre.html
 ✅ Taxa 0% de depósito e saque
 ✅ Colheita a qualquer momento
 
-👉 https://signoswap-a7020.web.app/
+👉 https://signoswap.com.br/
 ```
 
 **Tweet 4/6** *(NFTs com 50% de Queima Real)*
@@ -126,7 +126,7 @@ Lançamos a coleção oficial ERC-1155 na Polygon:
 Todo mint é pago em $SING e 50% é QUEIMADO na hora via SING.burn()!
 🔥 Primeiros 25.000 $SING já foram queimados para sempre!
 
-Cunhe o seu: https://signoswap-a7020.web.app/nfts.html
+Cunhe o seu: https://signoswap.com.br/nfts.html
 ```
 
 **Tweet 5/6** *(Batalha dos Signos & Elementos)*
@@ -146,9 +146,9 @@ Acompanhe o ranking ao vivo por TVL, gráficos on-chain e simulador de LP direto
 ```text
 🚀 6/6 — FAÇA PARTE DESDE O INÍCIO!
 
-🌐 DEX & Farm: https://signoswap-a7020.web.app/
-🎴 NFTs (50% Burn): https://signoswap-a7020.web.app/nfts.html
-🛡️ Cofres & Contratos: https://signoswap-a7020.web.app/sobre.html
+🌐 DEX & Farm: https://signoswap.com.br/
+🎴 NFTs (50% Burn): https://signoswap.com.br/nfts.html
+🛡️ Cofres & Contratos: https://signoswap.com.br/sobre.html
 📈 DexScreener: https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4
 💻 GitHub: https://github.com/signoswap/SignoSwap
 
@@ -182,7 +182,7 @@ Hardcoded rules:
 ✅ Max 1.5%/month decreasing release cap
 🔥 3% public burn every 6 months via burn()
 
-Verify live: https://signoswap-a7020.web.app/sobre.html
+Verify live: https://signoswap.com.br/sobre.html
 ```
 
 **Tweet 3/6**
@@ -197,7 +197,7 @@ Verify live: https://signoswap-a7020.web.app/sobre.html
 ✅ 0% deposit & withdrawal fees
 ✅ Harvest anytime
 
-Farm now 👉 https://signoswap-a7020.web.app/
+Farm now 👉 https://signoswap.com.br/
 ```
 
 **Tweet 4/6**
@@ -211,7 +211,7 @@ Official ERC-1155 collection on Polygon:
 Every mint is paid in $SING — and 50% is automatically BURNED on-chain via SING.burn()!
 🔥 First 25,000 $SING already burned forever!
 
-Mint 👉 https://signoswap-a7020.web.app/nfts.html
+Mint 👉 https://signoswap.com.br/nfts.html
 ```
 
 **Tweet 5/6**
@@ -228,9 +228,9 @@ Track real-time TVL rankings, Chainlink POL/USD pricing, interactive on-chain ch
 ```text
 🚀 6/6 — JOIN EARLY ON POLYGON!
 
-🌐 DEX & Farm: https://signoswap-a7020.web.app/
-🎴 NFT Mint (50% Burn): https://signoswap-a7020.web.app/nfts.html
-🛡️ Vaults & Contracts: https://signoswap-a7020.web.app/sobre.html
+🌐 DEX & Farm: https://signoswap.com.br/
+🎴 NFT Mint (50% Burn): https://signoswap.com.br/nfts.html
+🛡️ Vaults & Contracts: https://signoswap.com.br/sobre.html
 📈 DexScreener: https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4
 💻 Open Source: https://github.com/signoswap/SignoSwap
 
@@ -259,8 +259,8 @@ O $SING é o combustível da nossa DEX na Polygon:
 🌾 1.000.000 $SING no SignoFarm (14 pools)
 🔥 NFT Guardião SING Lendário (apenas 50 unidades!) — cada mint queima 25.000 $SING para sempre!
 
-🔄 Comprar $SING: https://signoswap-a7020.web.app/
-🎴 Cunhar NFT #0: https://signoswap-a7020.web.app/nfts.html
+🔄 Comprar $SING: https://signoswap.com.br/
+🎴 Cunhar NFT #0: https://signoswap.com.br/nfts.html
 
 #SignoSwap #SING #Polygon #DeFi #NFT
 ```
@@ -274,8 +274,8 @@ $SING powers the entire Polygon Zodiac DEX:
 🌾 1M $SING live in SignoFarm (14 pools)
 🔥 Legendary SING Guardian NFT (only 50 ever!) — each mint burns 25,000 $SING forever!
 
-🔄 Trade $SING: https://signoswap-a7020.web.app/
-🎴 Mint NFT #0: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade $SING: https://signoswap.com.br/
+🎴 Mint NFT #0: https://signoswap.com.br/nfts.html
 
 #Polygon #DeFi #NFT #SignoSwap
 ```
@@ -297,8 +297,8 @@ Coragem, liderança e energia de quem chega primeiro! Áries abre a Batalha dos 
 🎴 NFT Guardião de Áries (máx. 100 un.) com 50% burn de $SING!
 
 Arianos, hora de colocar Áries no topo do ranking! 👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #1: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #1: https://signoswap.com.br/nfts.html
 
 #Aries #SignoSwap #Polygon #DeFi
 ```
@@ -313,8 +313,8 @@ Bold, fearless, and always first to lead! Aries ignites the Zodiac Battle on Pol
 🎴 Aries Guardian NFT (100 cap) — burns 5,000 $SING per mint!
 
 Where are the Aries holders? 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #1: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #1: https://signoswap.com.br/nfts.html
 
 #Aries #Polygon #DeFi #NFT
 ```
@@ -336,8 +336,8 @@ Força, constância e visão de longo prazo — a verdadeira energia de "bull ma
 🎴 NFT Guardião de Touro (máx. 100 un.) queimando 5.000 $SING por mint!
 
 Taurinos de mãos de diamante, apareçam! 💎👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #2: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #2: https://signoswap.com.br/nfts.html
 
 #Touro #Taurus #SignoSwap #Polygon
 ```
@@ -352,8 +352,8 @@ Unstoppable conviction and pure bull-market energy on Polygon!
 🎴 Taurus Guardian NFT (100 cap) burning 5,000 $SING per mint!
 
 Diamond-hand Bulls, claim your Guardian 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #2: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #2: https://signoswap.com.br/nfts.html
 
 #Taurus #Polygon #DeFi #NFT
 ```
@@ -375,8 +375,8 @@ Velocidade, conexão e inteligência estratégica — feito para quem acompanha 
 🎴 NFT Guardião de Gêmeos (máx. 100 un.) com 50% de burn automático!
 
 Geminianos, marquem presença nos comentários! 👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #3: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #3: https://signoswap.com.br/nfts.html
 
 #Gemeos #Gemini #SignoSwap #Polygon
 ```
@@ -391,8 +391,8 @@ Fast, adaptable, and always two steps ahead on Polygon!
 🎴 Gemini Guardian NFT (100 cap) — 50% auto-burn on every mint!
 
 Tag a Gemini in DeFi 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #3: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #3: https://signoswap.com.br/nfts.html
 
 #Gemini #Polygon #DeFi #NFT
 ```
@@ -414,8 +414,8 @@ Intuição lunar e proteção — o guardião das águas cósmicas na SignoSwap!
 🎴 NFT Guardião de Câncer (máx. 100 un.) — cada mint queima 5.000 $SING na Polygon!
 
 Cancerianos, hora de defender o elemento Água na Batalha dos Signos! 🌊👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #4: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #4: https://signoswap.com.br/nfts.html
 
 #Cancer #SignoSwap #Polygon #DeFi
 ```
@@ -430,8 +430,8 @@ Lunar intuition and fierce protection on Polygon!
 🎴 Cancer Guardian NFT (100 cap) — 5,000 $SING burned per mint!
 
 Water signs, represent your element 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #4: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #4: https://signoswap.com.br/nfts.html
 
 #Cancer #Polygon #DeFi #NFT
 ```
@@ -453,8 +453,8 @@ Nascido para brilhar no topo do pódio da Batalha dos Signos!
 🎴 NFT Guardião de Leão (máx. 100 un.) queimando 5.000 $SING on-chain!
 
 Leoninos, vocês vão deixar outro signo liderar o ranking? 🦁👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #5: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #5: https://signoswap.com.br/nfts.html
 
 #Leao #Leo #SignoSwap #Polygon
 ```
@@ -469,8 +469,8 @@ Born to shine at the #1 spot of the Zodiac Battle!
 🎴 Leo Guardian NFT (100 cap) burning 5,000 $SING on-chain!
 
 Leos, claim your throne on Polygon 🦁👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #5: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #5: https://signoswap.com.br/nfts.html
 
 #Leo #Polygon #DeFi #NFT
 ```
@@ -492,8 +492,8 @@ Precisão cirúrgica, código verificado e tokenomics sem falhas — a cara de V
 🎴 NFT Guardião de Virgem (máx. 100 un.) com 50% burn de $SING!
 
 Virginianos analíticos: confira tudo on-chain e garanta o seu! 👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #6: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #6: https://signoswap.com.br/nfts.html
 
 #Virgem #Virgo #SignoSwap #Polygon
 ```
@@ -508,8 +508,8 @@ Precision, verified smart contracts & clean tokenomics — built for Virgo!
 🎴 Virgo Guardian NFT (100 cap) — 50% auto-burn in $SING!
 
 Inspect the contracts & claim your Guardian 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #6: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #6: https://signoswap.com.br/nfts.html
 
 #Virgo #Polygon #DeFi #NFT
 ```
@@ -531,8 +531,8 @@ O equilíbrio perfeito entre liquidez, rendimento e deflação na Polygon!
 🎴 NFT Guardião de Libra (máx. 100 un.) — 50% burn + 50% tesouraria (harmonia perfeita!).
 
 Librianos, dessa vez não precisa ficar em dúvida! 😄👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #7: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #7: https://signoswap.com.br/nfts.html
 
 #Libra #SignoSwap #Polygon #DeFi
 ```
@@ -547,8 +547,8 @@ Perfect balance between liquidity, yield & deflation on Polygon!
 🎴 Libra Guardian NFT (100 cap) — 50% burn + 50% treasury!
 
 Libras, easiest decision of the week 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #7: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #7: https://signoswap.com.br/nfts.html
 
 #Libra #Polygon #DeFi #NFT
 ```
@@ -570,8 +570,8 @@ Intensidade, mistério e poder de transformação — Escorpião chegou para dom
 🎴 NFT Guardião de Escorpião (máx. 100 un.) queimando 5.000 $SING a cada mint!
 
 Escorpianos, mostrem a força do seu signo! 👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #8: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #8: https://signoswap.com.br/nfts.html
 
 #Escorpiao #Scorpio #SignoSwap #Polygon
 ```
@@ -586,8 +586,8 @@ Intense, fearless, and unstoppable on Polygon!
 🎴 Scorpio Guardian NFT (100 cap) burning 5,000 $SING per mint!
 
 Scorpios, unleash your power 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #8: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #8: https://signoswap.com.br/nfts.html
 
 #Scorpio #Polygon #DeFi #NFT
 ```
@@ -609,8 +609,8 @@ Aventura, liberdade financeira e mira apontada direto para as estrelas!
 🎴 NFT Guardião de Sagitário (máx. 100 un.) com queima automática de 5.000 $SING!
 
 Sagitarianos exploradores da Web3, bora subir $SAGI no ranking! 👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #9: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #9: https://signoswap.com.br/nfts.html
 
 #Sagitario #Sagittarius #SignoSwap #Polygon
 ```
@@ -625,8 +625,8 @@ Adventure, freedom, and arrows aimed straight for the stars on Polygon!
 🎴 Sagittarius Guardian NFT (100 cap) — 5,000 $SING burned per mint!
 
 Aim high with $SAGI 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #9: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #9: https://signoswap.com.br/nfts.html
 
 #Sagittarius #Polygon #DeFi #NFT
 ```
@@ -648,8 +648,8 @@ Disciplina, estratégia e construção de patrimônio real — Capricórnio joga
 🎴 NFT Guardião de Capricórnio (máx. 100 un.) com 50% burn on-chain!
 
 Capricornianos estrategistas, garantam sua posição! 👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #10: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #10: https://signoswap.com.br/nfts.html
 
 #Capricornio #Capricorn #SignoSwap #Polygon
 ```
@@ -664,8 +664,8 @@ Discipline, strategy, and long-term wealth building on Polygon!
 🎴 Capricorn Guardian NFT (100 cap) — 50% auto-burn!
 
 Build with $CAPRI 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #10: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #10: https://signoswap.com.br/nfts.html
 
 #Capricorn #Polygon #DeFi #NFT
 ```
@@ -687,8 +687,8 @@ O signo mais futurista e Web3 do zodíaco! Inovação, descentralização e vis�
 🎴 NFT Guardião de Aquário (máx. 100 un.) queimando 5.000 $SING a cada cunhagem!
 
 Aquarianos visionários, esse card tem a cara de vocês! 👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #11: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #11: https://signoswap.com.br/nfts.html
 
 #Aquario #Aquarius #SignoSwap #Polygon
 ```
@@ -703,8 +703,8 @@ The true Web3 visionary of the zodiac — built for decentralization on Polygon!
 🎴 Aquarius Guardian NFT (100 cap) burning 5,000 $SING per mint!
 
 Future-ready Aquarians, mint yours 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #11: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #11: https://signoswap.com.br/nfts.html
 
 #Aquarius #Polygon #DeFi #NFT
 ```
@@ -726,8 +726,8 @@ Intuição profunda e magia cósmica fechando com chave de ouro o ciclo dos 12 S
 🎴 NFT Guardião de Peixes (máx. 100 un.) queimando 5.000 $SING on-chain!
 
 Piscianos, fechem o ciclo colocando Peixes no pódio! 👇
-🔄 DEX: https://signoswap-a7020.web.app/
-🎴 NFT #12: https://signoswap-a7020.web.app/nfts.html
+🔄 DEX: https://signoswap.com.br/
+🎴 NFT #12: https://signoswap.com.br/nfts.html
 
 #Peixes #Pisces #SignoSwap #Polygon
 ```
@@ -742,8 +742,8 @@ Deep intuition and cosmic magic completing all 12 Zodiac Guardians on Polygon!
 🎴 Pisces Guardian NFT (100 cap) — 5,000 $SING burned per mint!
 
 Pisces holders, finish the zodiac strong 👇
-🔄 Trade: https://signoswap-a7020.web.app/
-🎴 Mint #12: https://signoswap-a7020.web.app/nfts.html
+🔄 Trade: https://signoswap.com.br/
+🎴 Mint #12: https://signoswap.com.br/nfts.html
 
 #Pisces #Polygon #DeFi #NFT
 ```
@@ -762,7 +762,7 @@ Qual elemento vai dominar a liquidez na Polygon essa semana?
 • 💨 Ar (Gêmeos, Libra, Aquário)
 • 💧 Água (Câncer, Escorpião, Peixes)
 
-Vote e acompanhe o placar ao vivo: https://signoswap-a7020.web.app/
+Vote e acompanhe o placar ao vivo: https://signoswap.com.br/
 ```
 
 ### 🔥 Post de Prova Social (toda vez que alguém cunhar um NFT ou o Farm subir!)
@@ -772,7 +772,7 @@ Vote e acompanhe o placar ao vivo: https://signoswap-a7020.web.app/
 Cada NFT Guardião cunhado envia 50% dos $SING direto para SING.burn() — reduzindo o supply total de forma irreversível!
 
 📊 Veja o contador de queima ao vivo e cunhe o seu signo:
-https://signoswap-a7020.web.app/nfts.html
+https://signoswap.com.br/nfts.html
 ```
 
 ---

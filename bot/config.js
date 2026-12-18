@@ -1,6 +1,6 @@
 // Configuração oficial do Bot Guardião da SignoSwap (Polygon Mainnet — Chain ID 137)
 
-export const SITE_URL = "https://signoswap-a7020.web.app"; // Trocar para https://signoswap.com.br na v25
+export const SITE_URL = "https://signoswap.com.br";
 export const X_URL = "https://x.com/SignoSwap";
 export const GITHUB_URL = "https://github.com/signoswap/SignoSwap";
 export const EXPLORER_URL = "https://polygonscan.com";

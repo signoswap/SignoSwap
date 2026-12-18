@@ -30,10 +30,10 @@
     "treasuryAddress": "0x43B7C63e457Aac6f644a14ECdaafAfEe72AEa82B"
   },
   "endpoints": {
-    "totalSupplyText": "https://signoswap-a7020.web.app/supply/total.txt",
-    "circulatingSupplyText": "https://signoswap-a7020.web.app/supply/circulating.txt",
-    "tokenList": "https://signoswap-a7020.web.app/tokenlist.json",
-    "nftCollection": "https://signoswap-a7020.web.app/nft/metadata/collection.json"
+    "totalSupplyText": "https://signoswap.com.br/supply/total.txt",
+    "circulatingSupplyText": "https://signoswap.com.br/supply/circulating.txt",
+    "tokenList": "https://signoswap.com.br/tokenlist.json",
+    "nftCollection": "https://signoswap.com.br/nft/metadata/collection.json"
   },
   "updatedAt": "2026-12-18T00:58:00.000Z"
 }

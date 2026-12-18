@@ -1,9 +1,9 @@
 {
   "name": "SignoSwap Zodiac Guardians",
   "description": "Official ERC-1155 NFT collection of SignoSwap DEX on Polygon featuring all 12 Zodiac Guardians plus the Legendary SING Guardian. Minted in $SING with automatic 50% on-chain burn.",
-  "image": "https://signoswap-a7020.web.app/nft/images/0.jpg",
-  "banner_image": "https://signoswap-a7020.web.app/og-image.jpg",
-  "external_link": "https://signoswap-a7020.web.app/nfts.html",
+  "image": "https://signoswap.com.br/nft/images/0.jpg",
+  "banner_image": "https://signoswap.com.br/og-image.jpg",
+  "external_link": "https://signoswap.com.br/nfts.html",
   "seller_fee_basis_points": 500,
   "fee_recipient": "0x43B7C63e457Aac6f644a14ECdaafAfEe72AEa82B"
 }
