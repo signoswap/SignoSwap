@@ -32,7 +32,7 @@
 - [x] **Bot Guardião Permanente:** `GUARDIAN_KV` (`921e5fdbd7b2413eb62e94ef2a7002b1`) + `CHANNEL_ID` + `GROUP_ID` fixados em `bot/wrangler.toml`
 - [x] **Blindagem de Contrato (Fase 4):** `contracts/SignoLocker.sol` preparado sem interface no topo (100% compatível com Remix + Trust Wallet)
 - [x] **App Android `v1.1.0`:** atualizado para **`https://signoswap.com.br`** (`versionCode 2`, `versionName "1.1.0"`)
-- [ ] **Higiene de Segurança do Bot (quando puder — 30s):** rotacionar o token via `/revoke` no `@BotFather` e atualizar `TELEGRAM_BOT_TOKEN` na Cloudflare
+- [x] **Higiene de Segurança do Bot:** token rotacionado no `@BotFather`, salvo criptografado na Cloudflare e Webhook reconectado (`ok: true`)!
 - [ ] **Link oficial do Telegram no rodapé do site** *(assim que definir o `@username` público do Canal/Grupo!)*
 
 ---
