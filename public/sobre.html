@@ -144,7 +144,9 @@
         </p>
         <div class="cta-row">
           <a class="pill primary" href="/">✦ Trocar & Farm agora</a>
-          <a class="pill" href="/nfts.html">🎴 Coleção NFT</a>
+          <a class="pill" href="/nfts.html">🎴 Coleção NFT (50% Burn)</a>
+          <a class="pill" href="https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4" target="_blank" rel="noopener noreferrer">📈 DexScreener</a>
+          <a class="pill" href="https://opensea.io/assets/matic/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe/0" target="_blank" rel="noopener noreferrer">🌊 OpenSea</a>
           <a class="pill" href="/tokenlist.json" target="_blank" rel="noopener noreferrer">📋 Token List JSON</a>
           <a class="pill" href="https://x.com/SignoSwap" target="_blank" rel="noopener noreferrer">𝕏 @SignoSwap</a>
           <a class="pill" href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">💻 GitHub (Open Source)</a>
@@ -153,13 +155,13 @@
       </section>
 
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-val">0,30%</div><div class="stat-lbl">Taxa fixa p/ LPs</div></div>
-        <div class="stat-card"><div class="stat-val">14 Pools</div><div class="stat-lbl">Farm de SING ao vivo</div></div>
-        <div class="stat-card"><div class="stat-val">1.000.000</div><div class="stat-lbl">SING na Temporada 1 (90d)</div></div>
-        <div class="stat-card"><div class="stat-val">100%</div><div class="stat-lbl">Não custodial · Polygon</div></div>
+        <div class="stat-card"><div class="stat-val">19 / 19</div><div class="stat-lbl">Contratos Verificados</div></div>
+        <div class="stat-card"><div class="stat-val">90%</div><div class="stat-lbl">Travado nos Cofres (19,8 bi)</div></div>
+        <div class="stat-card"><div class="stat-val">14 Pools</div><div class="stat-lbl">Farm · 1M SING (0% taxa)</div></div>
+        <div class="stat-card"><div class="stat-val" id="liveBurnStatPt">50% Burn</div><div class="stat-lbl">Queima real via NFTs</div></div>
       </div>
 
-      <h2>✦ Principais Recursos da DEX</h2>
+      <h2>✦ Principais Recursos do Ecossistema</h2>
       <div class="grid-2">
         <div class="feature-box">
           <strong>🔄 Swap Multi-Hop Inteligente</strong>
@@ -170,22 +172,44 @@
           <p>Contrato pré-financiado em SING (sem função mint no Farm), taxa 0% de depósito/saque, proteção de principal e colheita a qualquer momento.</p>
         </div>
         <div class="feature-box">
+          <strong>🎴 NFTs Guardiões do Zodíaco (50% Burn)</strong>
+          <p>Coleção oficial ERC-1155 (12 Signos + Guardião SING Lendário). Todo mint é pago em $SING e queima automaticamente 50% para sempre via <code>SING.burn()</code>.</p>
+        </div>
+        <div class="feature-box">
           <strong>🏆 Batalha dos Signos & Elementos</strong>
           <p>Ranking ao vivo dos 12 signos (Fogo, Terra, Ar, Água) por TVL, preço via Chainlink POL/USD, gráficos SVG on-chain e simulador de liquidez LP.</p>
         </div>
         <div class="feature-box">
+          <strong>🛡️ 19/19 Contratos Verificados & Bot 24/7</strong>
+          <p>Todos os contratos verificados no Sourcify + Bot Guardião <code>@SignoSwapGuardiaoBot</code> monitorando queimas e compras on-chain em tempo real.</p>
+        </div>
+        <div class="feature-box">
           <strong>📱 Web, PWA & App Android</strong>
-          <p>Compatível com MetaMask, Trust Wallet, Rabby, Phantom e +300 carteiras via EIP-6963 e WalletConnect v2.</p>
+          <p>Compatível com MetaMask, Trust Wallet, Rabby, Phantom e +300 carteiras via EIP-6963 e WalletConnect v2, além do App Android TWA.</p>
         </div>
       </div>
 
-      <h2>💎 Tokenomics do SING & Temporada 1 do Farm</h2>
+      <h2>💎 Tokenomics Deflacionária do SING & Temporada 1</h2>
       <ul>
-        <li><strong>Supply total de SING:</strong> 10.000.000.000 SING (18 decimais, ERC-20 padrão na Polygon).</li>
+        <li><strong>Supply inicial de SING:</strong> 10.000.000.000 SING (18 decimais, ERC-20 padrão na Polygon) — <strong>deflacionário on-chain</strong> a cada mint de NFT (50% burn) e nas queimas semestrais dos Cofres.</li>
         <li><strong>Temporada 1 do SignoFarm:</strong> <strong>1.000.000 SING</strong> já depositados e travados em reserva no contrato auditável <code>SignoFarm.sol</code>, distribuídos automaticamente por segundo durante <strong>90 dias</strong> (~11.111,1 SING/dia).</li>
         <li><strong>Distribuição dos pesos:</strong> <code>SING/POL LP</code> (peso 300 — 3x), <code>SING Staking</code> (peso 150 — 1,5x) e todos os <strong>12 pares Signos/POL LP</strong> (peso 100 cada).</li>
         <li><strong>Segurança do Farm:</strong> ReentrancyGuard nativo, reserva segregada (<code>rewardReserve</code>), taxa 0% e transferência de ownership em 2 etapas.</li>
       </ul>
+
+      <h2>🔥 Queima Deflacionária & API Pública de Supply</h2>
+      <div id="burnLiveBoxPt" class="feature-box" style="margin-bottom:12px;">
+        <strong>🔥 Deflação Real On-Chain (SignoZodiacNFT + Cofres)</strong>
+        <p>Carregando dados ao vivo da blockchain Polygon…</p>
+      </div>
+      <div class="tokenlist-box" style="margin-bottom:16px;">
+        <code>/supply/total.txt · /supply/circulating.txt · /supply/sing.json</code>
+        <div class="c-acts">
+          <a class="mini-btn" href="/supply/total.txt" target="_blank" rel="noopener noreferrer">total.txt ↗</a>
+          <a class="mini-btn" href="/supply/circulating.txt" target="_blank" rel="noopener noreferrer">circulating.txt ↗</a>
+          <a class="mini-btn" href="/supply/sing.json" target="_blank" rel="noopener noreferrer">sing.json ↗</a>
+        </div>
+      </div>
 
       <h2>🔒 Cofre Anti-Inflação & Queimas Semestrais (SignoTreasuryVault)</h2>
       <div id="vaultBoxPt" class="feature-box" style="margin-bottom:12px;">
@@ -216,7 +240,9 @@
         </p>
         <div class="cta-row">
           <a class="pill primary" href="/">✦ Launch DEX & Farm</a>
-          <a class="pill" href="/nfts.html">🎴 NFT Collection</a>
+          <a class="pill" href="/nfts.html">🎴 NFT Collection (50% Burn)</a>
+          <a class="pill" href="https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4" target="_blank" rel="noopener noreferrer">📈 DexScreener</a>
+          <a class="pill" href="https://opensea.io/assets/matic/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe/0" target="_blank" rel="noopener noreferrer">🌊 OpenSea</a>
           <a class="pill" href="/tokenlist.json" target="_blank" rel="noopener noreferrer">📋 Token List JSON</a>
           <a class="pill" href="https://x.com/SignoSwap" target="_blank" rel="noopener noreferrer">𝕏 @SignoSwap</a>
           <a class="pill" href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">💻 GitHub (Open Source)</a>
@@ -225,13 +251,13 @@
       </section>
 
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-val">0.30%</div><div class="stat-lbl">Fixed LP Swap Fee</div></div>
-        <div class="stat-card"><div class="stat-val">14 Pools</div><div class="stat-lbl">Live SING Farming</div></div>
-        <div class="stat-card"><div class="stat-val">1,000,000</div><div class="stat-lbl">SING Season 1 (90d)</div></div>
-        <div class="stat-card"><div class="stat-val">100%</div><div class="stat-lbl">Non-Custodial · Polygon</div></div>
+        <div class="stat-card"><div class="stat-val">19 / 19</div><div class="stat-lbl">Verified Contracts</div></div>
+        <div class="stat-card"><div class="stat-val">90%</div><div class="stat-lbl">Vault-Locked (19.8B)</div></div>
+        <div class="stat-card"><div class="stat-val">14 Pools</div><div class="stat-lbl">Farm · 1M SING (0% fee)</div></div>
+        <div class="stat-card"><div class="stat-val" id="liveBurnStatEn">50% Burn</div><div class="stat-lbl">Real On-Chain NFT Burn</div></div>
       </div>
 
-      <h2>✦ Core DEX Features</h2>
+      <h2>✦ Core Ecosystem Features</h2>
       <div class="grid-2">
         <div class="feature-box">
           <strong>🔄 Smart Multi-Hop Swaps</strong>
@@ -242,22 +268,44 @@
           <p>Pre-funded SING reward contract (no mint privilege required), 0% deposit/withdrawal fee, segregated principal protection, and instant harvest anytime.</p>
         </div>
         <div class="feature-box">
+          <strong>🎴 Zodiac Guardians NFTs (50% Burn)</strong>
+          <p>Official ERC-1155 collection (12 Zodiac Signs + Legendary SING Guardian). Every mint is paid in $SING and permanently burns 50% on-chain via <code>SING.burn()</code>.</p>
+        </div>
+        <div class="feature-box">
           <strong>🏆 Zodiac Battle & Live Analytics</strong>
           <p>Live ranking of all 12 zodiac signs & 4 elements (Fire, Earth, Air, Water) by TVL, Chainlink POL/USD pricing, interactive SVG price charts, and LP fee simulator.</p>
         </div>
         <div class="feature-box">
+          <strong>🛡️ 19/19 Verified Contracts & 24/7 Bot</strong>
+          <p>All smart contracts verified on Sourcify + <code>@SignoSwapGuardiaoBot</code> tracking live on-chain NFT burns and $SING buys 24/7.</p>
+        </div>
+        <div class="feature-box">
           <strong>📱 Web, PWA & Android App</strong>
-          <p>Connect seamlessly with MetaMask, Trust Wallet, Rabby, Phantom, and 300+ wallets via EIP-6963 and WalletConnect v2.</p>
+          <p>Connect seamlessly with MetaMask, Trust Wallet, Rabby, Phantom, and 300+ wallets via EIP-6963 and WalletConnect v2, plus the Android TWA app.</p>
         </div>
       </div>
 
-      <h2>💎 SING Tokenomics & Farm Season 1</h2>
+      <h2>💎 Deflationary SING Tokenomics & Farm Season 1</h2>
       <ul>
-        <li><strong>Total SING supply:</strong> 10,000,000,000 SING (18 decimals, standard ERC-20 on Polygon).</li>
+        <li><strong>Initial SING supply:</strong> 10,000,000,000 SING (18 decimals, standard ERC-20 on Polygon) — <strong>on-chain deflationary</strong> via 50% NFT mint burns and semi-annual Vault burns.</li>
         <li><strong>SignoFarm Season 1:</strong> <strong>1,000,000 SING</strong> pre-funded and locked in the auditable <code>SignoFarm.sol</code> contract, streaming automatically per second over <strong>90 days</strong> (~11,111.1 SING/day).</li>
         <li><strong>Pool weights:</strong> <code>SING/POL LP</code> (weight 300 — 3x), <code>SING Staking</code> (weight 150 — 1.5x), and all <strong>12 Zodiac/POL LP pools</strong> (weight 100 each).</li>
         <li><strong>Contract safety:</strong> Built-in ReentrancyGuard, isolated <code>rewardReserve</code>, 0% deposit/withdraw fee, and 2-step ownership transfer.</li>
       </ul>
+
+      <h2>🔥 Deflationary Burns & Public Supply API</h2>
+      <div id="burnLiveBoxEn" class="feature-box" style="margin-bottom:12px;">
+        <strong>🔥 Real On-Chain Deflation (SignoZodiacNFT + Vaults)</strong>
+        <p>Loading live data from Polygon blockchain…</p>
+      </div>
+      <div class="tokenlist-box" style="margin-bottom:16px;">
+        <code>/supply/total.txt · /supply/circulating.txt · /supply/sing.json</code>
+        <div class="c-acts">
+          <a class="mini-btn" href="/supply/total.txt" target="_blank" rel="noopener noreferrer">total.txt ↗</a>
+          <a class="mini-btn" href="/supply/circulating.txt" target="_blank" rel="noopener noreferrer">circulating.txt ↗</a>
+          <a class="mini-btn" href="/supply/sing.json" target="_blank" rel="noopener noreferrer">sing.json ↗</a>
+        </div>
+      </div>
 
       <h2>🔒 Anti-Inflation Vault & Semi-Annual Burns (SignoTreasuryVault)</h2>
       <div id="vaultBoxEn" class="feature-box" style="margin-bottom:12px;">
@@ -281,9 +329,10 @@
     <footer>
       SignoSwap DEX · Polygon PoS (Chain ID 137) ·
       <a href="/">DEX</a> ·
+      <a href="/nfts.html">NFTs</a> ·
       <a href="/tokenlist.json" target="_blank" rel="noopener noreferrer">tokenlist.json</a> ·
       <a href="/privacidade.html">Privacidade / Privacy</a> ·
-      <a href="https://x.com/SignoSwap" target="_blank" rel="noopener noreferrer">𝕏 @SignoSwap</a> ·
+      <a href="https://x.com/SignoSwap" target="_blank" rel="noopener noreferrer">𝕏 @SignoSwap</a><span id="tgFooterSep" hidden> · </span><a id="tgFooterLink" href="#" target="_blank" rel="noopener noreferrer" hidden>✈️ Telegram</a> ·
       <a href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </div>
@@ -292,7 +341,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="/config.js?v=28"></script>
+  <script src="/config.js?v=29"></script>
   <script>
     (function () {
       const cfg = window.SIGNOSWAP_CONFIG;
@@ -605,7 +654,72 @@
         }
       }
 
+      async function loadLiveBurn() {
+        if (!net || !net.nft || !net.rpc || !net.tokens || !net.tokens.sing || !window.ethers) return;
+        try {
+          const rp = new ethers.JsonRpcProvider(net.rpc, net.chainId, { staticNetwork: true });
+          const singContract = new ethers.Contract(net.tokens.sing, ["function totalSupply() view returns (uint256)"], rp);
+          const nftContract = new ethers.Contract(net.nft, ["function totalSingBurned() view returns (uint256)"], rp);
+          const [supplyWei, burnedWei] = await Promise.all([
+            singContract.totalSupply(),
+            nftContract.totalSingBurned()
+          ]);
+          const burnedNft = Math.round(Number(ethers.formatUnits(burnedWei, 18)));
+          const currentSupply = Math.round(Number(ethers.formatUnits(supplyWei, 18)));
+          const totalBurned = Math.max(burnedNft, 10000000000 - currentSupply);
+
+          const renderBurn = (boxId, statId, isEn) => {
+            const loc = isEn ? "en-US" : "pt-BR";
+            const statEl = document.getElementById(statId);
+            if (statEl && totalBurned > 0) {
+              statEl.textContent = `🔥 ${totalBurned.toLocaleString(loc)}`;
+            }
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            box.textContent = "";
+            const st = document.createElement("strong");
+            st.textContent = isEn
+              ? "🔥 Live On-Chain Deflation — Polygon Mainnet"
+              : "🔥 Deflação Real Ao Vivo — Polygon Mainnet";
+            const p = document.createElement("p");
+            p.textContent = isEn
+              ? `Permanently Burned: ${totalBurned.toLocaleString(loc)} SING (NFT 50% burn: ${burnedNft.toLocaleString(loc)} SING) · Current Total Supply: ${currentSupply.toLocaleString(loc)} SING`
+              : `Queimados para sempre: ${totalBurned.toLocaleString(loc)} SING (via NFT 50% burn: ${burnedNft.toLocaleString(loc)} SING) · Supply Atual: ${currentSupply.toLocaleString(loc)} SING`;
+            const bar = document.createElement("div");
+            bar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;";
+            const aNft = document.createElement("a");
+            aNft.className = "mini-btn";
+            aNft.href = "/nfts.html";
+            aNft.textContent = isEn ? "🎴 Mint Guardian NFT (50% Burn) →" : "🎴 Cunhar NFT Guardião (50% Burn) →";
+            const aScan = document.createElement("a");
+            aScan.className = "mini-btn";
+            aScan.href = `${net.explorer}/token/${net.tokens.sing}`;
+            aScan.target = "_blank";
+            aScan.rel = "noopener noreferrer";
+            aScan.textContent = isEn ? "Verify Supply on Polygonscan ↗" : "Conferir Supply no Polygonscan ↗";
+            bar.appendChild(aNft);
+            bar.appendChild(aScan);
+            box.appendChild(st);
+            box.appendChild(p);
+            box.appendChild(bar);
+          };
+          renderBurn("burnLiveBoxPt", "liveBurnStatPt", false);
+          renderBurn("burnLiveBoxEn", "liveBurnStatEn", true);
+        } catch (_) {}
+      }
+
+      if (cfg && cfg.telegramUrl) {
+        const tgLink = document.getElementById("tgFooterLink");
+        const tgSep = document.getElementById("tgFooterSep");
+        if (tgLink) {
+          tgLink.href = cfg.telegramUrl;
+          tgLink.hidden = false;
+        }
+        if (tgSep) tgSep.hidden = false;
+      }
+
       apply();
+      loadLiveBurn();
       loadLiveVault();
       loadLiveMultiVault();
     })();

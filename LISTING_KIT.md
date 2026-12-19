@@ -4,22 +4,9 @@ Guia completo com tudo pronto para copiar e colar no processo de profissionaliza
 
 ---
 
-## 1) Conectar Domínio Próprio no Firebase Hosting (Altamente Recomendado)
+## 1) ✅ Domínio Próprio Conectado no Firebase Hosting (Concluído!)
 
-Ter um domínio próprio (ex.: `signoswap.com`, `signoswap.org`, `signoswap.xyz` ou `signoswap.com.br`) resolve **dois gargalos de uma vez**:
-- Elimina o alerta automático de subdomínio gratuito (`*.web.app`) na **MetaMask**.
-- É praticamente obrigatório para aprovação no **CoinGecko** e **CoinMarketCap**.
-
-### Passo a passo (10 minutos)
-1. Registre seu domínio (ex.: **Cloudflare Registrar**, **Registro.br** ou **Namecheap**).
-2. Abra o **Firebase Console** → projeto `signoswap-a7020` → **Hosting** → **Adicionar domínio personalizado**.
-3. Digite seu domínio (ex.: `signoswap.com` e `www.signoswap.com`).
-4. O Firebase vai mostrar os registros DNS (**TXT** de verificação + **A** apontando para o Firebase). Cadastre esses registros no painel DNS do seu domínio.
-5. Em até 1–2 horas o Firebase emite o certificado **SSL/HTTPS gratuito** automaticamente!
-6. **Ajustes pós-migração** (me avise o domínio aqui no chat que atualizo tudo em 1 minuto):
-   - Atualizar `og:url`, `og:image`, `tokenlist.json` e `supply/sing.json` para o novo domínio.
-   - Adicionar o novo domínio em **Reown Dashboard → Domain Allowlist** (`https://dashboard.reown.com/`).
-   - Atualizar `host_name` e `launch_url` no app Android (`android-app/app/build.gradle`) se for gerar nova versão na Play Store.
+- **Domínio Oficial Ativo:** `https://signoswap.com.br/` (HTTPS ativo, Reown Allowlisted, Escudo Verde na Trust Wallet, `robots.txt` + `sitemap.xml`, e App Android TWA `v1.1.0` atualizado).
 
 ---
 
@@ -60,8 +47,11 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 - **Blockchain / Network:** `Polygon PoS` (Chain ID `137`)
 - **Contract Address:** `0xC127c34e3b974eb58998Ad3E50377b07417d7afD`
 - **Decimals:** `18`
-- **Website:** `https://signoswap.com.br/` *(substitua pelo domínio próprio assim que conectar)*
+- **Website:** `https://signoswap.com.br/`
 - **Docs / Tokenomics Page:** `https://signoswap.com.br/sobre.html`
+- **NFT Collection Page:** `https://signoswap.com.br/nfts.html`
+- **OpenSea Collection:** `https://opensea.io/assets/matic/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe/0`
+- **X (Twitter):** `https://x.com/SignoSwap`
 - **Official Token List (Uniswap Standard):** `https://signoswap.com.br/tokenlist.json`
 - **Total Supply API (Plain Text):** `https://signoswap.com.br/supply/total.txt`
 - **Circulating Supply API (Plain Text):** `https://signoswap.com.br/supply/circulating.txt`
@@ -75,11 +65,11 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 - **Zodiac Guardians NFT (ERC-1155, 50% SING Burn):** `https://polygonscan.com/address/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe`
 - **Logo (512x512 PNG):** `https://signoswap.com.br/icon-512.png`
 - **Project Description (EN):**
-  > SignoSwap is a 100% non-custodial Uniswap V2-based decentralized exchange (DEX) on Polygon PoS featuring all 12 zodiac sign ERC-20 tokens alongside its native utility and farming token SING. The platform includes multi-hop routing, live Chainlink POL/USD pricing, an interactive Zodiac & Elements Battle analytics dashboard, and SignoFarm (a pre-funded, zero-fee staking contract distributing 1,000,000 SING across 14 liquidity pools in Season 1).
+  > SignoSwap is a 100% non-custodial Uniswap V2-based decentralized exchange (DEX) on Polygon PoS featuring all 12 zodiac sign ERC-20 tokens alongside its deflationary native utility and farming token SING. All 19/19 smart contracts are verified on Sourcify, 90% of the ecosystem supply (19.8B tokens) is locked in auditable anti-inflation vaults with semi-annual 3% public burns, and the official ERC-1155 Zodiac Guardians NFT collection permanently burns 50% of every SING mint on-chain. The platform also includes multi-hop routing, live Chainlink POL/USD pricing, an interactive Zodiac & Elements Battle analytics dashboard, and SignoFarm (a pre-funded, zero-fee staking contract distributing 1,000,000 SING across 14 liquidity pools in Season 1).
 
 ### Checklist antes de enviar ao CoinGecko / CoinMarketCap
-- [ ] Domínio próprio conectado com HTTPS (fortemente recomendado).
-- [ ] Perfis oficiais no **X (Twitter)** e **Telegram** ativos com postagens reais.
+- [x] Domínio próprio `https://signoswap.com.br` conectado com HTTPS e Supply API no ar.
+- [ ] Perfis oficiais no **X (`@SignoSwap`)** e **Telegram** ativos com postagens reais.
 - [ ] Pool `SING/POL` com liquidez saudável e **volume diário orgânico real** (nunca faça wash trading).
 - [ ] Dezenas/centenas de holders reais distribuídos na Polygon.
 - [ ] Atualizar `public/supply/circulating.txt` sempre que liberar mais tokens em circulação.

@@ -221,7 +221,7 @@
       <a href="/">DEX</a> ·
       <a href="/sobre.html">Sobre & Cofres</a> ·
       <a href="/nft/metadata/collection.json" target="_blank" rel="noopener noreferrer">collection.json</a> ·
-      <a href="https://x.com/SignoSwap" target="_blank" rel="noopener noreferrer">𝕏 @SignoSwap</a> ·
+      <a href="https://x.com/SignoSwap" target="_blank" rel="noopener noreferrer">𝕏 @SignoSwap</a><span id="tgFooterSep" hidden> · </span><a id="tgFooterLink" href="#" target="_blank" rel="noopener noreferrer" hidden>✈️ Telegram</a> ·
       <a href="https://github.com/signoswap/SignoSwap" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </div>
@@ -230,7 +230,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="/config.js?v=28"></script>
+  <script src="/config.js?v=29"></script>
   <script>
     (function () {
       "use strict";
@@ -665,6 +665,16 @@
           render();
         });
       });
+
+      if (CFG && CFG.telegramUrl) {
+        const tgLink = $("tgFooterLink");
+        const tgSep = $("tgFooterSep");
+        if (tgLink) {
+          tgLink.href = CFG.telegramUrl;
+          tgLink.hidden = false;
+        }
+        if (tgSep) tgSep.hidden = false;
+      }
 
       render();
       loadOnChain();

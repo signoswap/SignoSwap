@@ -31,9 +31,10 @@
 - [x] **SEO, Segurança & Selo Guardião (`v28`):** `robots.txt`, `sitemap.xml`, canonicals, headers HTTP, Selo **`👑 Guardião`** e Placar **`🔥 25.000 $SING queimados`** ao vivo
 - [x] **Bot Guardião Permanente:** `GUARDIAN_KV` (`921e5fdbd7b2413eb62e94ef2a7002b1`) + `CHANNEL_ID` + `GROUP_ID` fixados em `bot/wrangler.toml`
 - [x] **Blindagem de Contrato (Fase 4):** `contracts/SignoLocker.sol` preparado sem interface no topo (100% compatível com Remix + Trust Wallet)
-- [x] **App Android `v1.1.0`:** atualizado para **`https://signoswap.com.br`** (`versionCode 2`, `versionName "1.1.0"`)
+- [x] **App Android `v1.1.0`:** atualizado para **`https://signoswap.com.br`** (`versionCode 2`, `versionName "1.1.0"`, `.aab` + `.apk` prontos em `android-app/release/` e `PLAYSTORE_LISTING.md` atualizado)
+- [x] **Vitrine Institucional (`v29`):** `sobre.html` com leitura ao vivo de queima on-chain + links da Supply API/DexScreener/OpenSea, `README.md` atualizado (19/19 contratos) e `LISTING_KIT.md` sincronizado
 - [x] **Higiene de Segurança do Bot:** token rotacionado no `@BotFather`, salvo criptografado na Cloudflare e Webhook reconectado (`ok: true`)!
-- [ ] **Link oficial do Telegram no rodapé do site** *(assim que definir o `@username` público do Canal/Grupo!)*
+- [ ] **Link oficial do Telegram no rodapé do site** *(estrutura 100% plug-and-play já pronta em `public/config.js` → basta preencher `telegramUrl` assim que definir o `@username` público do Canal/Grupo!)*
 
 ---
 

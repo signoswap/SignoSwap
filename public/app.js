@@ -5895,6 +5895,14 @@
     }
   }
 
+  if (CFG && CFG.telegramUrl) {
+    const tgBtn = $("telegramSocialLink");
+    if (tgBtn) {
+      tgBtn.href = CFG.telegramUrl;
+      tgBtn.hidden = false;
+    }
+  }
+
   initWalletDiscovery();
   initSetup();
   bindEvents();

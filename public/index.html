@@ -368,6 +368,7 @@
     color: #fff; font-size: 0.76rem; font-weight: 700;
   }
   .install-btn:hover { background: rgba(255,142,219,0.32); }
+  .install-btn[hidden] { display: none; }
 
   /* Modais */
   .modal-backdrop {
@@ -945,6 +946,7 @@
         <a class="install-btn" id="tokenListLink" href="/tokenlist.json" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📋 Token List</a>
         <a class="install-btn" id="privacyLink" href="/privacidade.html" style="text-decoration:none;">📄 Privacidade</a>
         <a class="install-btn" id="xSocialLink" href="https://x.com/SignoSwap" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">𝕏 @SignoSwap</a>
+        <a class="install-btn" id="telegramSocialLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;" hidden>✈️ Telegram</a>
         <button class="install-btn" id="installAppBtn" type="button" hidden>📲 Instalar SignoSwap como App</button>
       </div>
     </footer>
@@ -1028,7 +1030,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=28"></script>
-  <script src="app.js?v=28"></script>
+  <script src="config.js?v=29"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>

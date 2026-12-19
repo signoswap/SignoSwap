@@ -6,6 +6,9 @@
 window.SIGNOSWAP_CONFIG = {
   active: "polygon", // "amoy" (teste) ou "polygon" (mainnet)
   walletConnectProjectId: "fde6563003a45635621108e60f877a4b",
+  // Preencha com o link público oficial do Canal/Grupo (ex.: "https://t.me/SignoSwapOficial")
+  // para ativar automaticamente o botão ✈️ Telegram no rodapé de todas as páginas!
+  telegramUrl: "",
 
   networks: {
     amoy: {
