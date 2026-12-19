@@ -6,13 +6,15 @@
   "contract": "0xC127c34e3b974eb58998Ad3E50377b07417d7afD",
   "decimals": 18,
   "maxSupply": "10000000000",
-  "totalSupply": "10000000000",
-  "circulatingSupply": "1014150",
+  "totalSupply": "9999975000",
+  "burnedSupply": "25000",
+  "circulatingSupply": "1050150",
   "breakdown": {
     "lockedInTreasuryVault": "9000000000",
     "signoFarmSeason1": "1000000",
-    "singPolLiquidityPool": "14150",
-    "treasuryWalletReserve": "998985850"
+    "singPolLiquidityPool": "50150",
+    "burnedViaNftMint": "25000",
+    "treasuryWalletReserve": "998924850"
   },
   "vaultSchedule": {
     "releaseCapMonthlyPct": "1.5% (decreasing on remaining balance)",
@@ -35,5 +37,5 @@
     "tokenList": "https://signoswap.com.br/tokenlist.json",
     "nftCollection": "https://signoswap.com.br/nft/metadata/collection.json"
   },
-  "updatedAt": "2026-12-18T00:58:00.000Z"
+  "updatedAt": "2026-12-19T01:12:00.000Z"
 }
