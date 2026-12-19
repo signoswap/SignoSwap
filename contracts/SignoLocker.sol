@@ -1,16 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-interface IERC20Locker {
-    function balanceOf(address account) external view returns (uint256);
-    function transfer(address to, uint256 amount) external returns (bool);
-    function transferFrom(address from, address to, uint256 amount) external returns (bool);
-}
-
 /// @title SignoLocker — Cofre Timelock Auditável para LP Tokens e Reserva de SING na Polygon
 /// @notice Permite travar qualquer ERC-20 ou LP token (ex.: SING/POL LP ou reserva de SING)
 ///         até uma data futura imutável (unlockTime). O prazo só pode ser ESTENDIDO, nunca reduzido.
 ///         Taxa 0%, sem função de resgate antecipado por admin, 100% verificável no Polygonscan.
+///         Autocontido (sem interface no topo para evitar erro de seleção no Remix + Trust Wallet).
 contract SignoLocker {
     struct LockItem {
         address token;
@@ -60,9 +55,9 @@ contract SignoLocker {
         require(_amount > 0, "SignoLocker: zero amount");
         require(_unlockTime > block.timestamp, "SignoLocker: unlock must be future");
 
-        uint256 beforeBal = IERC20Locker(_token).balanceOf(address(this));
+        uint256 beforeBal = _balanceOf(_token, address(this));
         _safeTransferFrom(_token, msg.sender, address(this), _amount);
-        uint256 received = IERC20Locker(_token).balanceOf(address(this)) - beforeBal;
+        uint256 received = _balanceOf(_token, address(this)) - beforeBal;
         require(received > 0, "SignoLocker: zero received");
 
         lockId = locks.length;
@@ -143,15 +138,21 @@ contract SignoLocker {
         return item.unlockTime - block.timestamp;
     }
 
-    // ---------- SafeERC20 interno ----------
+    // ---------- SafeERC20 interno (sem interface no topo) ----------
+
+    function _balanceOf(address token, address account) internal view returns (uint256) {
+        (bool ok, bytes memory data) = token.staticcall(abi.encodeWithSelector(0x70a08231, account));
+        require(ok && data.length >= 32, "SignoLocker: balanceOf failed");
+        return abi.decode(data, (uint256));
+    }
 
     function _safeTransfer(address token, address to, uint256 value) internal {
-        (bool ok, bytes memory data) = token.call(abi.encodeWithSelector(IERC20Locker.transfer.selector, to, value));
+        (bool ok, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
         require(ok && (data.length == 0 || abi.decode(data, (bool))), "SignoLocker: transfer failed");
     }
 
     function _safeTransferFrom(address token, address from, address to, uint256 value) internal {
-        (bool ok, bytes memory data) = token.call(abi.encodeWithSelector(IERC20Locker.transferFrom.selector, from, to, value));
+        (bool ok, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(ok && (data.length == 0 || abi.decode(data, (bool))), "SignoLocker: transferFrom failed");
     }
 }

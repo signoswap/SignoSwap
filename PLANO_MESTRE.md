@@ -4,57 +4,36 @@
 
 ---
 
-## 📊 Ponto de Partida (Auditado na Polygon — 18/12/2026)
+## 📊 Ponto de Partida Atualizado (Auditado na Polygon — 19/12/2026)
 
-- ✅ **Domínio Oficial:** `https://signoswap.com.br` (HTTPS ativo, Reown Allowlisted, Escudo Verde na Trust Wallet)
+- ✅ **Domínio Oficial:** `https://signoswap.com.br` (HTTPS ativo, Reown Allowlisted, Escudo Verde na Trust Wallet, SEO `robots.txt` + `sitemap.xml`, headers de segurança HTTP)
 - ✅ **Segurança On-Chain:** **19/19 contratos verificados** no Sourcify + **90% de todo o ecossistema travado** (`9 bi SING` + `10,8 bi` dos 12 Signos = `19,8 bilhões` travados nos Cofres com teto de `1,5%/mês` + queima pública de `3%` a cada 6 meses)
-- ✅ **Deflação Real Comprovada:** `25.000 SING` já queimados para sempre via `SignoZodiacNFT` (`50% burn` por mint)
-- ✅ **Bot Guardião 24/7:** `@SignoSwapGuardiaoBot` rodando grátis na Cloudflare (Canal + Grupo `SignoSwap Comunidade`)
-- ✅ **Pool Principal (`SING/POL`):** **`1.003 POL`** de reserva (`TVL 2.006 POL`) — **100% em stake no `SignoFarm`** (`TVL Farm: 4.083 POL`)
-- 💰 **Caixa Livre na Carteira:** **`273,95 POL`**
+- ✅ **Deflação Real Comprovada:** `25.000 SING` já queimados para sempre via `SignoZodiacNFT` (`50% burn` por mint) + Selo **`👑 Guardião`** e Placar de Queima ao vivo na DEX (`v28`)
+- ✅ **Bot Guardião 24/7:** `@SignoSwapGuardiaoBot` rodando grátis na Cloudflare com memória permanente **`GUARDIAN_KV`** (Canal + Grupo `SignoSwap Comunidade`)
+- ✅ **13/13 Pools Reforçadas + 14/14 Farms 100% em Stake:** TVL DEX **`2.443,4 POL (≈ US$ 148,73)`** · TVL Farm **`4.443,4 POL (≈ US$ 270,47)`** · `0,00 LP` parado!
+- 💰 **Caixa Livre Seguro na Carteira:** **`92,28 POL`**
 
 ---
 
-## 🧭 FASE 1 — Marco 1: Base Equilibrada nos 12 Signos *(Com seus `273,95 POL` atuais)*
+## ✅ FASE 1 — Marco 1: Base Equilibrada nos 12 Signos — **100% CONCLUÍDA!**
 
-**Objetivo:** Tirar os 12 signos de `2 POL` (onde qualquer baleia conseguiria fazer *Farm-and-Dump*) colocando **`15 POL` IGUAIS** em cada um (`180 POL` no total → sobram **`~93 POL`** livres na carteira!).
-
-Faça sem pressa, em **4 blocos de 3 signos** (na aba **Liquidez** de `https://signoswap.com.br`, sempre `POL` em cima e o signo embaixo — o valor do token preenche sozinho):
-
-### 🔥 Bloco 1 — Elemento Fogo (`45 POL`)
-- [ ] ♈ **Áries (`ARIES`):** `15 POL`
-- [ ] ♌ **Leão (`LEO`):** `15 POL`
-- [ ] ♐ **Sagitário (`SAGI`):** `15 POL`
-
-### 🌍 Bloco 2 — Elemento Terra (`45 POL`)
-- [ ] ♉ **Touro (`TAURUS`):** `15 POL`
-- [ ] ♍ **Virgem (`VIRGO`):** `15 POL`
-- [ ] ♑ **Capricórnio (`CAPRI`):** `15 POL`
-
-### 💨 Bloco 3 — Elemento Ar (`45 POL`)
-- [ ] ♊ **Gêmeos (`GEMINI`):** `15 POL`
-- [ ] ♎ **Libra (`LIBRA`):** `15 POL`
-- [ ] ♒ **Aquário (`AQUA`):** `15 POL`
-
-### 💧 Bloco 4 — Elemento Água (`45 POL`)
-- [ ] ♋ **Câncer (`CANCER`):** `15 POL`
-- [ ] ♏ **Escorpião (`SCORPIO`):** `15 POL`
-- [ ] ♓ **Peixes (`PISCES`):** `15 POL`
-
-### 🌾 Fechamento da Fase 1 (1 passada rápida)
-- [ ] Abrir aba **Farm** → clicar em **Atualizar** → em cada um dos 12 signos com `LP na carteira`, clicar em **`MAX` → `Depositar`**.
-- **Resultado ao fim da Fase 1:** TVL da DEX salta para **`~2.443 POL`**, TVL do Farm passa de **`4.443 POL`**, todas as 12 pools ficam 8,5x+ mais profundas e você ainda mantém **`~93 POL`** de reserva!
+- [x] **Bloco 1 🔥 Fogo:** ♈ Áries (`27,7 POL`), ♌ Leão (`17,0 POL`), ♐ Sagitário (`17,0 POL`)
+- [x] **Bloco 2 🌍 Terra:** ♉ Touro (`19,0 POL`), ♍ Virgem (`17,0 POL`), ♑ Capricórnio (`17,0 POL`)
+- [x] **Bloco 3 💨 Ar:** ♊ Gêmeos (`17,0 POL`), ♎ Libra (`19,0 POL`), ♒ Aquário (`17,0 POL`)
+- [x] **Bloco 4 💧 Água:** ♋ Câncer (`17,0 POL`), ♏ Escorpião (`17,0 POL`), ♓ Peixes (`17,0 POL`)
+- [x] **Fechamento da Fase 1:** **14/14 pools no `SignoFarm` 100% em stake** (`4.443,4 POL` de TVL) e **`92,28 POL`** livres de reserva!
 
 ---
 
-## ⚙️ FASE 2 — Polimento Técnico & Ecossistema (`v27` + App Android `v1.1.0`)
+## ⚙️ FASE 2 — Polimento Técnico & Ecossistema (`v27` + `v28` + App Android `v1.1.0`)
 
-- [ ] **Atualizar Supply API (`v27`):**
-  - `public/supply/total.txt` → `9999975000` *(reflete os `25.000 SING` queimados nos NFTs!)*
-  - `public/supply/circulating.txt` e `public/supply/sing.json` → atualizados com os `50.150 SING` na pool `SING/POL`
-- [ ] **Link oficial do Telegram** no rodapé de `signoswap.com.br` (ao lado de `𝕏 @SignoSwap`)
-- [ ] **App Android `v1.1.0`:** gerar novo APK + AAB assinado apontando direto para `https://signoswap.com.br`
-- [ ] **Higiene de Segurança do Bot:** opcionalmente rotacionar o token via `/revoke` no `@BotFather` e atualizar `TELEGRAM_BOT_TOKEN` na Cloudflare
+- [x] **Supply API (`v27`):** `total.txt` (`9999975000`), `circulating.txt` (`1050150`) e `sing.json` no ar em `signoswap.com.br`
+- [x] **SEO, Segurança & Selo Guardião (`v28`):** `robots.txt`, `sitemap.xml`, canonicals, headers HTTP, Selo **`👑 Guardião`** e Placar **`🔥 25.000 $SING queimados`** ao vivo
+- [x] **Bot Guardião Permanente:** `GUARDIAN_KV` (`921e5fdbd7b2413eb62e94ef2a7002b1`) + `CHANNEL_ID` + `GROUP_ID` fixados em `bot/wrangler.toml`
+- [x] **Blindagem de Contrato (Fase 4):** `contracts/SignoLocker.sol` preparado sem interface no topo (100% compatível com Remix + Trust Wallet)
+- [x] **App Android `v1.1.0`:** atualizado para **`https://signoswap.com.br`** (`versionCode 2`, `versionName "1.1.0"`)
+- [ ] **Higiene de Segurança do Bot (quando puder — 30s):** rotacionar o token via `/revoke` no `@BotFather` e atualizar `TELEGRAM_BOT_TOKEN` na Cloudflare
+- [ ] **Link oficial do Telegram no rodapé do site** *(assim que definir o `@username` público do Canal/Grupo!)*
 
 ---
 
