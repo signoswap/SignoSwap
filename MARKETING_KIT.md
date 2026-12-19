@@ -4,6 +4,54 @@
 
 ---
 
+## 0) 🏆 Post Oficial de Transparência — "100% Testado na Polygon ANTES de Abrir ao Público!"
+
+> **Por que postar isso no lançamento?** Em cripto, todo mundo promete; **a SignoSwap prova on-chain antes de divulgar!** Cada item abaixo já foi testado com transações reais na Polygon Mainnet e pode ser auditado por qualquer pessoa.
+
+### 🇧🇷 Post / Comunicado Oficial — Português (X & Telegram)
+```text
+🛡️ ANTES DE ABRIR AO PÚBLICO, TESTAMOS 100% DA SIGNOSWAP AO VIVO NA POLYGON!
+
+Na SignoSwap não existe promessa vazia — tudo o que anunciamos já foi executado e comprovado on-chain antes do lançamento oficial:
+
+✅ 19/19 Contratos Verificados no Sourcify (código aberto no GitHub)
+✅ Cofres Anti-Inflação Testados & Carregados: 19,8 BILHÕES de tokens (90% do $SING + 90% dos 12 Signos) já trancados com teto de 1,5%/mês decrescente + queima pública de 3% a cada 6 meses
+✅ SignoFarm Testado (14/14 Pools): 1.000.000 $SING depositados, colheita real de recompensas e saque taxa 0% validados on-chain!
+✅ Queima Deflacionária Real Comprovada: 1º NFT Guardião SING #0 cunhado ao vivo → 25.000 $SING já queimados para sempre via SING.burn() (supply caiu de 10.000.000.000 para 9.999.975.000!) + coleção indexada no OpenSea!
+✅ 13/13 Pools Ativas com Liquidez Real: SING/POL + todos os 12 Signos com preços via Chainlink POL/USD
+✅ Infraestrutura Profissional: domínio oficial https://signoswap.com.br (HTTPS + Escudo Verde na Trust Wallet) e Bot Guardião 24/7 no Telegram!
+
+Confira cada contrato e prova ao vivo:
+🌐 DEX: https://signoswap.com.br/
+🎴 NFTs (50% Burn): https://signoswap.com.br/nfts.html
+🛡️ Cofres & Contratos: https://signoswap.com.br/sobre.html
+
+#SignoSwap #SING #Polygon #DeFi #Transparencia
+```
+
+### 🇺🇸 Official Proof-of-Execution Post — English (X & Telegram)
+```text
+🛡️ BEFORE OPENING TO THE PUBLIC, WE BATTLE-TESTED 100% OF SIGNOSWAP LIVE ON POLYGON MAINNET!
+
+No empty promises — every feature is already live, tested with real mainnet transactions, and publicly verifiable:
+
+✅ 19/19 Smart Contracts Verified on Sourcify (100% open-source on GitHub)
+✅ Anti-Inflation Vaults Live & Funded: 19.8 BILLION tokens (90% of $SING + 90% of all 12 Zodiacs) locked on-chain with 1.5%/mo decreasing cap + 3% semi-annual public burn
+✅ SignoFarm Verified (14/14 Pools): 1,000,000 $SING pre-funded, live reward harvests & 0%-fee withdrawals tested on-chain
+✅ Real Deflation Proven: Genesis Legendary SING Guardian NFT #0 minted live → first 25,000 $SING permanently burned via SING.burn() (supply already down to 9,999,975,000!) & indexed on OpenSea
+✅ 13/13 Pools Active: SING/POL + all 12 Zodiacs with live Chainlink POL/USD pricing
+✅ Production-Grade Infra: official https://signoswap.com.br (HTTPS + green shield) & 24/7 Guardian Bot on Telegram!
+
+Verify every contract yourself:
+🌐 DEX: https://signoswap.com.br/
+🎴 NFTs (50% Auto-Burn): https://signoswap.com.br/nfts.html
+🛡️ Live Vaults & Contracts: https://signoswap.com.br/sobre.html
+
+#Polygon #DeFi #Web3 #SignoSwap #SING
+```
+
+---
+
 ## 1) Perfis Oficiais (X / Twitter & Telegram)
 
 ### 🐦 Bio do X (Twitter) — Português *(154 caracteres)*
