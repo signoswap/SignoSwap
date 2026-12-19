@@ -6,9 +6,13 @@ compatibility_date = "2025-01-01"
 [triggers]
 crons = ["* * * * *"]
 
-# Opcional (recomendado para persistir ranking de convites e strikes entre reinícios):
-# Crie com: npx wrangler kv namespace create GUARDIAN_KV
-# e descomente as 3 linhas abaixo colando o id gerado:
-# [[kv_namespaces]]
-# binding = "GUARDIAN_KV"
-# id = "COLE_O_ID_DO_KV_AQUI"
+# Variáveis não-secretas persistidas em todo deploy (Secrets TELEGRAM_BOT_TOKEN e WEBHOOK_SECRET ficam criptografados na Cloudflare)
+[vars]
+CHANNEL_ID = "-1005893162862"
+GROUP_ID = "-1006080549027"
+MIN_BUY_ALERT_POL = "10"
+
+# Memória permanente gratuita para ranking /topconvites, strikes anti-spam e último bloco escaneado
+[[kv_namespaces]]
+binding = "GUARDIAN_KV"
+id = "921e5fdbd7b2413eb62e94ef2a7002b1"

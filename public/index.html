@@ -12,6 +12,7 @@
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href="/icon-192.png" />
 <link rel="manifest" href="/manifest.json" />
+<link rel="canonical" href="https://signoswap.com.br/" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://signoswap.com.br/" />
 <meta property="og:title" content="SignoSwap — DEX dos Signos na Polygon" />
@@ -600,6 +601,24 @@
   footer {
     margin-top: 20px; text-align: center; font-size: 0.76rem; color: #9c88b0; line-height: 1.6;
   }
+  .guardian-badge {
+    font-size: 0.74rem; font-weight: 800; padding: 6px 10px; border-radius: 12px;
+    border: 1px solid rgba(255,213,102,0.65); color: #ffe79e; text-decoration: none;
+    background: linear-gradient(90deg, rgba(255,213,102,0.18), rgba(255,142,219,0.2));
+    white-space: nowrap; transition: all 0.2s ease;
+  }
+  .guardian-badge:hover { background: rgba(255,213,102,0.3); }
+  .burn-banner {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    width: 100%; margin: -4px 0 12px; padding: 7px 12px; border-radius: 12px;
+    border: 1px solid rgba(255,135,90,0.38);
+    background: linear-gradient(90deg, rgba(255,95,55,0.14), rgba(174,82,255,0.14));
+    color: #ffe2d1; font-size: 0.76rem; font-weight: 700; text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .burn-banner:hover { border-color: rgba(255,160,110,0.65); background: linear-gradient(90deg, rgba(255,95,55,0.22), rgba(174,82,255,0.22)); }
+  .burn-banner[hidden] { display: none; }
+  .burn-cta { color: #ff8edb; white-space: nowrap; font-weight: 800; }
   footer a { color: #d8b9e8; text-decoration: none; }
   footer a:hover { text-decoration: underline; }
   @media (max-width: 600px) {
@@ -608,6 +627,7 @@
     .wallet { font-size: 0.8rem; padding: 8px 11px; }
     .card { padding: 18px 14px 22px; }
     .tab { font-size: 0.8rem; padding: 9px 4px; }
+    .ticker-left { white-space: normal; line-height: 1.3; text-align: left; }
   }
   @media (max-width: 400px) {
     header { flex-direction: column; align-items: stretch; }
@@ -624,6 +644,7 @@
     <header>
       <div class="brand"><span class="logo">✦</span> SignoSwap <span class="badge" id="networkBadge">…</span></div>
       <div class="header-right">
+        <a class="guardian-badge" id="guardianBadge" href="/nfts.html" hidden>👑 Guardião</a>
         <button class="lang-btn" id="langBtn" type="button" title="Switch language / Trocar idioma">PT</button>
         <button class="wallet" id="connectBtn" type="button">Conectar carteira</button>
       </div>
@@ -633,6 +654,11 @@
       <span class="ticker-left" id="tickerText">🏆 …</span>
       <span class="ticker-cta" id="tickerCta">Ranking ↗</span>
     </button>
+
+    <a class="burn-banner" id="burnBanner" href="/nfts.html" hidden>
+      <span id="burnBannerText">🔥 …</span>
+      <span class="burn-cta" id="burnBannerCta">NFTs ↗</span>
+    </a>
 
     <div class="card">
       <div class="setup-warn" id="setupWarn" hidden></div>
@@ -1002,7 +1028,7 @@
     src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
-  <script src="config.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="config.js?v=28"></script>
+  <script src="app.js?v=28"></script>
 </body>
 </html>

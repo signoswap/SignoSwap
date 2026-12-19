@@ -1489,6 +1489,7 @@
       btn.classList.remove("connected");
       btn.title = t("connectWallet");
     }
+    refreshGuardianAndBurn();
   }
 
   function disconnectWallet(showMsg = true) {
@@ -2858,6 +2859,7 @@
       state.poolsData = rows;
       state.poolsMap = new Map(rows.map((r) => [r.tok.key, r]));
       updateMarketTicker();
+    renderGuardianAndBurn();
       renderPools();
       renderRanking();
       renderFarm();
@@ -5355,6 +5357,7 @@
     updateLiqPrice();
     updateRemovePreview();
     updateMarketTicker();
+    renderGuardianAndBurn();
     renderPools();
     renderRanking();
     renderFarm();
@@ -5845,9 +5848,57 @@
     animate();
   }
 
+  const NFT_GUARDIAN_ABI = [
+    "function totalSingBurned() view returns (uint256)",
+    "function getUserBalances(address) view returns (uint256[13])"
+  ];
+  let cachedBurnSing = null;
+  let cachedGuardianCount = 0;
+
+  function renderGuardianAndBurn() {
+    const banner = $("burnBanner");
+    if (banner && cachedBurnSing !== null && cachedBurnSing > 0) {
+      const loc = state.lang === "en" ? "en-US" : "pt-BR";
+      const numStr = Math.round(cachedBurnSing).toLocaleString(loc);
+      $("burnBannerText").textContent = state.lang === "en"
+        ? `🔥 ${numStr} $SING burned forever (50% NFT burn)`
+        : `🔥 ${numStr} $SING queimados p/ sempre (50% burn NFT)`;
+      $("burnBannerCta").textContent = state.lang === "en" ? "Mint NFT ↗" : "Cunhar NFT ↗";
+      banner.hidden = false;
+    }
+    const gBadge = $("guardianBadge");
+    if (gBadge) {
+      if (state.account && cachedGuardianCount > 0) {
+        gBadge.textContent = state.lang === "en" ? "👑 Guardian" : "👑 Guardião";
+        gBadge.title = state.lang === "en"
+          ? `Verified Holder: ${cachedGuardianCount} SignoSwap Guardian NFT(s)`
+          : `Holder Verificado: ${cachedGuardianCount} NFT(s) Guardião SignoSwap`;
+        gBadge.hidden = false;
+      } else {
+        gBadge.hidden = true;
+      }
+    }
+  }
+
+  async function refreshGuardianAndBurn() {
+    if (!NET.nft || !readProvider) return;
+    try {
+      const nft = new ethers.Contract(NET.nft, NFT_GUARDIAN_ABI, readProvider);
+      const reqs = [nft.totalSingBurned()];
+      if (state.account) reqs.push(nft.getUserBalances(state.account));
+      const [burnedWei, bals] = await Promise.all(reqs);
+      cachedBurnSing = Number(ethers.formatUnits(burnedWei, 18));
+      cachedGuardianCount = bals ? bals.reduce((s, v) => s + Number(v), 0) : 0;
+      renderGuardianAndBurn();
+    } catch (_) {
+      // silent non-critical UI enhancement
+    }
+  }
+
   initWalletDiscovery();
   initSetup();
   bindEvents();
   startStars();
+  refreshGuardianAndBurn();
   tryAutoReconnect();
 })();
