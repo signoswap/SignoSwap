@@ -62,7 +62,8 @@ export const ALLOWED_DOMAINS = [
   "sourcify.dev",
   "github.com/signoswap",
   "x.com/signoswap",
-  "twitter.com/signoswap"
+  "twitter.com/signoswap",
+  "t.me/signoswap"
 ];
 
 // Padrões típicos de golpe / spam cripto (case-insensitive)
