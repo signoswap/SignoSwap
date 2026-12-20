@@ -1,6 +1,119 @@
 # 📣 Pacote Oficial de Lançamento & Divulgação — SignoSwap (PT + EN)
 
-> **Domínio Oficial Ativo:** Todos os links abaixo já apontam para **`https://signoswap.com.br`** (com HTTPS verificado!).
+> **Domínio Oficial Ativo:** Todos os links abaixo apontam para **`https://signoswap.com.br`** · **Data Oficial de Lançamento:** **`25/12/2026`** 🎄🚀
+
+---
+
+## 🎄 CONTAGEM REGRESSIVA OFICIAL — 20/12 até 25/12/2026 (5 Dias para o Lançamento!)
+
+> **Estratégia:** Em vez de jogar tudo num único dia, gere expectativa real nos 5 dias antes do Natal (**1 post por dia no X `@SignoSwap` e no Canal `t.me/SignoSwap`**, entre **19h e 21h BRT**), mostrando provas reais on-chain cada dia — e no dia **25/12/2026** estreie a Thread Oficial + Campanha dos 12 Signos!
+
+### 📅 DIA 20/12 (HOJE — Faltam 5 dias!) · Anúncio da Data + Transparência 20/20
+- **Anexar imagem:** `imagem/00-SignoSwap-SING.jpg`
+- **🇧🇷 PT-BR:**
+```text
+🎄 CONTAGEM REGRESSIVA: FALTAM 5 DIAS PARA O LANÇAMENTO OFICIAL DA SIGNOSWAP! (25/12/2026) 🚀✦
+
+Antes mesmo de abrir oficialmente ao público na Polygon, já deixamos TUDO construído, auditável e testado ao vivo:
+✅ 20/20 contratos verificados no Sourcify (100% open source)
+✅ Domínio oficial ativo: https://signoswap.com.br (HTTPS + Escudo Verde)
+✅ 19,8 BILHÕES de tokens (90%) já travados em cofres anti-inflação!
+
+Salve a data: 25/12/2026 ✦
+✈️ Entre no Canal Oficial: https://t.me/SignoSwap
+
+#SignoSwap #SING #Polygon #DeFi #Lancamento
+```
+- **🇺🇸 EN:**
+```text
+🎄 5 DAYS TO OFFICIAL LAUNCH: SIGNOSWAP GOES PUBLIC ON DEC 25, 2026! 🚀✦
+
+Before opening to the world on Polygon Mainnet, we built & battle-tested EVERYTHING live on-chain:
+✅ 20/20 smart contracts verified on Sourcify (100% open source)
+✅ Official domain live: https://signoswap.com.br
+✅ 19.8 BILLION tokens (90%) already locked in anti-inflation vaults!
+
+Save the date: December 25, 2026 ✦
+✈️ Official Telegram: https://t.me/SignoSwap
+
+#SignoSwap #Polygon #DeFi #Web3
+```
+
+### 📅 DIA 21/12 (Faltam 4 dias!) · Cofres Anti-Inflação (90% Travados + SignoLocker)
+- **Anexar imagem:** Print da seção de Cofres ao vivo em `https://signoswap.com.br/sobre.html`
+- **🇧🇷 PT-BR:**
+```text
+🔒 FALTAM 4 DIAS (25/12) — SEGURANÇA ANTES DE TUDO NA SIGNOSWAP!
+
+Chega de projeto que promete e despeja. Na Polygon, você mesmo audita em 1 clique:
+• 9.000.000.000 $SING (90%) travados no SignoTreasuryVault
+• 10.800.000.000 tokens dos 12 Signos (90%) travados no SignoMultiVault
+• Teto máximo de 1,5%/mês decrescente + queima pública de 3% a cada 6 meses
+• Contrato SignoLocker verificado (20/20 no Sourcify!)
+
+Confira ao vivo: https://signoswap.com.br/sobre.html
+✈️ Telegram: https://t.me/SignoSwap
+
+#SignoSwap #Polygon #DeFi #Transparencia
+```
+
+### 📅 DIA 22/12 (Faltam 3 dias!) · Coleção NFT 13/13 + 85.000 $SING Já Queimados!
+- **Anexar imagem:** Print da galeria `https://signoswap.com.br/nfts.html` (ou `imagem/01-Aries.jpg`)
+- **🇧🇷 PT-BR:**
+```text
+🔥 FALTAM 3 DIAS (25/12) — DEFLAÇÃO REAL JÁ COMPROVADA ON-CHAIN!
+
+Todos os 13/13 NFTs Guardiões do Zodíaco (ERC-1155) já estão vivos na Polygon e no OpenSea!
+A cada mint pago em $SING, 50% é QUEIMADO PARA SEMPRE via SING.burn()!
+
+🔥 85.000 $SING já foram destruídos para sempre antes mesmo do lançamento oficial!
+(Supply já caiu de 10.000.000.000 → 9.999.915.000 SING!)
+
+Veja a coleção e o placar de queima ao vivo: https://signoswap.com.br/nfts.html
+
+#SignoSwap #NFT #Polygon #Burn #SING
+```
+
+### 📅 DIA 23/12 (Faltam 2 dias!) · SignoFarm (14/14 Pools + 1.000.000 $SING)
+- **Anexar imagem:** Print da aba **Farm** em `https://signoswap.com.br` mostrando `TVL 5.619+ POL` e os APRs ao vivo!
+- **🇧🇷 PT-BR:**
+```text
+🌾 FALTAM 2 DIAS (25/12) — SIGNOFARM COM 1.000.000 $SING EM RECOMPENSAS!
+
+Temporada 1 já está financiada on-chain com 14/14 pools ativas na Polygon:
+• SING/POL LP (3x)
+• SING Staking (1,5x)
+• Todos os 12 pares Signos/POL LP (1x cada)
+
+✅ Taxa 0% de depósito e saque
+✅ Colheita a qualquer segundo + 0,30% das taxas de swap!
+
+Explore antes do lançamento: https://signoswap.com.br/
+✈️ Telegram: https://t.me/SignoSwap
+
+#SignoSwap #SignoFarm #Polygon #DeFi
+```
+
+### 📅 DIA 24/12 (VÉSPERA — É AMANHÃ! 🎄) · Enquete da Batalha dos Elementos + Bot Guardião 24/7
+- **Enquete no X & Telegram:**
+```text
+🎄 É AMANHÃ — LANÇAMENTO OFICIAL DA SIGNOSWAP (25/12/2026)!! 🚀✦
+
+Com o nosso Bot Guardião 24/7 (@SignoSwapGuardiaoBot) e 20/20 contratos verificados, chegou a hora de esquentar a BATALHA DOS ELEMENTOS:
+
+Qual elemento vai dominar o ranking da SignoSwap no dia do lançamento?
+• 🔥 Fogo (Áries, Leão, Sagitário)
+• 🌍 Terra (Touro, Virgem, Capricórnio)
+• 💨 Ar (Gêmeos, Libra, Aquário)
+• 💧 Água (Câncer, Escorpião, Peixes)
+
+Entre na comunidade para acompanhar ao vivo: https://t.me/SignoSwap
+```
+
+### 🎄 DIA 25/12/2026 — DIA DO LANÇAMENTO OFICIAL!! 🚀🏆
+- **Manhã / Tarde (12h–14h BRT):** Publicar o **Post Oficial de Transparência (Seção 0 abaixo)** no Canal `t.me/SignoSwap` e no X `@SignoSwap`!
+- **Noite (19h BRT):** Publicar a **Thread Oficial de 6 Tweets (Seção 2 abaixo)** no X com `imagem/00-SignoSwap-SING.jpg` e **fixar no topo do perfil `@SignoSwap`**!
+- **26/12 em diante:** Iniciar a **Campanha de 12 Dias — "Um Signo por Dia"** (`imagem/01-Aries.jpg` até `imagem/12-Peixes.jpg`, Seção 3 abaixo)!
 
 ---
 
@@ -12,14 +125,14 @@
 ```text
 🛡️ ANTES DE ABRIR AO PÚBLICO, TESTAMOS 100% DA SIGNOSWAP AO VIVO NA POLYGON!
 
-Na SignoSwap não existe promessa vazia — tudo o que anunciamos já foi executado e comprovado on-chain antes do lançamento oficial:
+Na SignoSwap não existe promessa vazia — tudo o que anunciamos já foi executado e comprovado on-chain antes do lançamento oficial de 25/12/2026:
 
-✅ 19/19 Contratos Verificados no Sourcify (código aberto no GitHub)
+✅ 20/20 Contratos Verificados no Sourcify (incluindo SignoLocker · código aberto no GitHub)
 ✅ Cofres Anti-Inflação Testados & Carregados: 19,8 BILHÕES de tokens (90% do $SING + 90% dos 12 Signos) já trancados com teto de 1,5%/mês decrescente + queima pública de 3% a cada 6 meses
-✅ SignoFarm Testado (14/14 Pools): 1.000.000 $SING depositados, colheita real de recompensas e saque taxa 0% validados on-chain!
-✅ Queima Deflacionária Real Comprovada: 1º NFT Guardião SING #0 cunhado ao vivo → 25.000 $SING já queimados para sempre via SING.burn() (supply caiu de 10.000.000.000 para 9.999.975.000!) + coleção indexada no OpenSea!
+✅ SignoFarm Testado (14/14 Pools · 5.619+ POL TVL): 1.000.000 $SING depositados, colheita real de recompensas e saque taxa 0% validados on-chain!
+✅ Queima Deflacionária Real Comprovada: 13/13 NFTs Guardiões cunhados ao vivo → 85.000 $SING já queimados para sempre via SING.burn() (supply caiu de 10.000.000.000 para 9.999.915.000!) + coleção completa no OpenSea!
 ✅ 13/13 Pools Ativas com Liquidez Real: SING/POL + todos os 12 Signos com preços via Chainlink POL/USD
-✅ Infraestrutura Profissional: domínio oficial https://signoswap.com.br (HTTPS + Escudo Verde na Trust Wallet) e Bot Guardião 24/7 no Telegram!
+✅ Infraestrutura Profissional: domínio oficial https://signoswap.com.br (HTTPS + Escudo Verde na Trust Wallet), Bot Guardião 24/7 (@SignoSwapGuardiaoBot) e Canal Oficial https://t.me/SignoSwap!
 
 Confira cada contrato e prova ao vivo:
 🌐 DEX: https://signoswap.com.br/
@@ -33,14 +146,14 @@ Confira cada contrato e prova ao vivo:
 ```text
 🛡️ BEFORE OPENING TO THE PUBLIC, WE BATTLE-TESTED 100% OF SIGNOSWAP LIVE ON POLYGON MAINNET!
 
-No empty promises — every feature is already live, tested with real mainnet transactions, and publicly verifiable:
+No empty promises — every feature is already live, tested with real mainnet transactions, and publicly verifiable ahead of our Dec 25, 2026 official launch:
 
-✅ 19/19 Smart Contracts Verified on Sourcify (100% open-source on GitHub)
+✅ 20/20 Smart Contracts Verified on Sourcify (incl. SignoLocker · 100% open-source on GitHub)
 ✅ Anti-Inflation Vaults Live & Funded: 19.8 BILLION tokens (90% of $SING + 90% of all 12 Zodiacs) locked on-chain with 1.5%/mo decreasing cap + 3% semi-annual public burn
-✅ SignoFarm Verified (14/14 Pools): 1,000,000 $SING pre-funded, live reward harvests & 0%-fee withdrawals tested on-chain
-✅ Real Deflation Proven: Genesis Legendary SING Guardian NFT #0 minted live → first 25,000 $SING permanently burned via SING.burn() (supply already down to 9,999,975,000!) & indexed on OpenSea
+✅ SignoFarm Verified (14/14 Pools · 5,619+ POL TVL): 1,000,000 $SING pre-funded, live reward harvests & 0%-fee withdrawals tested on-chain
+✅ Real Deflation Proven: All 13/13 Zodiac Guardian NFTs minted live → 85,000 $SING permanently burned via SING.burn() (supply already down to 9,999,915,000!) & full collection on OpenSea
 ✅ 13/13 Pools Active: SING/POL + all 12 Zodiacs with live Chainlink POL/USD pricing
-✅ Production-Grade Infra: official https://signoswap.com.br (HTTPS + green shield) & 24/7 Guardian Bot on Telegram!
+✅ Production-Grade Infra: official https://signoswap.com.br (HTTPS + green shield), 24/7 Guardian Bot & Telegram https://t.me/SignoSwap!
 
 Verify every contract yourself:
 🌐 DEX: https://signoswap.com.br/
@@ -58,14 +171,14 @@ Verify every contract yourself:
 ```text
 ✦ DEX 100% não custodial na Polygon: 12 Signos + $SING
 🌾 Farm c/ 1M SING · 🔒 90% travado em cofre
-🎴 NFTs ERC-1155 (50% burn real) · 19/19 verificados
+🎴 NFTs ERC-1155 (50% burn real) · 20/20 verificados
 ```
 
 ### 🐦 Bio do X (Twitter) — English *(155 caracteres)*
 ```text
 ✦ 100% Non-Custodial Zodiac DEX on Polygon ($SING + 12 Signs)
 🌾 1M SING Farm · 🔒 90% Locked in Vaults
-🎴 ERC-1155 NFTs (50% Auto-Burn) · 19/19 Verified
+🎴 ERC-1155 NFTs (50% Auto-Burn) · 20/20 Verified
 ```
 
 ---
@@ -87,14 +200,14 @@ Verify every contract yourself:
 ```text
 ✦ BEM-VINDO À SIGNOSWAP (POLYGON MAINNET) ✦
 
-A 1ª corretora descentralizada (DEX) dos 12 Signos do Zodíaco + token nativo $SING na Polygon PoS — 100% não custodial e com 19/19 contratos verificados on-chain!
+A 1ª corretora descentralizada (DEX) dos 12 Signos do Zodíaco + token nativo $SING na Polygon PoS — 100% não custodial e com 20/20 contratos verificados on-chain!
 
 🔥 O QUE JÁ ESTÁ NO AR AGORA:
 • 🔄 Swap & Liquidez (Uniswap V2 — taxa fixa de 0,30% para LPs)
 • 🌾 SignoFarm Temporada 1: 1.000.000 $SING em recompensas (14 pools, 0% taxa)
 • 🏆 Batalha dos Signos & Elementos (Fogo, Terra, Ar, Água) ao vivo
 • 🔒 Anti-Inflação Real: 90% do $SING (9 bi) e 90% dos 12 Signos (10,8 bi) travados em cofres auditáveis com liberação máxima de 1,5%/mês decrescente + queima pública de 3% a cada 6 meses
-• 🎴 Coleção NFT Zodiac Guardians (ERC-1155): todo mint queima 50% dos $SING automaticamente via SING.burn()! (Primeiros 25.000 $SING já queimados!)
+• 🎴 Coleção NFT Zodiac Guardians (ERC-1155): todo mint queima 50% dos $SING automaticamente via SING.burn()! (13/13 Guardiões já cunhados · 85.000 $SING queimados para sempre!)
 
 🔗 LINKS OFICIAIS (SALVE E NUNCA CONFIE EM DMs):
 • 🌐 DEX & Farm: https://signoswap.com.br/
@@ -835,3 +948,23 @@ https://signoswap.com.br/nfts.html
 - [ ] **Dias 1 a 12:** Publicar **1 Signo por dia** (18h–21h BRT) no X e no Telegram usando as artes de `imagem/01-Aries.jpg` até `imagem/12-Peixes.jpg`.
 - [ ] **Interação diária:** Responder todos os comentários perguntando o signo da pessoa + postar 1 enquete da Batalha dos Elementos a cada 3 dias.
 - [ ] **Segurança:** Nunca responder promessas de "listagem paga no CoinGecko/CMC" ou "promoção em grupo de 100k bots" no privado — crescimento real vem de consistência, transparência on-chain e comunidade de verdade!
+
+---
+
+## 6) 🌐 Mapa Oficial das Redes & Plataformas Cripto (Checklist Pré-25/12 e Pós-25/12)
+
+### ✅ Já prontas / Fazer AGORA (20/12 → 24/12 — 100% GRÁTIS!)
+1. **X (Twitter):** `https://x.com/SignoSwap` — atualizar a bio para `20/20 verificados` e iniciar hoje a **Contagem Regressiva de 5 Dias**!
+2. **Telegram (Canal + Comunidade):** `https://t.me/SignoSwap` + `SignoSwap Comunidade` — atualizar a **Mensagem Fixada** com `signoswap.com.br`, `20/20 verificados` e `85.000 SING queimados`!
+3. **OpenSea (NFTs):** `https://opensea.io/assets/matic/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe/0` — personalizar o banner da coleção (`public/og-image.jpg`), logo (`imagem/00-SignoSwap-SING.jpg`) e links oficiais (`signoswap.com.br`, `@SignoSwap`, `t.me/SignoSwap`)!
+4. **Polygonscan Token Info (Grátis):** em `https://polygonscan.com/token/0xC127c34e3b974eb58998Ad3E50377b07417d7afD` → *Update Token Info* (logado com a carteira criadora `0x43B7...a82B` via assinatura grátis) → cadastrar logo, site `https://signoswap.com.br`, X, Telegram e GitHub!
+5. **DappRadar (Diretório Mundial de DApps — Grátis):** `https://dappradar.com/dashboard/submit-dapp` — cadastrar a **SignoSwap** na categoria **DEX / DeFi · Polygon** (aceita logo no lançamento!).
+6. **Google Search Console (Grátis):** `https://search.google.com/search-console` — enviar `https://signoswap.com.br/sitemap.xml` para indexar no Google!
+7. **Discord / Reddit / Instagram / YouTube Shorts (Opcional):** criar contas com o mesmo handle **`SignoSwap`** (protege a marca!) e reaproveitar os 13 cards da pasta `imagem/`.
+
+### 📈 Enviar logo após o Lançamento de 25/12 (com primeiros swaps e holders orgânicos — 100% GRÁTIS!)
+8. **DeFiLlama (Ranking Mundial de TVL — Grátis via PR no GitHub):** `https://github.com/DefiLlama/DefiLlama-Adapters` — posso escrever o adaptador da **SignoSwap (Polygon)** para listar o nosso TVL oficial no DeFiLlama!
+9. **DexScreener & GeckoTerminal:** indexam automaticamente os pares na Polygon assim que há swaps contínuos em `SING/POL` (`0x3a53206978827cec121de45b71e955e77a151eb4`) — e o *Enhanced Token Info* é opcional.
+10. **CoinGecko (Grátis):** `https://www.coingecko.com/en/request-form` — usar todos os dados e Supply APIs prontos em `LISTING_KIT.md`!
+11. **CoinMarketCap (Grátis):** `https://support.coinmarketcap.com/hc/en-us/requests/new` → *Add cryptoasset* + *Add DEX* (usar `LISTING_KIT.md`).
+

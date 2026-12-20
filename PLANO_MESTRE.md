@@ -68,12 +68,13 @@ Toda vez que você acrescentar novos POL antes do lançamento oficial, aplique s
 
 ---
 
-## 🚀 FASE 5 — Lançamento Oficial, Comunidade & Listagens
+## 🚀 FASE 5 — Lançamento Oficial (**25/12/2026** 🎄), Comunidade & Listagens
 
-1. **Estreia da Thread Oficial** no **`@SignoSwap`** (X) + **Mensagem Fixada** atualizada para `https://signoswap.com.br` no Canal e no Grupo `SignoSwap Comunidade` (tudo pronto em `MARKETING_KIT.md`).
-2. **Campanha de 13 Dias — "O Despertar do Zodíaco"** (1 card por dia da pasta `imagem/`, do Dia 0 ao Dia 12, gerando volume orgânico e cunhagem de NFTs com queima real de 50%!).
-3. **Embaixadores no Telegram (`/convidar` + `/topconvites`):** premiar os Top 3 que mais trouxerem membros reais com `$SING` ou 1 NFT Guardião.
-4. **Listagem Gratuita no CoinGecko & CoinMarketCap:** assim que houver volume diário orgânico contínuo e dezenas/centenas de holders reais, enviar os formulários oficiais usando o dossiê completo em `LISTING_KIT.md`!
+1. **Contagem Regressiva de 5 Dias (20/12 → 24/12/2026):** 1 post por dia no X `@SignoSwap` e Canal `t.me/SignoSwap` (todos prontos no topo do `MARKETING_KIT.md`: 20/12 Data + 20/20 contratos · 21/12 Cofres 90% · 22/12 NFTs 13/13 + 85k burn · 23/12 SignoFarm 1M SING · 24/12 Enquete Batalha dos Elementos).
+2. **Estreia Oficial em 25/12/2026:** Post de Transparência ("100% testado na Polygon") + Thread Oficial de 6 tweets fixada no `@SignoSwap` + Mensagem Fixada atualizada em `t.me/SignoSwap`.
+3. **Campanha de 12 Dias (26/12 em diante) — "Um Signo por Dia":** 1 card por dia da pasta `imagem/` (`01-Aries.jpg` até `12-Peixes.jpg`), gerando volume orgânico e cunhagem de NFTs com queima real de 50%!
+4. **Embaixadores no Telegram (`/convidar` + `/topconvites`):** premiar os Top 3 que mais trouxerem membros reais com `$SING` ou 1 NFT Guardião.
+5. **Listagem Gratuita no CoinGecko & CoinMarketCap:** assim que houver volume diário orgânico contínuo e dezenas/centenas de holders reais, enviar os formulários oficiais usando o dossiê completo em `LISTING_KIT.md`!
 
 ---
 
