@@ -10,6 +10,7 @@ import {
   NFT_NAMES,
   SCAM_PATTERNS,
   SITE_URL,
+  TELEGRAM_URL,
   TOXIC_PATTERNS,
   X_URL
 } from "./config.js";
@@ -74,11 +75,15 @@ const MAIN_BUTTONS = {
     ],
     [
       { text: "🛡️ Cofres & Contratos", url: `${SITE_URL}/sobre.html` },
-      { text: "📈 DexScreener", url: `https://dexscreener.com/polygon/${CONTRACTS.singPolPair}` }
+      { text: "🔍 Pool SING/POL", url: `${EXPLORER_URL}/address/${CONTRACTS.singPolPair}` }
     ],
     [
       { text: "🌊 OpenSea", url: `https://opensea.io/assets/matic/${CONTRACTS.nft}/0` },
-      { text: "🐦 X @SignoSwap", url: X_URL }
+      { text: "💻 GitHub", url: GITHUB_URL }
+    ],
+    [
+      { text: "🐦 X @SignoSwap", url: X_URL },
+      { text: "✈️ Canal @SignoSwap", url: TELEGRAM_URL }
     ]
   ]
 };
@@ -242,7 +247,7 @@ async function handlePreco(token, chatId, replyTo, env) {
       reply_markup: {
         inline_keyboard: [[
           { text: "🔄 Comprar $SING", url: `${SITE_URL}/` },
-          { text: "📈 Gráfico DexScreener", url: `https://dexscreener.com/polygon/${CONTRACTS.singPolPair}` }
+          { text: "🔍 Pool no Polygonscan", url: `${EXPLORER_URL}/address/${CONTRACTS.singPolPair}` }
         ]]
       }
     });
@@ -815,7 +820,7 @@ export async function runOnChainAnnouncer(env, store) {
           reply_markup: {
             inline_keyboard: [[
               { text: "🔄 Comprar $SING", url: `${SITE_URL}/` },
-              { text: "📈 DexScreener", url: `https://dexscreener.com/polygon/${CONTRACTS.singPolPair}` }
+              { text: "🔍 Ver Tx (Polygonscan)", url: `${EXPLORER_URL}/tx/${b.txHash}` }
             ]]
           }
         });

@@ -78,6 +78,7 @@ Verify every contract yourself:
 🌐 DEX: https://signoswap.com.br/
 🎴 NFTs: https://signoswap.com.br/nfts.html
 📊 Cofres & Contratos: https://signoswap.com.br/sobre.html
+🐦 X: https://x.com/SignoSwap · ✈️ Telegram: https://t.me/SignoSwap
 ```
 
 ---
@@ -99,8 +100,10 @@ A 1ª corretora descentralizada (DEX) dos 12 Signos do Zodíaco + token nativo $
 • 🌐 DEX & Farm: https://signoswap.com.br/
 • 🎴 Galeria & Mint NFT: https://signoswap.com.br/nfts.html
 • 🛡️ Transparência & Cofres ao vivo: https://signoswap.com.br/sobre.html
-• 📈 Gráfico $SING/POL (DexScreener): https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4
+• 🔍 Pool $SING/POL (Polygonscan): https://polygonscan.com/address/0x3a53206978827cec121de45b71e955e77a151eb4
 • 🌊 OpenSea (Coleção Oficial): https://opensea.io/assets/matic/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe/0
+• 🐦 X Oficial: https://x.com/SignoSwap
+• ✈️ Telegram Oficial: https://t.me/SignoSwap
 • 💻 Código Aberto (GitHub): https://github.com/signoswap/SignoSwap
 
 📜 CONTRATO $SING (POLYGON):
@@ -197,7 +200,8 @@ Acompanhe o ranking ao vivo por TVL, gráficos on-chain e simulador de LP direto
 🌐 DEX & Farm: https://signoswap.com.br/
 🎴 NFTs (50% Burn): https://signoswap.com.br/nfts.html
 🛡️ Cofres & Contratos: https://signoswap.com.br/sobre.html
-📈 DexScreener: https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4
+🔍 Pool SING/POL: https://polygonscan.com/address/0x3a53206978827cec121de45b71e955e77a151eb4
+✈️ Telegram: https://t.me/SignoSwap
 💻 GitHub: https://github.com/signoswap/SignoSwap
 
 Comenta aqui: qual é o SEU signo? 👇✦
@@ -279,7 +283,8 @@ Track real-time TVL rankings, Chainlink POL/USD pricing, interactive on-chain ch
 🌐 DEX & Farm: https://signoswap.com.br/
 🎴 NFT Mint (50% Burn): https://signoswap.com.br/nfts.html
 🛡️ Vaults & Contracts: https://signoswap.com.br/sobre.html
-📈 DexScreener: https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4
+🔍 Pool SING/POL: https://polygonscan.com/address/0x3a53206978827cec121de45b71e955e77a151eb4
+✈️ Telegram: https://t.me/SignoSwap
 💻 Open Source: https://github.com/signoswap/SignoSwap
 
 Drop your zodiac sign below 👇✦

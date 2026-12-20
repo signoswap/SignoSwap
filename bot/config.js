@@ -2,6 +2,7 @@
 
 export const SITE_URL = "https://signoswap.com.br";
 export const X_URL = "https://x.com/SignoSwap";
+export const TELEGRAM_URL = "https://t.me/SignoSwap";
 export const GITHUB_URL = "https://github.com/signoswap/SignoSwap";
 export const EXPLORER_URL = "https://polygonscan.com";
 export const RPC_URL = "https://polygon-bor-rpc.publicnode.com";

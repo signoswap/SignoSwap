@@ -3110,14 +3110,14 @@
       actions.appendChild(expLink);
 
       if (NET.chainId === 137 && r.pairAddr && r.pairAddr !== ethers.ZeroAddress) {
-        const dexLink = document.createElement("a");
-        dexLink.className = "pill-btn icon-only";
-        dexLink.href = `https://dexscreener.com/polygon/${r.pairAddr}`;
-        dexLink.target = "_blank";
-        dexLink.rel = "noopener noreferrer";
-        dexLink.textContent = "📊";
-        dexLink.title = "DexScreener";
-        actions.appendChild(dexLink);
+        const pairLink = document.createElement("a");
+        pairLink.className = "pill-btn icon-only";
+        pairLink.href = `${NET.explorer}/address/${r.pairAddr}`;
+        pairLink.target = "_blank";
+        pairLink.rel = "noopener noreferrer";
+        pairLink.textContent = "🔍";
+        pairLink.title = "Pool (Polygonscan)";
+        actions.appendChild(pairLink);
       }
 
       card.appendChild(actions);
@@ -3530,13 +3530,13 @@
     acts.appendChild(lq);
 
     if (NET.chainId === 137 && row.pairAddr && row.pairAddr !== ethers.ZeroAddress) {
-      const ds = document.createElement("a");
-      ds.className = "pill-btn";
-      ds.href = `https://dexscreener.com/polygon/${row.pairAddr}`;
-      ds.target = "_blank";
-      ds.rel = "noopener noreferrer";
-      ds.textContent = "📊 DexScreener";
-      acts.appendChild(ds);
+      const lpScan = document.createElement("a");
+      lpScan.className = "pill-btn";
+      lpScan.href = `${NET.explorer}/address/${row.pairAddr}`;
+      lpScan.target = "_blank";
+      lpScan.rel = "noopener noreferrer";
+      lpScan.textContent = "🔍 Pool (Polygonscan)";
+      acts.appendChild(lpScan);
     }
 
     const ps = document.createElement("a");

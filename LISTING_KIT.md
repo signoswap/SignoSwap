@@ -25,14 +25,16 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 
 ---
 
-## 3) Indexadores Imediatos (Grátis — já ativos on-chain)
+## 3) Indexadores & Exploradores On-Chain
 
-- **DexScreener (`SING/POL`):**
-  `https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4`
-- **GeckoTerminal (`SING/POL`):**
-  `https://www.geckoterminal.com/polygon_pos/pools/0x3a53206978827cec121de45b71e955e77a151eb4`
-- **DexScreener (`ARIES/POL`):**
-  `https://dexscreener.com/polygon/0x28694ee80ca61481f59320923679f89fc11ece54`
+- **Polygonscan (`SING/POL` Pool — 100% ativo ao vivo):**
+  `https://polygonscan.com/address/0x3a53206978827cec121de45b71e955e77a151eb4`
+- **Polygonscan (`SING` Token):**
+  `https://polygonscan.com/token/0xC127c34e3b974eb58998Ad3E50377b07417d7afD`
+- **DexScreener & GeckoTerminal (Importante!):**
+  Como a SignoSwap opera com sua própria **Factory Uniswap V2 independente (`0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE`)**, o DexScreener e o GeckoTerminal não indexam a pool automaticamente (mostram *"Token or Pair Not Found"*) até que a DEX seja integrada oficialmente ou exista liquidez em uma DEX já indexada (ex.: QuickSwap).
+  - **Opção A (Grátis — integrar a DEX SignoSwap):** solicitar inclusão da Factory `0x0a7F2c973A3d4f26abE9375F4dCDd862ff33e0EE` no formulário oficial da GeckoTerminal/CoinGecko e no suporte do DexScreener assim que houver volume diário recorrente.
+  - **Opção B (Opcional — espelho imediato):** criar uma pequena pool secundária `SING/POL` na QuickSwap V2 se quiser gráfico no DexScreener imediatamente.
 
 ---
 
@@ -52,6 +54,7 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 - **NFT Collection Page:** `https://signoswap.com.br/nfts.html`
 - **OpenSea Collection:** `https://opensea.io/assets/matic/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe/0`
 - **X (Twitter):** `https://x.com/SignoSwap`
+- **Telegram:** `https://t.me/SignoSwap`
 - **Official Token List (Uniswap Standard):** `https://signoswap.com.br/tokenlist.json`
 - **Total Supply API (Plain Text):** `https://signoswap.com.br/supply/total.txt`
 - **Circulating Supply API (Plain Text):** `https://signoswap.com.br/supply/circulating.txt`
@@ -69,7 +72,7 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 
 ### Checklist antes de enviar ao CoinGecko / CoinMarketCap
 - [x] Domínio próprio `https://signoswap.com.br` conectado com HTTPS e Supply API no ar.
-- [ ] Perfis oficiais no **X (`@SignoSwap`)** e **Telegram** ativos com postagens reais.
+- [ ] Perfis oficiais no **X (`@SignoSwap`)** e **Telegram (`https://t.me/SignoSwap`)** ativos com postagens reais.
 - [ ] Pool `SING/POL` com liquidez saudável e **volume diário orgânico real** (nunca faça wash trading).
 - [ ] Dezenas/centenas de holders reais distribuídos na Polygon.
 - [ ] Atualizar `public/supply/circulating.txt` sempre que liberar mais tokens em circulação.

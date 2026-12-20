@@ -13,7 +13,8 @@
   <a href="https://signoswap.com.br/nfts.html"><strong>🎴 NFTs (50% Burn)</strong></a> ·
   <a href="https://signoswap.com.br/sobre.html"><strong>📖 Sobre & Cofres</strong></a> ·
   <a href="https://x.com/SignoSwap"><strong>𝕏 @SignoSwap</strong></a> ·
-  <a href="https://dexscreener.com/polygon/0x3a53206978827cec121de45b71e955e77a151eb4"><strong>📈 DexScreener</strong></a> ·
+  <a href="https://t.me/SignoSwap"><strong>✈️ Telegram @SignoSwap</strong></a> ·
+  <a href="https://polygonscan.com/address/0x3a53206978827cec121de45b71e955e77a151eb4"><strong>🔍 Pool SING/POL</strong></a> ·
   <a href="https://opensea.io/assets/matic/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe/0"><strong>🌊 OpenSea</strong></a>
 </p>
 

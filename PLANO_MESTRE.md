@@ -25,7 +25,7 @@
 
 ---
 
-## ⚙️ FASE 2 — Polimento Técnico & Ecossistema (`v27` + `v28` + App Android `v1.1.0`)
+## ✅ FASE 2 — Polimento Técnico & Ecossistema (`v27`–`v30` + App Android `v1.1.0`) — **100% CONCLUÍDA!**
 
 - [x] **Supply API (`v27`):** `total.txt` (`9999975000`), `circulating.txt` (`1050150`) e `sing.json` no ar em `signoswap.com.br`
 - [x] **SEO, Segurança & Selo Guardião (`v28`):** `robots.txt`, `sitemap.xml`, canonicals, headers HTTP, Selo **`👑 Guardião`** e Placar **`🔥 25.000 $SING queimados`** ao vivo
@@ -34,7 +34,7 @@
 - [x] **App Android `v1.1.0`:** atualizado para **`https://signoswap.com.br`** (`versionCode 2`, `versionName "1.1.0"`, `.aab` + `.apk` prontos em `android-app/release/` e `PLAYSTORE_LISTING.md` atualizado)
 - [x] **Vitrine Institucional (`v29`):** `sobre.html` com leitura ao vivo de queima on-chain + links da Supply API/DexScreener/OpenSea, `README.md` atualizado (19/19 contratos) e `LISTING_KIT.md` sincronizado
 - [x] **Higiene de Segurança do Bot:** token rotacionado no `@BotFather`, salvo criptografado na Cloudflare e Webhook reconectado (`ok: true`)!
-- [ ] **Link oficial do Telegram no rodapé do site** *(estrutura 100% plug-and-play já pronta em `public/config.js` → basta preencher `telegramUrl` assim que definir o `@username` público do Canal/Grupo!)*
+- [x] **Link oficial do Telegram no site (`v30`):** `https://t.me/SignoSwap` ativado em `public/config.js`, no rodapé de todas as páginas (`index.html`, `nfts.html`, `sobre.html`), no hero de `sobre.html`, no `README.md`, `LISTING_KIT.md` e `MARKETING_KIT.md`!
 
 ---
 
