@@ -10,8 +10,8 @@
 - ✅ **Segurança On-Chain:** **19/19 contratos verificados** no Sourcify + **90% de todo o ecossistema travado** (`9 bi SING` + `10,8 bi` dos 12 Signos = `19,8 bilhões` travados nos Cofres com teto de `1,5%/mês` + queima pública de `3%` a cada 6 meses)
 - ✅ **Deflação Real Comprovada:** `25.000 SING` já queimados para sempre via `SignoZodiacNFT` (`50% burn` por mint) + Selo **`👑 Guardião`** e Placar de Queima ao vivo na DEX (`v28`)
 - ✅ **Bot Guardião 24/7:** `@SignoSwapGuardiaoBot` rodando grátis na Cloudflare com memória permanente **`GUARDIAN_KV`** (Canal + Grupo `SignoSwap Comunidade`)
-- ✅ **13/13 Pools Reforçadas + 14/14 Farms 100% em Stake:** TVL DEX **`2.443,4 POL (≈ US$ 148,73)`** · TVL Farm **`4.443,4 POL (≈ US$ 270,47)`** · `0,00 LP` parado!
-- 💰 **Caixa Livre Seguro na Carteira:** **`92,28 POL`**
+- ✅ **13/13 Pools Reforçadas + 14/14 Farms 100% em Stake (Rodada 1 da Fase 3 concluída!):** TVL DEX **`3.619,4 POL (≈ US$ 213,20)`** · TVL Farm **`5.619,4 POL (≈ US$ 331,00)`** · `0,00 LP` parado!
+- 💰 **Caixa Livre Seguro na Carteira:** **`62,08 POL`**
 
 ---
 
@@ -39,6 +39,8 @@
 ---
 
 ## 🛡️ FASE 3 — Acumulação Calma Pré-Lançamento (Marco 2: Blindagem Anti-Baleia)
+
+- [x] **Rodada 1 (20/12/2026):** `SING/POL` → **`1.381 POL`** (`TVL 2.762 POL`), 12 Signos → **`32` a `72,7 POL`** (`TVL 64` a `145,4 POL`), **14/14 farms 100% em stake** (`5.619,4 POL` TVL Farm · `62,08 POL` livres)!
 
 Toda vez que você acrescentar novos POL antes do lançamento oficial, aplique sempre a **Regra 65 / 30 / 5** (e deposite os LPs novos no `SignoFarm`):
 
