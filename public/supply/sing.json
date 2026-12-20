@@ -28,6 +28,7 @@
     "treasuryVault": "0x122276979c0752f37a3731d4f445c1a1effa9037",
     "zodiacMultiVault": "0xBD912F5c66ce70f68790340dA0CA69740371deE2",
     "zodiacNft": "0x18cED74dc2D60F47C662889B8dB99E29a424DFfe",
+    "lpLocker": "0x6B47F469F031C5c5F2626CFC5EE24a89B88B3555",
     "singPolPair": "0x3a53206978827cec121de45b71e955e77a151eb4",
     "treasuryAddress": "0x43B7C63e457Aac6f644a14ECdaafAfEe72AEa82B"
   },

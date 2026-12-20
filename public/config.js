@@ -25,6 +25,7 @@ window.SIGNOSWAP_CONFIG = {
       vault: "", // endereço do SignoTreasuryVault (veja contracts/VAULT_DEPLOY.md)
       multiVault: "", // endereço do SignoMultiVault (12 signos — veja contracts/MULTIVAULT_DEPLOY.md)
       nft: "", // endereço do SignoZodiacNFT ERC-1155 (veja contracts/NFT_DEPLOY.md)
+      locker: "", // endereço do SignoLocker Timelock (contracts/SignoLocker.sol)
       tokenFactory: "", // ex.: 0x...
       tokens: {
         usdc: "",
@@ -62,6 +63,7 @@ window.SIGNOSWAP_CONFIG = {
       vault: "0x122276979c0752f37a3731d4f445c1a1effa9037",
       multiVault: "0xBD912F5c66ce70f68790340dA0CA69740371deE2",
       nft: "0x18cED74dc2D60F47C662889B8dB99E29a424DFfe",
+      locker: "0x6B47F469F031C5c5F2626CFC5EE24a89B88B3555",
       tokenFactory: "",
       tokens: {
         usdc: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",

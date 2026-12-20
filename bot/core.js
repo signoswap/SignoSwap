@@ -345,12 +345,13 @@ async function handleSignos(token, chatId, replyTo, env) {
 async function handleContratos(token, chatId, replyTo) {
   const text =
     `🛡️ <b>CONTRATOS OFICIAIS — SIGNOSWAP (POLYGON 137)</b>\n` +
-    `<i>Todos os 19/19 contratos são 100% verificados no Sourcify!</i>\n\n` +
+    `<i>Todos os 20/20 contratos são 100% verificados no Sourcify!</i>\n\n` +
     `✦ <b>Token $SING:</b>\n<code>${CONTRACTS.sing}</code>\n` +
     `🌾 <b>SignoFarm (14 Pools):</b>\n<code>${CONTRACTS.farm}</code>\n` +
     `🔒 <b>SignoTreasuryVault (90% SING):</b>\n<code>${CONTRACTS.vault}</code>\n` +
     `🔒 <b>SignoMultiVault (90% 12 Signos):</b>\n<code>${CONTRACTS.multiVault}</code>\n` +
     `🎴 <b>SignoZodiacNFT (ERC-1155):</b>\n<code>${CONTRACTS.nft}</code>\n` +
+    `🔐 <b>SignoLocker (Timelock LP):</b>\n<code>${CONTRACTS.locker}</code>\n` +
     `🔄 <b>Router V2:</b>\n<code>${CONTRACTS.router}</code>\n` +
     `🏭 <b>Factory V2:</b>\n<code>${CONTRACTS.factory}</code>\n\n` +
     `⚠️ <b>Nunca confie em contratos enviados no privado!</b>`;

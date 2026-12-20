@@ -4838,6 +4838,7 @@
       { label: "SignoTreasuryVault (SING Lock & Burn)", addr: NET.vault },
       { label: "SignoMultiVault (12 Signos Lock & Burn)", addr: NET.multiVault },
       { label: "SignoZodiacNFT (ERC-1155)", addr: NET.nft },
+      { label: "SignoLocker (LP & Token Timelock)", addr: NET.locker },
       { label: "WPOL / WMATIC", addr: NET.wmatic },
       { label: "Chainlink POL/USD", addr: NET.polUsdFeed },
       { label: "Multicall3", addr: NET.multicall3 }

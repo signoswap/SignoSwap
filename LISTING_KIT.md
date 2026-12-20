@@ -66,6 +66,7 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 - **Anti-Inflation Treasury Vault (Lock & Burn):** `https://polygonscan.com/address/0x122276979c0752f37a3731d4f445c1a1effa9037`
 - **Zodiac 12-Token MultiVault (Lock & Burn):** `https://polygonscan.com/address/0xBD912F5c66ce70f68790340dA0CA69740371deE2`
 - **Zodiac Guardians NFT (ERC-1155, 50% SING Burn):** `https://polygonscan.com/address/0x18cED74dc2D60F47C662889B8dB99E29a424DFfe`
+- **LP & Token Timelock (`SignoLocker`, Sourcify exact_match):** `https://polygonscan.com/address/0x6B47F469F031C5c5F2626CFC5EE24a89B88B3555`
 - **Logo (512x512 PNG):** `https://signoswap.com.br/icon-512.png`
 - **Project Description (EN):**
   > SignoSwap is a 100% non-custodial Uniswap V2-based decentralized exchange (DEX) on Polygon PoS featuring all 12 zodiac sign ERC-20 tokens alongside its deflationary native utility and farming token SING. All 19/19 smart contracts are verified on Sourcify, 90% of the ecosystem supply (19.8B tokens) is locked in auditable anti-inflation vaults with semi-annual 3% public burns, and the official ERC-1155 Zodiac Guardians NFT collection permanently burns 50% of every SING mint on-chain. The platform also includes multi-hop routing, live Chainlink POL/USD pricing, an interactive Zodiac & Elements Battle analytics dashboard, and SignoFarm (a pre-funded, zero-fee staking contract distributing 1,000,000 SING across 14 liquidity pools in Season 1).
