@@ -8,7 +8,7 @@
 
 - ✅ **Domínio Oficial:** `https://signoswap.com.br` (HTTPS ativo, Reown Allowlisted, Escudo Verde na Trust Wallet, SEO `robots.txt` + `sitemap.xml`, headers de segurança HTTP)
 - ✅ **Segurança On-Chain:** **19/19 contratos verificados** no Sourcify + **90% de todo o ecossistema travado** (`9 bi SING` + `10,8 bi` dos 12 Signos = `19,8 bilhões` travados nos Cofres com teto de `1,5%/mês` + queima pública de `3%` a cada 6 meses)
-- ✅ **Deflação Real Comprovada:** `25.000 SING` já queimados para sempre via `SignoZodiacNFT` (`50% burn` por mint) + Selo **`👑 Guardião`** e Placar de Queima ao vivo na DEX (`v28`)
+- ✅ **Deflação Real Comprovada:** **`85.000 SING` já queimados para sempre** via `SignoZodiacNFT` (**13/13 NFTs cunhados** — coleção completa no OpenSea!) + Selo **`👑 Guardião`** e Placar de Queima ao vivo na DEX (`v30`)
 - ✅ **Bot Guardião 24/7:** `@SignoSwapGuardiaoBot` rodando grátis na Cloudflare com memória permanente **`GUARDIAN_KV`** (Canal + Grupo `SignoSwap Comunidade`)
 - ✅ **13/13 Pools Reforçadas + 14/14 Farms 100% em Stake (Rodada 1 da Fase 3 concluída!):** TVL DEX **`3.619,4 POL (≈ US$ 213,20)`** · TVL Farm **`5.619,4 POL (≈ US$ 331,00)`** · `0,00 LP` parado!
 - 💰 **Caixa Livre Seguro na Carteira:** **`62,08 POL`**
@@ -63,7 +63,7 @@ Toda vez que você acrescentar novos POL antes do lançamento oficial, aplique s
 ## 🔒 FASE 4 — Selo de Confiança Máxima (Antes da Divulgação Pesada)
 
 - [ ] **Travar parte dos LPs de `SING/POL` (`contracts/SignoLocker.sol`):** travar ex. `50%` dos LP tokens de `SING/POL` por 6 ou 12 meses em contrato imutável verificado → gera o selo de **Liquidez Travada** no DexScreener / GeckoTerminal e elimina qualquer desconfiança de investidores grandes!
-- [ ] **Vitrine NFT no OpenSea:** opcionalmente cunhar mais alguns Guardiões dos Signos para mostrar a coleção variada no OpenSea e aumentar ainda mais o contador público de `$SING` queimados!
+- [x] **Vitrine NFT Completa no OpenSea (20/12/2026):** **13/13 Guardiões cunhados** (`#0` SING Lendário + `#1` Áries até `#12` Peixes) → **`85.000 $SING` queimados para sempre** (supply reduzido para `9.999.915.000 SING`)!
 
 ---
 
