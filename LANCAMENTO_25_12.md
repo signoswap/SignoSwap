@@ -4,6 +4,7 @@
 > - 🌐 **DEX Oficial:** https://signoswap.com.br
 > - 🦙 **DeFiLlama (AO VIVO):** https://defillama.com/protocol/signoswap
 > - 📊 **Gráfico `$SING` no GeckoTerminal (CoinGecko):** https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e
+> - 🦅 **Gráfico `$SING` no DexScreener (AO VIVO):** https://dexscreener.com/polygon/0xca5b05dbbd957a54597929bd5b7b1e57a132711e
 > - 🌊 **OpenSea (13/13 Guardiões):** https://opensea.io/collection/signoswap-zodiac-guardians
 > - ✈️ **Canal Oficial Telegram:** https://t.me/SignoSwap *(tudo que postar aqui replica sozinho na Comunidade!)*
 > - 𝕏 **Perfil Oficial X:** https://x.com/SignoSwap
@@ -36,8 +37,9 @@ Feliz Natal à comunidade! Diferente de projetos que só fazem promessas, a Sign
 ✅ LISTADA AO VIVO NA DEFILLAMA 🦙
 👉 https://defillama.com/protocol/signoswap
 
-✅ GRÁFICO DO $SING AO VIVO NO GECKOTERMINAL (COINGECKO) 📊
-👉 https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e
+✅ GRÁFICO DO $SING AO VIVO NO GECKOTERMINAL & DEXSCREENER 📊🦅
+👉 GeckoTerminal: https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e
+👉 DexScreener: https://dexscreener.com/polygon/0xca5b05dbbd957a54597929bd5b7b1e57a132711e
 
 ✅ 20/20 CONTRATOS VERIFICADOS NO SOURCIFY (100% OPEN SOURCE)
 Código aberto auditável no GitHub — incluindo Factory, Router, SignoFarm, Cofres Anti-Inflação, SignoZodiacNFT e SignoLocker!

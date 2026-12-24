@@ -40,7 +40,8 @@
     "tokenList": "https://signoswap.com.br/tokenlist.json",
     "nftCollection": "https://signoswap.com.br/nft/metadata/collection.json",
     "defillama": "https://defillama.com/protocol/signoswap",
-    "geckoterminal": "https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e"
+    "geckoterminal": "https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e",
+    "dexscreener": "https://dexscreener.com/polygon/0xca5b05dbbd957a54597929bd5b7b1e57a132711e"
   },
   "updatedAt": "2026-12-24T20:15:00.000Z"
 }
