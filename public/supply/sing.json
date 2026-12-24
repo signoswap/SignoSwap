@@ -8,13 +8,14 @@
   "maxSupply": "10000000000",
   "totalSupply": "9999915000",
   "burnedSupply": "85000",
-  "circulatingSupply": "1069050",
+  "circulatingSupply": "1078050",
   "breakdown": {
     "lockedInTreasuryVault": "9000000000",
     "signoFarmSeason1": "1000000",
-    "singPolLiquidityPool": "69050",
+    "singPolLiquidityPool": "74050",
+    "quickswapMirrorPool": "4000",
     "burnedViaNftMint": "85000",
-    "treasuryWalletReserve": "998845950"
+    "treasuryWalletReserve": "998836950"
   },
   "vaultSchedule": {
     "releaseCapMonthlyPct": "1.5% (decreasing on remaining balance)",
@@ -30,13 +31,16 @@
     "zodiacNft": "0x18cED74dc2D60F47C662889B8dB99E29a424DFfe",
     "lpLocker": "0x6B47F469F031C5c5F2626CFC5EE24a89B88B3555",
     "singPolPair": "0x3a53206978827cec121de45b71e955e77a151eb4",
+    "quickswapSingPolPair": "0xca5b05dbbd957a54597929bd5b7b1e57a132711e",
     "treasuryAddress": "0x43B7C63e457Aac6f644a14ECdaafAfEe72AEa82B"
   },
   "endpoints": {
     "totalSupplyText": "https://signoswap.com.br/supply/total.txt",
     "circulatingSupplyText": "https://signoswap.com.br/supply/circulating.txt",
     "tokenList": "https://signoswap.com.br/tokenlist.json",
-    "nftCollection": "https://signoswap.com.br/nft/metadata/collection.json"
+    "nftCollection": "https://signoswap.com.br/nft/metadata/collection.json",
+    "defillama": "https://defillama.com/protocol/signoswap",
+    "geckoterminal": "https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e"
   },
-  "updatedAt": "2026-12-20T21:54:00.000Z"
+  "updatedAt": "2026-12-24T20:15:00.000Z"
 }
