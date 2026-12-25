@@ -27,7 +27,7 @@
 ## 🌅 ONDA 1 — ABERTURA OFICIAL (`12h00 EM PONTO — MEIO-DIA BRT!!`)
 
 ### 1️⃣ 📢 Comunicado Oficial no Canal Telegram (`SignoSwap` — FIXAR NO TOPO!)
-*(Anexar imagem: `imagem/00-SignoSwap-SING.jpg`)*
+*(Anexar GIF animado: `imagem/gifs/00-SignoSwap-SING.gif`)*
 
 ```text
 🎄🚀 É OFICIAL!! A SIGNOSWAP ESTÁ ABERTA AO PÚBLICO NA POLYGON!! (25/12/2026) ✦
@@ -74,7 +74,7 @@ Qual signo vai liderar a Batalha dos Elementos hoje? Bem-vindos à SignoSwap! �
 ### 2️⃣ 𝕏 Thread Oficial de Lançamento no X (`@SignoSwap` — 6 Tweets já dentro do limite de 280 chars!)
 > **Como postar a Thread no X:** cole o Tweet 1, anexe `imagem/00-SignoSwap-SING.jpg`, clique no botão **`+`** (adicionar outro post) para colar o Tweet 2, depois **`+`** para o 3, até o 6 — e clique em **Post all**! Depois clique nos **`...`** do Tweet 1 → **Fixar no perfil (Pin)**.
 
-#### Tweet 1/6 *(Anexar `imagem/00-SignoSwap-SING.jpg`)*
+#### Tweet 1/6 *(Anexar `imagem/gifs/00-SignoSwap-SING.gif`)*
 ```text
 🚀 É OFICIAL! A SIGNOSWAP ESTÁ ABERTA AO PÚBLICO NA POLYGON! (25/12/2026) 🎄✦
 
@@ -101,7 +101,7 @@ https://signoswap.com.br/sobre.html
 
 ✅ @DefiLlama: https://defillama.com/protocol/signoswap
 ✅ Gráfico $SING (@GeckoTerminal): https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e
-✅ 13/13 pools ativas (+4.059 POL TVL) + Chainlink POL/USD!
+✅ 13/13 pools ativas (+5.410 POL TVL) + Chainlink POL/USD!
 ```
 
 #### Tweet 4/6

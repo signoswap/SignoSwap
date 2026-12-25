@@ -8,14 +8,14 @@
   "maxSupply": "10000000000",
   "totalSupply": "9999915000",
   "burnedSupply": "85000",
-  "circulatingSupply": "1078050",
+  "circulatingSupply": "1090888",
   "breakdown": {
     "lockedInTreasuryVault": "9000000000",
     "signoFarmSeason1": "1000000",
-    "singPolLiquidityPool": "74050",
-    "quickswapMirrorPool": "4000",
+    "singPolLiquidityPool": "81029",
+    "quickswapMirrorPool": "9859",
     "burnedViaNftMint": "85000",
-    "treasuryWalletReserve": "998836950"
+    "treasuryWalletReserve": "998824112"
   },
   "vaultSchedule": {
     "releaseCapMonthlyPct": "1.5% (decreasing on remaining balance)",
@@ -43,5 +43,5 @@
     "geckoterminal": "https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e",
     "dexscreener": "https://dexscreener.com/polygon/0xca5b05dbbd957a54597929bd5b7b1e57a132711e"
   },
-  "updatedAt": "2026-12-24T20:15:00.000Z"
+  "updatedAt": "2026-12-25T12:10:00.000Z"
 }
