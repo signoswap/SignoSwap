@@ -1,4 +1,4 @@
-# 🎄🚀 ROTEIRO OFICIAL DE LANÇAMENTO — SIGNOSWAP (`25/12/2026`)
+# 🎄🚀 ROTEIRO OFICIAL DE LANÇAMENTO — SIGNOSWAP (`25/12/2026` · **12h00 EM PONTO!**)
 
 > **Tudo testado, verificado e AO VIVO na Polygon Mainnet antes da abertura ao público!**
 > - 🌐 **DEX Oficial:** https://signoswap.com.br
@@ -13,7 +13,7 @@
 
 ---
 
-## ✅ CHECKLIST RÁPIDO ANTES DE PUBLICAR (09h–10h BRT)
+## ✅ CHECKLIST RÁPIDO ANTES DO MEIO-DIA (`08h30–11h45 BRT`)
 
 1. Confirmar que o último deploy do site (`38e7903`, com os botões **🦙 DeFiLlama** e **📊 Gráfico `$SING`**) já foi rodado no Cloud Shell:
    ```bash
@@ -24,7 +24,7 @@
 
 ---
 
-## 🌅 ONDA 1 — ABERTURA OFICIAL (10h–12h BRT)
+## 🌅 ONDA 1 — ABERTURA OFICIAL (`12h00 EM PONTO — MEIO-DIA BRT!!`)
 
 ### 1️⃣ 📢 Comunicado Oficial no Canal Telegram (`SignoSwap` — FIXAR NO TOPO!)
 *(Anexar imagem: `imagem/00-SignoSwap-SING.jpg`)*
