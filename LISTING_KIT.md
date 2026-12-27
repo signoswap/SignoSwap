@@ -56,6 +56,7 @@ Travar uma parte da reserva de `SING` (ou LP tokens de `SING/POL`) em contrato a
 - **X (Twitter):** `https://x.com/SignoSwap`
 - **Telegram:** `https://t.me/SignoSwap`
 - **Medium (Official Blog):** `https://medium.com/@signoswap`
+- **BitcoinTalk Official `[ANN]`:** `https://bitcointalk.org/index.php?topic=5604341.0`
 - **DeFiLlama (Live):** `https://defillama.com/protocol/signoswap`
 - **GeckoTerminal Chart:** `https://www.geckoterminal.com/polygon_pos/pools/0xca5b05dbbd957a54597929bd5b7b1e57a132711e`
 - **DexScreener Chart:** `https://dexscreener.com/polygon/0xca5b05dbbd957a54597929bd5b7b1e57a132711e`
