@@ -73,7 +73,13 @@
     "function deposit(uint256, uint256)",
     "function withdraw(uint256, uint256)",
     "function harvest(uint256)",
-    "function emergencyWithdraw(uint256)"
+    "function emergencyWithdraw(uint256)",
+    "function fundRewards(uint256, uint256)",
+    "function setPoolAllocPoint(uint256, uint256)"
+  ];
+
+  const LOCKER_ABI = [
+    "function lock(address _token, address _beneficiary, uint256 _amount, uint64 _unlockTime, string _note) returns (uint256)"
   ];
 
   const SWAP_TOPIC = ethers.id("Swap(address,uint256,uint256,uint256,uint256,address)");
@@ -4069,6 +4075,127 @@
     let singPricePol = 0;
     if (singPool && singPool.reserveToken > 0n && singPool.reservePol > 0n) {
       singPricePol = Number(ethers.formatUnits(singPool.reservePol, 18)) / Number(ethers.formatUnits(singPool.reserveToken, 18));
+    }
+
+    // Painel exclusivo do dono (invisível para visitantes) — Defesa Anti-Bot & SignoLocker
+    if (state.account && state.account.toLowerCase() === "0x43b7c63e457aac6f644a14ecdaafafee72aea82b") {
+      const pid1 = fd.pools.find((x) => x.pid === 1);
+      const extendedOk = daysLeft >= 300;
+      const weightOk = !!(pid1 && Number(pid1.allocPoint) >= 900);
+
+      const adminCard = document.createElement("div");
+      adminCard.className = "pool-item";
+      adminCard.style.borderColor = "rgba(255,213,102,0.55)";
+      adminCard.style.background = "linear-gradient(135deg, rgba(174,82,255,0.16), rgba(255,142,219,0.08))";
+
+      const ah = document.createElement("div");
+      ah.className = "pool-top";
+      const at = document.createElement("div");
+      at.className = "pool-title";
+      at.textContent = "🛡️ Defesa Anti-Bot & SignoLocker (Painel do Dono)";
+      ah.appendChild(at);
+      adminCard.appendChild(ah);
+
+      const adesc = document.createElement("div");
+      adesc.style.cssText = "font-size:0.78rem; color:#e6d4f7; margin:4px 0 10px; line-height:1.45;";
+      adesc.textContent = `Emissão atual: ${fmtNum(singPerDay, 1)} SING/dia (${daysLeft} dias) · Peso SING/POL: ${pid1 ? Number(pid1.allocPoint) : 0}. Visível apenas para sua carteira.`;
+      adminCard.appendChild(adesc);
+
+      const arow = document.createElement("div");
+      arow.style.cssText = "display:flex; flex-wrap:wrap; gap:8px;";
+
+      const btnExtend = document.createElement("button");
+      btnExtend.type = "button";
+      btnExtend.className = extendedOk ? "pill-btn" : "pill-btn primary";
+      btnExtend.disabled = extendedOk;
+      btnExtend.textContent = extendedOk ? "✅ 1) Farm estendido p/ 365 dias" : "🛡️ 1) Estender Farm p/ 365 Dias (Anti-Bot)";
+      btnExtend.addEventListener("click", async () => {
+        if (state.busy || !(await ensureNetwork())) return;
+        state.busy = true;
+        btnExtend.disabled = true;
+        try {
+          setStatus("Confirme na Trust Wallet: estender Farm para 365 dias (0 SING)...", "");
+          const farmC = new ethers.Contract(NET.farm, FARM_ABI, state.signer);
+          const tx = await farmC.fundRewards(0n, 31536000n);
+          setStatus("Transação enviada, aguardando confirmação...", "");
+          const rec = await tx.wait();
+          setStatus("✅ Farm estendido para 365 dias! Emissão anti-bot ativada!", "ok", NET.explorer + "/tx/" + rec.hash);
+          await loadFarm();
+        } catch (err) {
+          setStatus(friendlyError(err), "err");
+          btnExtend.disabled = false;
+        } finally {
+          state.busy = false;
+        }
+      });
+
+      const btnWeight = document.createElement("button");
+      btnWeight.type = "button";
+      btnWeight.className = weightOk ? "pill-btn" : "pill-btn primary";
+      btnWeight.disabled = weightOk;
+      btnWeight.textContent = weightOk ? "✅ 2) Peso SING/POL = 900" : "⚖️ 2) Peso SING/POL 300 → 900";
+      btnWeight.addEventListener("click", async () => {
+        if (state.busy || !(await ensureNetwork())) return;
+        state.busy = true;
+        btnWeight.disabled = true;
+        try {
+          setStatus("Confirme na Trust Wallet: ajustar peso SING/POL para 900...", "");
+          const farmC = new ethers.Contract(NET.farm, FARM_ABI, state.signer);
+          const tx = await farmC.setPoolAllocPoint(1n, 900n);
+          setStatus("Transação enviada, aguardando confirmação...", "");
+          const rec = await tx.wait();
+          setStatus("✅ Peso SING/POL atualizado para 900!", "ok", NET.explorer + "/tx/" + rec.hash);
+          await loadFarm();
+        } catch (err) {
+          setStatus(friendlyError(err), "err");
+          btnWeight.disabled = false;
+        } finally {
+          state.busy = false;
+        }
+      });
+
+      const btnLockQs = document.createElement("button");
+      btnLockQs.type = "button";
+      btnLockQs.className = "pill-btn";
+      btnLockQs.textContent = "🔒 3) Travar LPs QuickSwap V2 (1 Ano)";
+      btnLockQs.addEventListener("click", async () => {
+        if (state.busy || !(await ensureNetwork())) return;
+        const lockerAddr = (NET && NET.locker) || "0x6B47F469F031C5c5F2626CFC5EE24a89B88B3555";
+        const qsPairAddr = "0xca5b05dbbd957a54597929bd5b7b1e57a132711e";
+        state.busy = true;
+        btnLockQs.disabled = true;
+        try {
+          const lpC = new ethers.Contract(qsPairAddr, ERC20_ABI, state.signer);
+          const bal = await lpC.balanceOf(state.account);
+          if (bal <= 0n) {
+            setStatus("Nenhum LP QuickSwap V2 solto na carteira (já travado ou zerado).", "ok");
+            return;
+          }
+          const allow = await lpC.allowance(state.account, lockerAddr);
+          if (allow < bal) {
+            setStatus("Passo 1/2: aprove o LP QuickSwap V2 para o SignoLocker na Trust Wallet...", "");
+            const txA = await lpC.approve(lockerAddr, bal);
+            await txA.wait();
+          }
+          const unlockTs = BigInt(Math.floor(Date.now() / 1000) + 31536000);
+          setStatus("Passo 2/2: confirme o travamento de 1 ano no SignoLocker na Trust Wallet...", "");
+          const lockC = new ethers.Contract(lockerAddr, LOCKER_ABI, state.signer);
+          const txL = await lockC.lock(qsPairAddr, state.account, bal, unlockTs, "SignoSwap QuickSwap V2 SING/WPOL LP Lock 365d");
+          const rec = await txL.wait();
+          setStatus("✅ 100% dos LPs QuickSwap V2 travados por 1 ano no SignoLocker!", "ok", NET.explorer + "/tx/" + rec.hash);
+        } catch (err) {
+          setStatus(friendlyError(err), "err");
+        } finally {
+          state.busy = false;
+          btnLockQs.disabled = false;
+        }
+      });
+
+      arow.appendChild(btnExtend);
+      arow.appendChild(btnWeight);
+      arow.appendChild(btnLockQs);
+      adminCard.appendChild(arow);
+      listEl.appendChild(adminCard);
     }
 
     for (const p of fd.pools) {
