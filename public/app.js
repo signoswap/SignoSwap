@@ -5885,6 +5885,84 @@
     const stars = Array.from({ length: 150 }, () => new Star());
     const satellites = Array.from({ length: 8 }, () => new Satellite());
 
+    // 🎆 Fogos de Artifício Especial Ano Novo 2027 (desliga sozinho após 01/01/2027 23:59 BRT!)
+    const NY_END_MS = Date.parse("2027-01-02T03:00:00Z");
+    const nyActive = () => Date.now() < NY_END_MS;
+    const FW_PALETTES = [
+      ["#ffd966", "#fff1b8", "#ff9e44"], // Ouro solar
+      ["#ff8edb", "#ffb8ec", "#ae52ff"], // Neon SignoSwap
+      ["#66f0ff", "#b8ffff", "#7c8cff"], // Ciano cósmico
+      ["#78ffb4", "#c8ffe0", "#ffe066"], // Esmeralda festiva
+      ["#ff7a6b", "#ffd166", "#ff8edb"]  // Fogo estelar
+    ];
+    const rockets = [];
+    const sparks = [];
+    let nextLaunchAt = 0;
+
+    function spawnRocket(prefSide) {
+      const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+      let x;
+      if (width > 760) {
+        // Enquadra bonito dos dois lados do card e no topo em telas maiores
+        const r = prefSide !== undefined ? prefSide : Math.random();
+        if (r < 0.42) x = width * (0.06 + Math.random() * 0.24);
+        else if (r < 0.84) x = width * (0.70 + Math.random() * 0.24);
+        else x = width * (0.32 + Math.random() * 0.36);
+      } else {
+        x = width * (0.1 + Math.random() * 0.8);
+      }
+      const targetY = height * (0.10 + Math.random() * 0.40);
+      rockets.push({
+        x,
+        y: height + 10,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -(8.5 + Math.random() * 3.8),
+        targetY,
+        pal,
+        trail: []
+      });
+    }
+
+    function burstAt(x, y, pal) {
+      const count = 42 + Math.floor(Math.random() * 18);
+      const isRing = Math.random() < 0.3;
+      for (let i = 0; i < count; i++) {
+        const ang = isRing ? (i / count) * Math.PI * 2 : Math.random() * Math.PI * 2;
+        const spd = isRing ? (2.8 + Math.random() * 0.7) : (1.2 + Math.random() * 4.4);
+        sparks.push({
+          x,
+          y,
+          px: x,
+          py: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color: pal[i % pal.length],
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.012,
+          size: 1.5 + Math.random() * 1.8,
+          twinkle: Math.random() < 0.45
+        });
+      }
+    }
+
+    if (nyActive()) {
+      // Disparo festivo de boas-vindas ao abrir o site!
+      spawnRocket(0.2);
+      setTimeout(() => { if (nyActive()) spawnRocket(0.8); }, 320);
+      setTimeout(() => { if (nyActive()) spawnRocket(0.5); }, 700);
+      // Banner discreto de Ano Novo 2027 (some automaticamente após 01/01/2027)
+      const hdr = document.querySelector("header");
+      if (hdr && !$("ny2027Banner")) {
+        const b = document.createElement("div");
+        b.id = "ny2027Banner";
+        b.style.cssText = "text-align:center; font-size:0.8rem; font-weight:700; color:#ffe89c; background:linear-gradient(90deg, rgba(255,190,60,0.16), rgba(255,110,210,0.18), rgba(102,240,255,0.16)); border:1px solid rgba(255,217,102,0.45); border-radius:12px; padding:7px 12px; margin-bottom:12px; box-shadow:0 0 18px rgba(255,200,80,0.18);";
+        b.textContent = state.lang === "en"
+          ? "🎆 Happy New Year 2027! · 13/13 Pools on GeckoTerminal · BNB Chain ahead 🚀"
+          : "🎆 Feliz Ano Novo 2027! · 13/13 Pools no GeckoTerminal · BNB Chain em 2027 🚀";
+        hdr.insertAdjacentElement("afterend", b);
+      }
+    }
+
     function resize() {
       const oldW = width || 1;
       const oldH = height || 1;
@@ -5905,15 +5983,74 @@
     }
     window.addEventListener("resize", resize);
 
-    function animate() {
+    function animate(now) {
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = "rgba(26,0,43,0.3)";
       ctx.fillRect(0, 0, width, height);
       stars.forEach((s) => { s.update(); s.draw(); });
       satellites.forEach((s) => { s.update(); s.draw(); });
+
+      if (nyActive() || rockets.length > 0 || sparks.length > 0) {
+        if (nyActive() && (now || 0) >= nextLaunchAt) {
+          spawnRocket();
+          if (Math.random() < 0.35) spawnRocket();
+          nextLaunchAt = (now || 0) + 750 + Math.random() * 1150;
+        }
+        ctx.save();
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const rk = rockets[i];
+          rk.trail.push({ x: rk.x, y: rk.y });
+          if (rk.trail.length > 7) rk.trail.shift();
+          rk.x += rk.vx;
+          rk.y += rk.vy;
+          rk.vy += 0.08;
+          ctx.beginPath();
+          for (let j = 0; j < rk.trail.length; j++) {
+            const pt = rk.trail[j];
+            if (j === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.strokeStyle = rk.pal[0];
+          ctx.lineWidth = 2.2;
+          ctx.shadowColor = rk.pal[0];
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+          if (rk.y <= rk.targetY || rk.vy >= -1.2) {
+            burstAt(rk.x, rk.y, rk.pal);
+            rockets.splice(i, 1);
+          }
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.px = sp.x;
+          sp.py = sp.y;
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vx *= 0.972;
+          sp.vy = sp.vy * 0.972 + 0.055;
+          sp.alpha -= sp.decay;
+          if (sp.alpha <= 0.02) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          const a = sp.twinkle ? sp.alpha * (0.55 + 0.45 * Math.sin(i + (now || 0) * 0.03)) : sp.alpha;
+          ctx.globalAlpha = Math.max(0, Math.min(1, a));
+          ctx.strokeStyle = sp.color;
+          ctx.lineWidth = sp.size;
+          ctx.lineCap = "round";
+          ctx.shadowColor = sp.color;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.moveTo(sp.px, sp.py);
+          ctx.lineTo(sp.x, sp.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       requestAnimationFrame(animate);
     }
-    animate();
+    requestAnimationFrame(animate);
   }
 
   const NFT_GUARDIAN_ABI = [
