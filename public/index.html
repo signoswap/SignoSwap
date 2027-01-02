@@ -37,7 +37,7 @@
     z-index: 0; pointer-events: none; background: transparent;
   }
   .page {
-    position: relative; z-index: 1;
+    position: relative; z-index: 2;
     max-width: 560px; width: 100%; margin: 0 auto;
     padding: 24px 16px 48px;
   }
@@ -636,10 +636,48 @@
     .header-right { width: 100%; }
     .wallet { flex: 1; text-align: center; }
   }
+  /* Constelação Interativa dos 12 Signos ao redor da DEX */
+  #zodiacConstellation {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+  }
+  .const-node {
+    position: absolute; pointer-events: auto;
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.22), rgba(26,6,48,0.82));
+    border: 1.5px solid var(--c-col, rgba(255,142,219,0.65));
+    box-shadow: 0 0 14px var(--c-glow, rgba(174,82,255,0.45)), inset 0 0 8px rgba(255,255,255,0.12);
+    color: #fff; font-size: 1.25rem; text-decoration: none; cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    backdrop-filter: blur(4px);
+  }
+  .const-node:hover {
+    transform: translate(-50%, -50%) scale(1.22);
+    box-shadow: 0 0 26px var(--c-col, #ff8edb), 0 0 42px var(--c-glow, rgba(174,82,255,0.75));
+    border-color: #fff;
+    z-index: 5;
+  }
+  .const-tip {
+    position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
+    white-space: nowrap; font-size: 0.69rem; font-weight: 700; line-height: 1.25;
+    padding: 4px 9px; border-radius: 999px; text-align: center;
+    background: rgba(16, 4, 30, 0.88); color: #f6e8ff;
+    border: 1px solid var(--c-col, rgba(255,142,219,0.55));
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    opacity: 0.82; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .const-node:hover .const-tip {
+    opacity: 1; color: #fff; transform: translateX(-50%) translateY(2px);
+  }
+  @media (max-width: 920px) {
+    #zodiacConstellation { display: none; }
+  }
 </style>
 </head>
 <body>
   <canvas id="backgroundCanvas"></canvas>
+  <div id="zodiacConstellation" aria-label="Constelação dos 12 Signos"></div>
 
   <div class="page">
     <header>
@@ -1037,6 +1075,6 @@
     integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM"
     crossorigin="anonymous"></script>
   <script src="config.js?v=32"></script>
-  <script src="app.js?v=34"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>

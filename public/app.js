@@ -5885,81 +5885,105 @@
     const stars = Array.from({ length: 150 }, () => new Star());
     const satellites = Array.from({ length: 8 }, () => new Satellite());
 
-    // 🎆 Fogos de Artifício Especial Ano Novo 2027 (desliga sozinho após 01/01/2027 23:59 BRT!)
-    const NY_END_MS = Date.parse("2027-01-02T03:00:00Z");
-    const nyActive = () => Date.now() < NY_END_MS;
-    const FW_PALETTES = [
-      ["#ffd966", "#fff1b8", "#ff9e44"], // Ouro solar
-      ["#ff8edb", "#ffb8ec", "#ae52ff"], // Neon SignoSwap
-      ["#66f0ff", "#b8ffff", "#7c8cff"], // Ciano cósmico
-      ["#78ffb4", "#c8ffe0", "#ffe066"], // Esmeralda festiva
-      ["#ff7a6b", "#ffd166", "#ff8edb"]  // Fogo estelar
+    // 🌌 Constelação Interativa dos 12 Signos ao redor da DEX (posições aleatórias a cada visita!)
+    const CONST_PORTALS = [
+      { sym: "♈", pt: "Áries · Trocar",       en: "Aries · Swap",          col: "#ff7a59", glow: "rgba(255,122,89,0.55)",  tab: "swap" },
+      { sym: "♉", pt: "Touro · Liquidez",     en: "Taurus · Liquidity",    col: "#5ee89b", glow: "rgba(94,232,155,0.55)",  tab: "liq" },
+      { sym: "♊", pt: "Gêmeos · Pools",       en: "Gemini · Pools",        col: "#ffd966", glow: "rgba(255,217,102,0.55)", tab: "pools" },
+      { sym: "♋", pt: "Câncer · Farm 365d",   en: "Cancer · Farm 365d",    col: "#66c2ff", glow: "rgba(102,194,255,0.55)", tab: "farm" },
+      { sym: "♌", pt: "Leão · NFTs 50% Burn", en: "Leo · 50% Burn NFTs",   col: "#ffa64d", glow: "rgba(255,166,77,0.55)",  href: "/nfts.html", internal: true },
+      { sym: "♍", pt: "Virgem · Sobre",       en: "Virgo · Docs",          col: "#78ffb4", glow: "rgba(120,255,180,0.55)", href: "/sobre.html", internal: true },
+      { sym: "♎", pt: "Libra · DeFiLlama",    en: "Libra · DeFiLlama",     col: "#ff8edb", glow: "rgba(255,142,219,0.55)", href: "https://defillama.com/protocol/signoswap" },
+      { sym: "♏", pt: "Escorpião · GeckoTerminal", en: "Scorpio · GeckoTerminal", col: "#b97aff", glow: "rgba(185,122,255,0.55)", href: "https://www.geckoterminal.com/polygon_pos/signoswap/pools" },
+      { sym: "♐", pt: "Sagitário · OpenSea",  en: "Sagittarius · OpenSea", col: "#ff6b81", glow: "rgba(255,107,129,0.55)", href: "https://opensea.io/collection/signoswap-zodiac-guardians" },
+      { sym: "♑", pt: "Capricórnio · LP 1 Ano", en: "Capricorn · 1yr LP Lock", col: "#7ce6b8", glow: "rgba(124,230,184,0.55)", href: "https://polygonscan.com/tx/0xa9430fc25b2fff865be8a4feba6c80d149370e43d8bee24c86527b9b3ed4af0e" },
+      { sym: "♒", pt: "Aquário · YouTube",    en: "Aquarius · YouTube",    col: "#5ceeff", glow: "rgba(92,238,255,0.55)",  href: "https://www.youtube.com/@SignoSwap" },
+      { sym: "♓", pt: "Peixes · Telegram",    en: "Pisces · Telegram",     col: "#8cb4ff", glow: "rgba(140,180,255,0.55)", href: "https://t.me/SignoSwap" }
     ];
-    const rockets = [];
-    const sparks = [];
-    let nextLaunchAt = 0;
 
-    function spawnRocket(prefSide) {
-      const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
-      let x;
-      if (width > 760) {
-        // Enquadra bonito dos dois lados do card e no topo em telas maiores
-        const r = prefSide !== undefined ? prefSide : Math.random();
-        if (r < 0.42) x = width * (0.06 + Math.random() * 0.24);
-        else if (r < 0.84) x = width * (0.70 + Math.random() * 0.24);
-        else x = width * (0.32 + Math.random() * 0.36);
-      } else {
-        x = width * (0.1 + Math.random() * 0.8);
-      }
-      const targetY = height * (0.10 + Math.random() * 0.40);
-      rockets.push({
-        x,
-        y: height + 10,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: -(8.5 + Math.random() * 3.8),
-        targetY,
-        pal,
-        trail: []
-      });
+    // Embaralhamento Fisher-Yates para gerar uma constelação aleatória única a cada acesso
+    const shuffled = CONST_PORTALS.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = tmp;
     }
 
-    function burstAt(x, y, pal) {
-      const count = 42 + Math.floor(Math.random() * 18);
-      const isRing = Math.random() < 0.3;
-      for (let i = 0; i < count; i++) {
-        const ang = isRing ? (i / count) * Math.PI * 2 : Math.random() * Math.PI * 2;
-        const spd = isRing ? (2.8 + Math.random() * 0.7) : (1.2 + Math.random() * 4.4);
-        sparks.push({
-          x,
-          y,
-          px: x,
-          py: y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          color: pal[i % pal.length],
-          alpha: 1,
-          decay: 0.012 + Math.random() * 0.012,
-          size: 1.5 + Math.random() * 1.8,
-          twinkle: Math.random() < 0.45
+    // 6 âncoras no céu esquerdo + 6 no céu direito (em proporção da área livre ao redor do card)
+    const SKY_SLOTS = [
+      { side: "L", rx: 0.28, ry: 0.14 }, { side: "L", rx: 0.70, ry: 0.24 },
+      { side: "L", rx: 0.22, ry: 0.42 }, { side: "L", rx: 0.68, ry: 0.56 },
+      { side: "L", rx: 0.26, ry: 0.74 }, { side: "L", rx: 0.66, ry: 0.86 },
+      { side: "R", rx: 0.30, ry: 0.16 }, { side: "R", rx: 0.74, ry: 0.28 },
+      { side: "R", rx: 0.34, ry: 0.46 }, { side: "R", rx: 0.76, ry: 0.58 },
+      { side: "R", rx: 0.30, ry: 0.76 }, { side: "R", rx: 0.72, ry: 0.87 }
+    ];
+
+    const constHost = $("zodiacConstellation");
+    const constNodes = [];
+
+    if (constHost) {
+      constHost.innerHTML = "";
+      shuffled.forEach((p, idx) => {
+        const slot = SKY_SLOTS[idx];
+        const el = document.createElement("a");
+        el.className = "const-node";
+        el.style.setProperty("--c-col", p.col);
+        el.style.setProperty("--c-glow", p.glow);
+        if (p.tab) {
+          el.href = "#";
+          el.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            const btn = document.querySelector(`.tab[data-tab="${p.tab}"]`);
+            if (btn) btn.click();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        } else {
+          el.href = p.href;
+          if (!p.internal) {
+            el.target = "_blank";
+            el.rel = "noopener noreferrer";
+          }
+        }
+
+        const symSpan = document.createElement("span");
+        symSpan.textContent = p.sym;
+        const tip = document.createElement("span");
+        tip.className = "const-tip";
+        tip.textContent = state.lang === "en" ? p.en : p.pt;
+        el.title = tip.textContent;
+        el.appendChild(symSpan);
+        el.appendChild(tip);
+        constHost.appendChild(el);
+
+        constNodes.push({
+          el,
+          tip,
+          portal: p,
+          side: slot.side,
+          rx: Math.min(0.84, Math.max(0.16, slot.rx + (Math.random() - 0.5) * 0.10)),
+          ry: Math.min(0.90, Math.max(0.11, slot.ry + (Math.random() - 0.5) * 0.05)),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.0007 + Math.random() * 0.0005,
+          ampX: 4 + Math.random() * 5,
+          ampY: 5 + Math.random() * 6,
+          x: 0,
+          y: 0
         });
-      }
-    }
+      });
 
-    if (nyActive()) {
-      // Disparo festivo de boas-vindas ao abrir o site!
-      spawnRocket(0.2);
-      setTimeout(() => { if (nyActive()) spawnRocket(0.8); }, 320);
-      setTimeout(() => { if (nyActive()) spawnRocket(0.5); }, 700);
-      // Banner discreto de Ano Novo 2027 (some automaticamente após 01/01/2027)
-      const hdr = document.querySelector("header");
-      if (hdr && !$("ny2027Banner")) {
-        const b = document.createElement("div");
-        b.id = "ny2027Banner";
-        b.style.cssText = "text-align:center; font-size:0.8rem; font-weight:700; color:#ffe89c; background:linear-gradient(90deg, rgba(255,190,60,0.16), rgba(255,110,210,0.18), rgba(102,240,255,0.16)); border:1px solid rgba(255,217,102,0.45); border-radius:12px; padding:7px 12px; margin-bottom:12px; box-shadow:0 0 18px rgba(255,200,80,0.18);";
-        b.textContent = state.lang === "en"
-          ? "🎆 Happy New Year 2027! · 13/13 Pools on GeckoTerminal · BNB Chain ahead 🚀"
-          : "🎆 Feliz Ano Novo 2027! · 13/13 Pools no GeckoTerminal · BNB Chain em 2027 🚀";
-        hdr.insertAdjacentElement("afterend", b);
+      const langBtnEl = $("langBtn");
+      if (langBtnEl) {
+        langBtnEl.addEventListener("click", () => {
+          setTimeout(() => {
+            for (const n of constNodes) {
+              const txt = state.lang === "en" ? n.portal.en : n.portal.pt;
+              n.tip.textContent = txt;
+              n.el.title = txt;
+            }
+          }, 20);
+        });
       }
     }
 
@@ -5984,67 +6008,55 @@
     window.addEventListener("resize", resize);
 
     function animate(now) {
+      const tNow = now || 0;
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = "rgba(26,0,43,0.3)";
       ctx.fillRect(0, 0, width, height);
       stars.forEach((s) => { s.update(); s.draw(); });
       satellites.forEach((s) => { s.update(); s.draw(); });
 
-      if (nyActive() || rockets.length > 0 || sparks.length > 0) {
-        if (nyActive() && (now || 0) >= nextLaunchAt) {
-          spawnRocket();
-          if (Math.random() < 0.35) spawnRocket();
-          nextLaunchAt = (now || 0) + 750 + Math.random() * 1150;
+      // Posiciona os 12 signos e desenha as linhas estelares da constelação no céu lateral
+      if (constNodes.length === 12 && width > 920) {
+        const cardHalf = 300;
+        const wingW = Math.max(120, (width - cardHalf * 2) * 0.5);
+        for (const n of constNodes) {
+          const baseX = n.side === "L"
+            ? wingW * n.rx
+            : (width - wingW) + wingW * n.rx;
+          const baseY = height * n.ry;
+          n.x = baseX + Math.cos(tNow * n.speed + n.phase) * n.ampX;
+          n.y = baseY + Math.sin(tNow * n.speed * 1.15 + n.phase) * n.ampY;
+          n.el.style.left = `${n.x.toFixed(1)}px`;
+          n.el.style.top = `${n.y.toFixed(1)}px`;
         }
+
+        // Linhas delicadas de constelação ligando os 6 signos da esquerda e os 6 da direita
         ctx.save();
-        for (let i = rockets.length - 1; i >= 0; i--) {
-          const rk = rockets[i];
-          rk.trail.push({ x: rk.x, y: rk.y });
-          if (rk.trail.length > 7) rk.trail.shift();
-          rk.x += rk.vx;
-          rk.y += rk.vy;
-          rk.vy += 0.08;
+        ctx.lineWidth = 1.1;
+        ctx.shadowColor = "rgba(255, 160, 235, 0.75)";
+        ctx.shadowBlur = 8;
+        const drawChain = (startIdx) => {
+          for (let i = 0; i < 5; i++) {
+            const a = constNodes[startIdx + i];
+            const b = constNodes[startIdx + i + 1];
+            const pulse = 0.16 + 0.10 * Math.sin(tNow * 0.0014 + i);
+            ctx.strokeStyle = `rgba(230, 185, 255, ${pulse.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+          // Fecha uma diagonal astral sutil para dar formato real de constelação
+          const c0 = constNodes[startIdx + 1];
+          const c3 = constNodes[startIdx + 3];
+          ctx.strokeStyle = "rgba(180, 225, 255, 0.13)";
           ctx.beginPath();
-          for (let j = 0; j < rk.trail.length; j++) {
-            const pt = rk.trail[j];
-            if (j === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-          }
-          ctx.strokeStyle = rk.pal[0];
-          ctx.lineWidth = 2.2;
-          ctx.shadowColor = rk.pal[0];
-          ctx.shadowBlur = 10;
+          ctx.moveTo(c0.x, c0.y);
+          ctx.lineTo(c3.x, c3.y);
           ctx.stroke();
-          if (rk.y <= rk.targetY || rk.vy >= -1.2) {
-            burstAt(rk.x, rk.y, rk.pal);
-            rockets.splice(i, 1);
-          }
-        }
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const sp = sparks[i];
-          sp.px = sp.x;
-          sp.py = sp.y;
-          sp.x += sp.vx;
-          sp.y += sp.vy;
-          sp.vx *= 0.972;
-          sp.vy = sp.vy * 0.972 + 0.055;
-          sp.alpha -= sp.decay;
-          if (sp.alpha <= 0.02) {
-            sparks.splice(i, 1);
-            continue;
-          }
-          const a = sp.twinkle ? sp.alpha * (0.55 + 0.45 * Math.sin(i + (now || 0) * 0.03)) : sp.alpha;
-          ctx.globalAlpha = Math.max(0, Math.min(1, a));
-          ctx.strokeStyle = sp.color;
-          ctx.lineWidth = sp.size;
-          ctx.lineCap = "round";
-          ctx.shadowColor = sp.color;
-          ctx.shadowBlur = 8;
-          ctx.beginPath();
-          ctx.moveTo(sp.px, sp.py);
-          ctx.lineTo(sp.x, sp.y);
-          ctx.stroke();
-        }
+        };
+        drawChain(0);
+        drawChain(6);
         ctx.restore();
       }
 
